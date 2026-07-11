@@ -47,6 +47,7 @@
 
   <exec_depend>sobit_home_description</exec_depend>
   <exec_depend>sobit_home_control</exec_depend>
+  <exec_depend>swerve_steering_controller</exec_depend>
   <exec_depend>sobit_home_library</exec_depend>
   <exec_depend>sobit_home_moveit_config</exec_depend>
   <exec_depend>sobits_display</exec_depend>
