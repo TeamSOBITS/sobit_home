@@ -348,6 +348,7 @@ def launch_gz(context, *args, **kwargs):
     swerve_config = os.path.join(get_package_share_directory(bringup_package), "config", "swerve_config.yaml")
     mujoco_plugins_config = (LaunchConfiguration('mujoco_plugins_config').perform(context)
                              or os.path.join(get_package_share_directory(bringup_package), "config", "mujoco_plugins.yaml"))
+    twist_mux_config = os.path.join(get_package_share_directory(bringup_package), "config", "twist_mux.yaml")
     hand_left_cam_config  = os.path.join(get_package_share_directory(bringup_package), "config", "hand_left_cam.yaml")
     hand_right_cam_config = os.path.join(get_package_share_directory(bringup_package), "config", "hand_right_cam.yaml")
 
@@ -540,6 +541,22 @@ def launch_gz(context, *args, **kwargs):
             ],
             output='screen',
         )
+        # Command-velocity multiplexer: navigation / tracker / joystick -> cmd_vel.
+        # The muxed output feeds the swerve controller's cmd_vel subscription.
+        twist_mux_node = Node(
+            package='twist_mux',
+            executable='twist_mux',
+            name='twist_mux',
+            namespace=robot_name,
+            parameters=[
+                {'use_sim_time': is_sim},
+                twist_mux_config,
+            ],
+            remappings=[
+                ('cmd_vel_out', 'cmd_vel'),
+            ],
+            output='screen',
+        )
         controllers.append(wheel_steer_position_controller)
         if enable_rm_motors:
             wheel_drive_velocity_controller = Node(
@@ -687,6 +704,8 @@ def launch_gz(context, *args, **kwargs):
             )
         )
         nodes.append(delayed_swerve_controller)
+        # twist_mux has no controller dependency; start it directly.
+        nodes.append(twist_mux_node)
 
     action_server_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
