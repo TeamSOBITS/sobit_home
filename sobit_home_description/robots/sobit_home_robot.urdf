@@ -121,6 +121,8 @@
       <inertia ixx="0.0276625" ixy="0.0" ixz="0.0" iyy="0.0276625" iyz="0.0" izz="0.055224999999999996"/>
     </inertial>
   </link>
+  <!-- Parent is the middle plate (a massive link), not base_footprint: Isaac Sim pins
+         fixed joints hanging off massless frames to the world. Same world pose. -->
   <joint name="plate_cover_joint" type="fixed">
     <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.22490000000000004"/>
     <parent link="plate_middle_link"/>
@@ -1559,7 +1561,7 @@
     <child link="hand_left_finger_l_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.002855 0.018025 0.024532"/>
     <axis xyz="0.0 1.0 0.0 "/>
-    <limit effort="52.0" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
   </joint>
   <link name="hand_left_finger_l_mcp_link">
     <visual>
@@ -1581,7 +1583,7 @@
     <child link="hand_left_finger_l_pip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.02125 0.019006 0.040125"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="52.0" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031179004"/>
   </joint>
   <link name="hand_left_finger_l_pip_link">
     <visual>
@@ -1610,7 +1612,7 @@
     <child link="hand_left_finger_l_dip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 0.05 0.0"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="52.0" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-2.0943951023931953" upper="0.5235987755983333" velocity="11.031179004"/>
   </joint>
   <link name="hand_left_finger_l_dip_link">
     <visual>
@@ -1641,7 +1643,7 @@
     <child link="hand_left_finger_r_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.002855 0.020025 -0.024532"/>
     <axis xyz="0.0 -1.0 0.0 "/>
-    <limit effort="52.0" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
     <mimic joint="hand_left_finger_l_mcp_joint" multiplier="1.0"/>
   </joint>
   <link name="hand_left_finger_r_mcp_link">
@@ -1664,7 +1666,7 @@
     <child link="hand_left_finger_r_pip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.02125 0.01675 -0.040125"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="52.0" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031179004"/>
   </joint>
   <link name="hand_left_finger_r_pip_link">
     <visual>
@@ -1693,7 +1695,7 @@
     <child link="hand_left_finger_r_dip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 0.05 0.0"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="52.0" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-0.5235987755983333" upper="2.0943951023931953" velocity="11.031179004"/>
   </joint>
   <link name="hand_left_finger_r_dip_link">
     <visual>
@@ -1723,7 +1725,7 @@
     <child link="hand_left_finger_c_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.036751 0.036625 0.01455 "/>
     <axis xyz="0.0 0.0 1.0 "/>
-    <limit effort="52.0" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031"/>
+    <limit effort="0.52" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031"/>
   </joint>
   <link name="hand_left_finger_c_mcp_link">
     <visual>
@@ -1752,7 +1754,7 @@
     <child link="hand_left_finger_c_ip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 0.05 0.0"/>
     <axis xyz="0.0 0.0 1.0 "/>
-    <limit effort="52.0" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031"/>
+    <limit effort="0.52" lower="-0.5235987755983333" upper="2.0943951023931953" velocity="11.031"/>
   </joint>
   <link name="hand_left_finger_c_ip_link">
     <visual>
@@ -1775,29 +1777,6 @@
       <mass value="0.0171"/>
       <inertia ixx="2.959098e-06" ixy="0.0" ixz="0.0" iyy="2.279373e-06" iyz="0.0" izz="2.059125e-06"/>
     </inertial>
-  </link>
-  <!-- Joint: End Effector -->
-  <joint name="hand_left_end_effector_joint" type="fixed">
-    <origin rpy="1.570796326795 0.0 1.570796326795" xyz="0.0 0.13 0.0"/>
-    <parent link="arm_left_wrist_roll_link"/>
-    <child link="hand_left_end_effector_link"/>
-  </joint>
-  <!-- Link: End Effector -->
-  <link name="hand_left_end_effector_link">
-    <!-- <visual>
-        <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.01 0.01 0.01" />
-        </geometry>
-        <material name="red"/>
-      </visual> -->
-    <!-- <inertial>
-        <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
-        <mass value="0.0001" />
-        <inertia  ixx="${1/12*0.0001*(0.01**2+0.01**2)}" ixy="0.0" ixz="0.0"
-                  iyy="${1/12*0.0001*(0.01**2+0.01**2)}" iyz="0.0"
-                  izz="${1/12*0.0001*(0.01**2+0.01**2)}" />
-      </inertial> -->
   </link>
   <transmission name="hand_left_finger_l_mcp_joint_transmission">
     <type>transmission_interface/SimpleTransmission</type>
@@ -1899,7 +1878,7 @@
     <child link="hand_right_finger_l_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.002855 -0.018025 -0.024532"/>
     <axis xyz="0.0 1.0 0.0 "/>
-    <limit effort="52.0" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
   </joint>
   <link name="hand_right_finger_l_mcp_link">
     <visual>
@@ -1921,7 +1900,7 @@
     <child link="hand_right_finger_l_pip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.02125 -0.019006 -0.040125"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="52.0" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031179004"/>
   </joint>
   <link name="hand_right_finger_l_pip_link">
     <visual>
@@ -1950,7 +1929,7 @@
     <child link="hand_right_finger_l_dip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 -0.05 0.0"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="52.0" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-2.0943951023931953" upper="0.5235987755983333" velocity="11.031179004"/>
   </joint>
   <link name="hand_right_finger_l_dip_link">
     <visual>
@@ -1981,7 +1960,7 @@
     <child link="hand_right_finger_r_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.002855 -0.020025 0.024532"/>
     <axis xyz="0.0 -1.0 0.0 "/>
-    <limit effort="52.0" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
     <mimic joint="hand_right_finger_l_mcp_joint" multiplier="1.0"/>
   </joint>
   <link name="hand_right_finger_r_mcp_link">
@@ -2004,7 +1983,7 @@
     <child link="hand_right_finger_r_pip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.02125 -0.01675 0.040125"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="52.0" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031179004"/>
   </joint>
   <link name="hand_right_finger_r_pip_link">
     <visual>
@@ -2033,7 +2012,7 @@
     <child link="hand_right_finger_r_dip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 -0.05 0.0"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="52.0" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-0.5235987755983333" upper="2.0943951023931953" velocity="11.031179004"/>
   </joint>
   <link name="hand_right_finger_r_dip_link">
     <visual>
@@ -2063,7 +2042,7 @@
     <child link="hand_right_finger_c_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.036751 -0.036625 -0.01455 "/>
     <axis xyz="0.0 0.0 1.0 "/>
-    <limit effort="52.0" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031"/>
+    <limit effort="0.52" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031"/>
   </joint>
   <link name="hand_right_finger_c_mcp_link">
     <visual>
@@ -2092,7 +2071,7 @@
     <child link="hand_right_finger_c_ip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 -0.05 0.0"/>
     <axis xyz="0.0 0.0 1.0 "/>
-    <limit effort="52.0" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031"/>
+    <limit effort="0.52" lower="-2.0943951023931953" upper="0.5235987755983333" velocity="11.031"/>
   </joint>
   <link name="hand_right_finger_c_ip_link">
     <visual>
@@ -2115,29 +2094,6 @@
       <mass value="0.0171"/>
       <inertia ixx="2.959098e-06" ixy="0.0" ixz="0.0" iyy="2.279373e-06" iyz="0.0" izz="2.059125e-06"/>
     </inertial>
-  </link>
-  <!-- Joint: End Effector -->
-  <joint name="hand_right_end_effector_joint" type="fixed">
-    <origin rpy="-1.570796326795 0.0 -1.570796326795" xyz="0.0 -0.13 0.0"/>
-    <parent link="arm_right_wrist_roll_link"/>
-    <child link="hand_right_end_effector_link"/>
-  </joint>
-  <!-- Link: End Effector -->
-  <link name="hand_right_end_effector_link">
-    <!-- <visual>
-        <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.01 0.01 0.01" />
-        </geometry>
-        <material name="red"/>
-      </visual> -->
-    <!-- <inertial>
-        <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
-        <mass value="0.0001" />
-        <inertia  ixx="${1/12*0.0001*(0.01**2+0.01**2)}" ixy="0.0" ixz="0.0"
-                  iyy="${1/12*0.0001*(0.01**2+0.01**2)}" iyz="0.0"
-                  izz="${1/12*0.0001*(0.01**2+0.01**2)}" />
-      </inertial> -->
   </link>
   <transmission name="hand_right_finger_l_mcp_joint_transmission">
     <type>transmission_interface/SimpleTransmission</type>
@@ -2211,6 +2167,18 @@
       <mechanicalReduction>1</mechanicalReduction>
     </actuator>
   </transmission>
+  <joint name="hand_left_end_effector_joint" type="fixed">
+    <origin rpy="1.570796326795 0.0 1.570796326795" xyz="0.0 0.13 0.0"/>
+    <parent link="arm_left_wrist_roll_link"/>
+    <child link="hand_left_end_effector_link"/>
+  </joint>
+  <link name="hand_left_end_effector_link"/>
+  <joint name="hand_right_end_effector_joint" type="fixed">
+    <origin rpy="-1.570796326795 0.0 -1.570796326795" xyz="0.0 -0.13 0.0"/>
+    <parent link="arm_right_wrist_roll_link"/>
+    <child link="hand_right_end_effector_link"/>
+  </joint>
+  <link name="hand_right_end_effector_link"/>
   <joint name="head_base_joint" type="fixed">
     <parent link="body_lift_link"/>
     <child link="head_base_link"/>
@@ -2625,11 +2593,9 @@
     <child link="head_camera_color_optical_frame"/>
     <axis xyz="0 0 0"/>
   </joint>
-  <!-- <ros2_control name="dynamixel_control_lower" type="system"> -->
-  <ros2_control is_async="true" name="dynamixel_control_lower" type="system">
-    <properties>
-      <async affinity="[1]" print_warnings="true" scheduling_policy="synchronized" thread_priority="79"/>
-    </properties>
+  <!-- rw_rate 100 Hz on real hardware: this 4-servo bus nearly keeps up with a
+           bare 200 Hz trigger (16 overrun warnings/~4min) - 10ms gives headroom. -->
+  <ros2_control is_async="False" name="dynamixel_control_lower" rw_rate="100" type="system">
     <hardware>
       <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
@@ -2678,11 +2644,9 @@
       <state_interface name="effort"/>
     </joint>
   </ros2_control>
-  <ros2_control name="dynamixel_upper" type="system">
-    <!-- <ros2_control name="dynamixel_upper" type="system" is_async="true">
-        <properties>
-          <async scheduling_policy="synchronized" thread_priority="79" affinity="[2]" print_warnings="true"/>
-        </properties> -->
+  <!-- rw_rate 100 Hz on real hardware: with both hands off this bus (own dongle
+           below), read max is 5.87ms/10ms budget (59%) - verified clean, 0 overruns. -->
+  <ros2_control is_async="False" name="dynamixel_upper" rw_rate="100" type="system">
     <hardware>
       <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
@@ -2721,8 +2685,8 @@
     </joint>
     <joint name="arm_left_upper_flex_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
-        <param name="max">1.570796326795</param>
+        <param name="min">-3.14159265359</param>
+        <param name="max">0</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2732,8 +2696,8 @@
     </joint>
     <joint name="arm_left_elbow_joint">
       <command_interface name="position">
-        <param name="min">-2.792526803191111</param>
-        <param name="max">0</param>
+        <param name="min">0</param>
+        <param name="max">2.792526803191111</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">1.571</param>
@@ -2841,11 +2805,7 @@
       <state_interface name="effort"/>
     </joint>
   </ros2_control>
-  <ros2_control name="dynamixel_hand" type="system">
-    <!-- <ros2_control name="dynamixel_hand" type="system" is_async="true"> -->
-    <!-- <properties>
-          <async scheduling_policy="synchronized" thread_priority="79" affinity="[5]" print_warnings="true"/>
-        </properties> -->
+  <ros2_control is_async="False" name="dynamixel_hand" rw_rate="100" type="system">
     <hardware>
       <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
@@ -2869,7 +2829,7 @@
     </joint>
     <joint name="hand_left_finger_l_pip_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
+        <param name="min">-0.5235987755983333</param>
         <param name="max">1.570796326795</param>
       </command_interface>
       <state_interface name="position">
@@ -2880,7 +2840,7 @@
     </joint>
     <joint name="hand_left_finger_l_dip_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
+        <param name="min">-2.0943951023931953</param>
         <param name="max">0.5235987755983333</param>
       </command_interface>
       <state_interface name="position">
@@ -2903,7 +2863,7 @@
     <joint name="hand_left_finger_c_ip_joint">
       <command_interface name="position">
         <param name="min">-0.5235987755983333</param>
-        <param name="max">1.570796326795</param>
+        <param name="max">2.0943951023931953</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2925,7 +2885,7 @@
     <joint name="hand_left_finger_r_dip_joint">
       <command_interface name="position">
         <param name="min">-0.5235987755983333</param>
-        <param name="max">1.570796326795</param>
+        <param name="max">2.0943951023931953</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2953,7 +2913,7 @@
     </joint>
     <joint name="hand_right_finger_l_pip_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
+        <param name="min">-0.5235987755983333</param>
         <param name="max">1.570796326795</param>
       </command_interface>
       <state_interface name="position">
@@ -2964,7 +2924,7 @@
     </joint>
     <joint name="hand_right_finger_l_dip_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
+        <param name="min">-2.0943951023931953</param>
         <param name="max">0.5235987755983333</param>
       </command_interface>
       <state_interface name="position">
@@ -2986,7 +2946,7 @@
     </joint>
     <joint name="hand_right_finger_c_ip_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
+        <param name="min">-2.0943951023931953</param>
         <param name="max">0.5235987755983333</param>
       </command_interface>
       <state_interface name="position">
@@ -3009,7 +2969,7 @@
     <joint name="hand_right_finger_r_dip_joint">
       <command_interface name="position">
         <param name="min">-0.5235987755983333</param>
-        <param name="max">1.570796326795</param>
+        <param name="max">2.0943951023931953</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -3018,11 +2978,9 @@
       <state_interface name="effort"/>
     </joint>
   </ros2_control>
-  <ros2_control name="dynamixel_pro_upper" type="system">
-    <!-- <ros2_control name="dynamixel_pro_upper" type="system" is_async="true">
-        <properties>
-          <async scheduling_policy="synchronized" thread_priority="79" affinity="[3]" print_warnings="true"/>
-        </properties> -->
+  <!-- rw_rate 50 Hz on real hardware: max read 7.5ms = 37% of the 20ms budget;
+           at 100 Hz the same 7.5ms left only ~25% margin and caused overrun warnings. -->
+  <ros2_control is_async="False" name="dynamixel_pro_upper" rw_rate="50" type="system">
     <hardware>
       <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
@@ -3049,11 +3007,9 @@
       <state_interface name="effort"/>
     </joint>
   </ros2_control>
-  <ros2_control name="robomaster_control" type="system">
-    <!-- <ros2_control name="robomaster_control" type="system" is_async="true">
-        <properties>
-          <async scheduling_policy="synchronized" thread_priority="79" affinity="[4]" print_warnings="true"/>
-        </properties> -->
+  <!-- rw_rate 100 Hz on real hardware: CAN nearly keeps up with 200 Hz already
+           (3 overrun warnings/~4min) - 10ms gives headroom. -->
+  <ros2_control is_async="False" name="robomaster_control" rw_rate="100" type="system">
     <hardware>
       <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
@@ -3122,17 +3078,16 @@
       <state_interface name="temperature"/>
     </joint>
   </ros2_control>
-  <!-- rw_rate 20 Hz on real hardware: one read is 2 serial round-trips at 115200
-           (~10-30 ms), which can never fit the 50 Hz / 20 ms budget and only produces
-           "previous async trigger still in progress" warnings. -->
-  <ros2_control is_async="False" name="uirobot_control" rw_rate="50" type="system">
+  <!-- rw_rate 20 Hz on real hardware: 2 serial round-trips at 115200 (~10-30ms)
+           can't fit a faster budget without "still in progress" overrun warnings. -->
+  <ros2_control is_async="False" name="uirobot_control" rw_rate="20" type="system">
     <hardware>
       <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
     <joint name="body_lift_joint">
       <command_interface name="position">
         <param name="min">0.0</param>
-        <param name="max">0.6</param>
+        <param name="max">0.69</param>
       </command_interface>
       <!-- <command_interface name="velocity"/> -->
       <state_interface name="position">
@@ -3147,7 +3102,7 @@
       <ros>
         <namespace>sobit_home</namespace>
       </ros>
-      <parameters>/home/rg-sobit-home/colcon_ws/install/sobit_home_control/share/sobit_home_control/config/controllers.yaml</parameters>
+      <parameters>/home/rg-station-04-keith/colcon_ws/install/sobit_home_control/share/sobit_home_control/config/controllers.yaml</parameters>
     </plugin>
   </gazebo>
   <gazebo reference="head_camera_color_frame">
@@ -3157,7 +3112,7 @@
       <topic>sobit_home/head_camera/color</topic>
       <always_on>1</always_on>
       <visualize>false</visualize>
-      <update_rate>10</update_rate>
+      <update_rate>30</update_rate>
       <camera name="head_camera_color">
         <horizontal_fov>1.64061</horizontal_fov>
         <image>
@@ -3182,10 +3137,11 @@
     <sensor name="head_camera_depth" type="depth_camera">
       <pose>0 0 0 0 0 0 </pose>
       <gz_frame_id>head_camera_depth_frame</gz_frame_id>
-      <topic>sobit_home/head_camera/depth</topic>
+      <!-- own subtree so gz derives head_camera/depth/camera_info instead of sharing the color sensor's -->
+      <topic>sobit_home/head_camera/depth/image</topic>
       <always_on>1</always_on>
       <visualize>false</visualize>
-      <update_rate>10</update_rate>
+      <update_rate>30</update_rate>
       <camera name="head_camera_depth">
         <horizontal_fov>1.64061</horizontal_fov>
         <image>
@@ -3212,7 +3168,7 @@
       <topic>sobit_home/hand_left_camera/color</topic>
       <always_on>1</always_on>
       <visualize>false</visualize>
-      <update_rate>10</update_rate>
+      <update_rate>30</update_rate>
       <camera name="hand_left_camera_color">
         <!-- Real 640x480 calibration: mean fx 240.91 px (hand_*_cam_info.yaml) -> HFOV 106.1 deg -->
         <horizontal_fov>1.85097</horizontal_fov>
@@ -3221,24 +3177,24 @@
           <height>480</height>
           <format>RGB_INT8</format>
         </image>
-        <!-- Per-camera calibrated K (hand_left_cam_info.yaml); projection sets the rendered principal point -->
-        <lens>
-          <intrinsics>
-            <fx>242.22058</fx>
-            <fy>243.31355</fy>
-            <cx>322.72581</cx>
-            <cy>216.81771</cy>
-            <s>0</s>
-          </intrinsics>
-          <projection>
-            <p_fx>242.22058</p_fx>
-            <p_fy>243.31355</p_fy>
-            <p_cx>322.72581</p_cx>
-            <p_cy>216.81771</p_cy>
-            <tx>0</tx>
-            <ty>0</ty>
-          </projection>
-        </lens>
+        <!-- Calibrated K (hand_left_cam_info.yaml) off: gz renders blocky noise with a custom <lens> -->
+        <!-- <lens>
+              <intrinsics>
+                <fx>242.22058</fx>
+                <fy>243.31355</fy>
+                <cx>322.72581</cx>
+                <cy>216.81771</cy>
+                <s>0</s>
+              </intrinsics>
+              <projection>
+                <p_fx>242.22058</p_fx>
+                <p_fy>243.31355</p_fy>
+                <p_cx>322.72581</p_cx>
+                <p_cy>216.81771</p_cy>
+                <tx>0</tx>
+                <ty>0</ty>
+              </projection>
+            </lens> -->
         <clip>
           <near>0.01</near>
           <!-- <far>10</far> -->
@@ -3253,7 +3209,7 @@
       <topic>sobit_home/hand_right_camera/color</topic>
       <always_on>1</always_on>
       <visualize>false</visualize>
-      <update_rate>10</update_rate>
+      <update_rate>30</update_rate>
       <camera name="hand_right_camera_color">
         <!-- Real 640x480 calibration: mean fx 240.91 px (hand_*_cam_info.yaml) -> HFOV 106.1 deg -->
         <horizontal_fov>1.85097</horizontal_fov>
@@ -3262,24 +3218,24 @@
           <height>480</height>
           <format>RGB_INT8</format>
         </image>
-        <!-- Per-camera calibrated K (hand_right_cam_info.yaml); projection sets the rendered principal point -->
-        <lens>
-          <intrinsics>
-            <fx>239.59393</fx>
-            <fy>239.9392</fy>
-            <cx>298.30787</cx>
-            <cy>250.48436</cy>
-            <s>0</s>
-          </intrinsics>
-          <projection>
-            <p_fx>239.59393</p_fx>
-            <p_fy>239.9392</p_fy>
-            <p_cx>298.30787</p_cx>
-            <p_cy>250.48436</p_cy>
-            <tx>0</tx>
-            <ty>0</ty>
-          </projection>
-        </lens>
+        <!-- Calibrated K (hand_right_cam_info.yaml) off: gz renders blocky noise with a custom <lens> -->
+        <!-- <lens>
+              <intrinsics>
+                <fx>239.59393</fx>
+                <fy>239.9392</fy>
+                <cx>298.30787</cx>
+                <cy>250.48436</cy>
+                <s>0</s>
+              </intrinsics>
+              <projection>
+                <p_fx>239.59393</p_fx>
+                <p_fy>239.9392</p_fy>
+                <p_cx>298.30787</p_cx>
+                <p_cy>250.48436</p_cy>
+                <tx>0</tx>
+                <ty>0</ty>
+              </projection>
+            </lens> -->
         <clip>
           <near>0.01</near>
           <!-- <far>10</far> -->
@@ -3334,11 +3290,5 @@
   <gazebo reference="hand_right_finger_c_ip_link">
     <mu1>2.0</mu1>
     <mu2>2.0</mu2>
-  </gazebo>
-  <!-- Publish Joint States -->
-  <gazebo>
-    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
-      <topic>sobit_home/joint_states</topic>
-    </plugin>
   </gazebo>
 </robot>
