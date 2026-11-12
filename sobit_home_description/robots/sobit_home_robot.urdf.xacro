@@ -22,6 +22,7 @@
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_head_$(arg head_cam_type).urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/mic.urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/lidar.urdf.xacro" />
+  <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_hand_pose.urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_hand.urdf.xacro" />
   <!-- <xacro:include filename="$(find sobit_home_description)/urdf/sensor/realsense_d405.urdf.xacro" /> -->
 
@@ -45,6 +46,8 @@
   <xacro:arg name="enable_head_cam_depth"        default="True" />
   <xacro:arg name="enable_hand_left_cam_color"   default="True" />
   <xacro:arg name="enable_hand_right_cam_color"  default="True" />
+  <!-- Wrist camera pose: legacy (existing datasets) | fixed (CAD-corrected), see camera_hand_pose.urdf.xacro -->
+  <xacro:arg name="hand_cam_pose"                default="legacy" />
 
   <!-- Activate Components -->
   <xacro:arg name="enable_mobile_base"  default="True" />
@@ -62,6 +65,10 @@
   <xacro:property name="gz_on" value="${'$(arg enable_gz)'.lower() in ('true', '1') and not mujoco_on}" />
   <!-- Any simulator: no real hardware params, sync hardware -->
   <xacro:property name="sim_on" value="${gz_on or mujoco_on}" />
+  <xacro:property name="hand_cam_fixed" value="${'$(arg hand_cam_pose)' == 'fixed'}" />
+  <xacro:unless value="${'$(arg hand_cam_pose)' in ('legacy', 'fixed')}">
+    ${xacro.fatal("hand_cam_pose must be 'legacy' or 'fixed', got '$(arg hand_cam_pose)'")}
+  </xacro:unless>
 
   <!-- DXL Ports -->
   <xacro:arg name="dxl_x_lower_body_port"  default="/dev/ttyUSB1" />
@@ -116,9 +123,14 @@
 
   <xacro:if value="${ $(arg enable_arm_left) }">
     <xacro:arm   prefix="arm"   position="left"  parent="body_lift_link" />
-    <xacro:camera_hand prefix="hand_left" parent="arm_left_wrist_roll_link">
-      <origin xyz="0.03475112 0.0305 -0.017" rpy="0.0 0.970255199812 0.0"/>
-    </xacro:camera_hand>
+    <xacro:camera_hand prefix="hand_left" parent="arm_left_wrist_roll_link"
+      base_xyz="${hand_left_fixed_base_xyz if hand_cam_fixed else hand_left_legacy_base_xyz}"
+      base_rpy="${hand_left_fixed_base_rpy if hand_cam_fixed else hand_left_legacy_base_rpy}"
+      cam_xyz="${hand_left_fixed_cam_xyz if hand_cam_fixed else hand_left_legacy_cam_xyz}"
+      cam_rpy="${hand_left_fixed_cam_rpy if hand_cam_fixed else hand_left_legacy_cam_rpy}"
+      optical_xyz="${hand_left_fixed_optical_xyz if hand_cam_fixed else hand_left_legacy_optical_xyz}"
+      optical_rpy="${hand_left_fixed_optical_rpy if hand_cam_fixed else hand_left_legacy_optical_rpy}"
+    />
   </xacro:if>
   <xacro:unless value="${ $(arg enable_arm_left) }">
     <joint name="arm_left_wrist_roll_joint" type="fixed" >
@@ -131,9 +143,14 @@
 
   <xacro:if value="${ $(arg enable_arm_right) }">
     <xacro:arm   prefix="arm"   position="right" parent="body_lift_link" />
-    <xacro:camera_hand prefix="hand_right" parent="arm_right_wrist_roll_link">
-      <origin xyz="-0.00174888 -0.0305 -0.042" rpy="${M_PI} 0.970255199812 0.0"/>
-    </xacro:camera_hand>
+    <xacro:camera_hand prefix="hand_right" parent="arm_right_wrist_roll_link"
+      base_xyz="${hand_right_fixed_base_xyz if hand_cam_fixed else hand_right_legacy_base_xyz}"
+      base_rpy="${hand_right_fixed_base_rpy if hand_cam_fixed else hand_right_legacy_base_rpy}"
+      cam_xyz="${hand_right_fixed_cam_xyz if hand_cam_fixed else hand_right_legacy_cam_xyz}"
+      cam_rpy="${hand_right_fixed_cam_rpy if hand_cam_fixed else hand_right_legacy_cam_rpy}"
+      optical_xyz="${hand_right_fixed_optical_xyz if hand_cam_fixed else hand_right_legacy_optical_xyz}"
+      optical_rpy="${hand_right_fixed_optical_rpy if hand_cam_fixed else hand_right_legacy_optical_rpy}"
+    />
   </xacro:if>
   <xacro:unless value="${ $(arg enable_arm_right) }">
     <joint name="arm_right_wrist_roll_joint" type="fixed" >

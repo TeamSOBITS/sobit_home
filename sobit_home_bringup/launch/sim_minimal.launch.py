@@ -9,7 +9,8 @@ from launch.substitutions import LaunchConfiguration
 
 SIMULATORS = ('gz', 'isaac', 'mujoco')
 
-# Union of the <sim>_minimal arguments; defaults equal theirs, since every one a launcher declares is forwarded
+# Union of the <sim>_minimal arguments; defaults equal theirs (except hand_cam_pose: auto),
+# since every one a launcher declares is forwarded
 ARGUMENTS = [
     ('robot_name',                  'sobit_home',     'Robot model (and namespace when robot_id is 0)'),
     ('robot_id',                    '0',              'Non-zero appends _<id> to the namespace (multi-robot)'),
@@ -38,6 +39,7 @@ ARGUMENTS = [
     ('enable_hand_left_cam_color',  'true',           'Sensor: left hand camera'),
     ('enable_hand_right_cam_color', 'true',           'Sensor: right hand camera'),
     ('head_cam_type',               'orbbec',         'Head RGB-D camera model in the URDF: orbbec (Gemini 336L) | realsense (D415)'),
+    ('hand_cam_pose',               'auto',           'Hand camera pose: legacy (pose used by existing datasets) or fixed (CAD-corrected); auto = legacy for gz, fixed for isaac / mujoco'),
     ('enable_lidar',                'true',           'Sensor: front + back lidars and the scan merger'),
     ('enable_display',              'false',          'Start sobits_display'),
     ('enable_moveit',               'true',           'Start MoveIt'),
@@ -69,8 +71,12 @@ def launch_setup(context, *args, **kwargs):
     path = os.path.join(get_package_share_directory('sobit_home_bringup'),
                         'launch', 'include', f'{simulator}_minimal.launch.py')
     declared = _declared(path)
+    hand_cam_pose = LaunchConfiguration('hand_cam_pose').perform(context)
+    if hand_cam_pose == 'auto':
+        hand_cam_pose = 'legacy' if simulator == 'gz' else 'fixed'
     return [IncludeLaunchDescription(
         PythonLaunchDescriptionSource(path),
-        launch_arguments=[(name, LaunchConfiguration(name).perform(context))
+        launch_arguments=[(name, hand_cam_pose if name == 'hand_cam_pose'
+                           else LaunchConfiguration(name).perform(context))
                           for name, _, _ in ARGUMENTS if name in declared],
     )]

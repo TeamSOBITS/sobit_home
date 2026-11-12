@@ -73,6 +73,9 @@ def generate_launch_description():
     arg_enable_head_cam_depth       = DeclareLaunchArgument('enable_head_cam_depth', default_value='true')
     arg_enable_hand_left_cam_color  = DeclareLaunchArgument('enable_hand_left_cam_color', default_value='true')
     arg_enable_hand_right_cam_color = DeclareLaunchArgument('enable_hand_right_cam_color', default_value='true')
+    arg_hand_cam_pose               = DeclareLaunchArgument(
+        'hand_cam_pose', default_value='legacy', choices=['legacy', 'fixed'],
+        description='Hand camera pose: legacy (pose used by existing datasets) or fixed (CAD-corrected)')
     # Head camera model. Selects the URDF camera (camera_head_<type>.urdf.xacro), the driver
     # node and the default config file, so swapping cameras is a one-argument change.
     arg_head_cam_type               = DeclareLaunchArgument(
@@ -136,6 +139,7 @@ def generate_launch_description():
         arg_enable_head_cam_depth,
         arg_enable_hand_left_cam_color,
         arg_enable_hand_right_cam_color,
+        arg_hand_cam_pose,
         arg_head_cam_type,
         arg_head_cam_config_file,
         arg_enable_teleop,
@@ -174,6 +178,7 @@ def launch_gz(context, *args, **kwargs):
     enable_head_cam_depth       = _bool(LaunchConfiguration('enable_head_cam_depth').perform(context))
     enable_hand_left_cam_color  = _bool(LaunchConfiguration('enable_hand_left_cam_color').perform(context))
     enable_hand_right_cam_color = _bool(LaunchConfiguration('enable_hand_right_cam_color').perform(context))
+    hand_cam_pose               = LaunchConfiguration('hand_cam_pose').perform(context)
     head_cam_type               = LaunchConfiguration('head_cam_type').perform(context).lower()
     head_cam_config_file        = LaunchConfiguration('head_cam_config_file').perform(context)
     enable_display              = _bool(LaunchConfiguration('enable_display').perform(context))
@@ -315,6 +320,7 @@ def launch_gz(context, *args, **kwargs):
             'head_cam_type': head_cam_type,
             'enable_hand_left_cam_color' : 'True' if enable_hand_left_cam_color else 'False',
             'enable_hand_right_cam_color' : 'True' if enable_hand_right_cam_color else 'False',
+            'hand_cam_pose': hand_cam_pose,
             'enable_rm_motors': 'True' if enable_rm_motors else 'False',
             'enable_dxl_pro': 'True' if enable_dxl_pro else 'False',
             'enable_tf_prefix': 'True' if enable_tf_prefix else 'False',
@@ -633,6 +639,7 @@ def launch_gz(context, *args, **kwargs):
             'enable_moveit_rviz'     : 'true' if enable_moveit_rviz else 'false',
             'enable_tf_prefix'       : 'true' if enable_tf_prefix else 'false',
             'head_cam_type'          : head_cam_type,
+            'hand_cam_pose'          : hand_cam_pose,
             # Module switches -> SRDF xacro args.
             'enable_mobile_base'     : 'true' if enable_mobile_base else 'false',
             'enable_arm_left'        : 'true' if enable_arm_left else 'false',
