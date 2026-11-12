@@ -175,5 +175,26 @@
       </gazebo>
     </xacro:if>
 
+    <!-- Finger contact friction: default mu 1 let fingertip grasps slip (cans fell
+         with the hand still closed); DART takes min(mu) per pair, so objects need it too. -->
+    <xacro:finger_friction position="left" />
+    <xacro:finger_friction position="right" />
+
+  </xacro:macro>
+
+  <xacro:property name="finger_mu" value="2.0" />
+  <xacro:macro name="finger_friction_link" params="link">
+    <gazebo reference="${link}">
+      <mu1>${finger_mu}</mu1>
+      <mu2>${finger_mu}</mu2>
+    </gazebo>
+  </xacro:macro>
+  <xacro:macro name="finger_friction" params="position">
+    <xacro:finger_friction_link link="hand_${position}_finger_l_pip_link" />
+    <xacro:finger_friction_link link="hand_${position}_finger_l_dip_link" />
+    <xacro:finger_friction_link link="hand_${position}_finger_r_pip_link" />
+    <xacro:finger_friction_link link="hand_${position}_finger_r_dip_link" />
+    <xacro:finger_friction_link link="hand_${position}_finger_c_mcp_link" />
+    <xacro:finger_friction_link link="hand_${position}_finger_c_ip_link" />
   </xacro:macro>
 </robot>
