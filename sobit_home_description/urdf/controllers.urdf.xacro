@@ -82,7 +82,7 @@
 
     <!-- Both hands split onto their own dongle (dxl_x_hand_port). rw_rate 100 Hz:
          each hand alone measured 2.5-3.7ms/10ms (0 overruns); both together untested. -->
-    <xacro:if value="${$(arg enable_hand_left) + $(arg enable_hand_right)}">
+    <xacro:if value="${sobit_hand_left or sobit_hand_right or (sim_on and 'yubi' in (hand_left_type, hand_right_type))}">
       <ros2_control name="dynamixel_hand" type="system" is_async="${hw_is_async}"
                     rw_rate="100">
         <xacro:unless value="${gz_on}">
@@ -102,10 +102,16 @@
           </xacro:unless>
         </hardware>
 
-        <xacro:if value="${$(arg enable_hand_left)}">
+        <xacro:if value="${sim_on and hand_left_type == 'yubi'}">
+          <xacro:yubi_sim_controllers side="left"/>
+        </xacro:if>
+        <xacro:if value="${sobit_hand_left}">
           <xacro:dxl_hand_left_controllers   prefix="hand_left"  enable_gz="${gz_on}"/>
         </xacro:if>
-        <xacro:if value="${$(arg enable_hand_right)}">
+        <xacro:if value="${sim_on and hand_right_type == 'yubi'}">
+          <xacro:yubi_sim_controllers side="right"/>
+        </xacro:if>
+        <xacro:if value="${sobit_hand_right}">
           <xacro:dxl_hand_right_controllers  prefix="hand_right" enable_gz="${gz_on}"/>
         </xacro:if>
 
@@ -249,10 +255,16 @@
         </xacro:if>
         <xacro:dxl_arm_right_controllers     prefix="arm_right"/>
       </xacro:if>
-      <xacro:if value="${$(arg enable_hand_left)}">
+      <xacro:if value="${sim_on and hand_left_type == 'yubi'}">
+          <xacro:yubi_sim_controllers side="left"/>
+        </xacro:if>
+        <xacro:if value="${sobit_hand_left}">
         <xacro:dxl_hand_left_controllers     prefix="hand_left"/>
       </xacro:if>
-      <xacro:if value="${$(arg enable_hand_right)}">
+      <xacro:if value="${sim_on and hand_right_type == 'yubi'}">
+          <xacro:yubi_sim_controllers side="right"/>
+        </xacro:if>
+        <xacro:if value="${sobit_hand_right}">
         <xacro:dxl_hand_right_controllers    prefix="hand_right"/>
       </xacro:if>
       <xacro:if value="${$(arg enable_body)}">
@@ -725,6 +737,28 @@
     </joint>
   </xacro:macro>
 
+
+  <!-- YUBI gripper in simulation: one driven finger, the other follows (mimic). Real hardware: not wired yet. -->
+  <xacro:macro name="yubi_sim_controllers" params="side">
+    <joint name="${side}_right_finger_joint">
+      <command_interface name="position">
+        <param name="min">0.0</param>
+        <param name="max">0.94</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="${side}_left_finger_joint">
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </xacro:macro>
 
   <xacro:macro name="dxl_hand_left_controllers"    params="prefix enable_gz:=False">
     <joint name="${prefix}_finger_l_mcp_joint">

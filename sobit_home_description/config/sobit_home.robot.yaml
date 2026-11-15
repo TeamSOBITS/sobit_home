@@ -9,6 +9,8 @@ urdf:
   urdf: robots/sobit_home_robot.urdf
   args:
     head_cam_type: orbbec   # realsense | orbbec
+    hand_left_type: sobit   # sobit | yubi | none (end effector per arm)
+    hand_right_type: sobit
 
 base_frame: base_footprint
 odom_frame: odom
@@ -50,6 +52,7 @@ groups:
 
   - name: hand_left
     controller: hand_left_position_controller
+    requires: {hand_left_type: sobit}
     uncommanded_joints: [hand_left_finger_r_mcp_joint]
     joints:
       - hand_left_finger_l_mcp_joint
@@ -62,6 +65,7 @@ groups:
 
   - name: hand_right
     controller: hand_right_position_controller
+    requires: {hand_right_type: sobit}
     uncommanded_joints: [hand_right_finger_r_mcp_joint]
     joints:
       - hand_right_finger_l_mcp_joint
@@ -71,6 +75,22 @@ groups:
       - hand_right_finger_c_ip_joint
       - hand_right_finger_r_pip_joint
       - hand_right_finger_r_dip_joint
+
+  # YUBI gripper: the right finger is driven, the left finger mirrors it
+  - name: hand_left
+    controller: hand_left_position_controller
+    requires: {hand_left_type: yubi}
+    uncommanded_joints: [left_left_finger_joint]
+    joints:
+      - left_right_finger_joint
+
+  # YUBI gripper: the right finger is driven, the left finger mirrors it
+  - name: hand_right
+    controller: hand_right_position_controller
+    requires: {hand_right_type: yubi}
+    uncommanded_joints: [right_left_finger_joint]
+    joints:
+      - right_right_finger_joint
 
 mobile_base:
   command_topic: cmd_vel

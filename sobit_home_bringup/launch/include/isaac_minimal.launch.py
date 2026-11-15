@@ -44,6 +44,9 @@ def generate_launch_description():
         DeclareLaunchArgument('enable_arm_right',           default_value='true'),
         DeclareLaunchArgument('enable_hand_left',           default_value='true'),
         DeclareLaunchArgument('enable_hand_right',          default_value='true'),
+        DeclareLaunchArgument('hand_left_type',             default_value='sobit', choices=['sobit', 'yubi', 'none'],
+                              description='Left end effector (USD variant + URDF)'),
+        DeclareLaunchArgument('hand_right_type',            default_value='sobit', choices=['sobit', 'yubi', 'none']),
         DeclareLaunchArgument('enable_head',                default_value='true'),
         DeclareLaunchArgument('enable_head_cam_color',      default_value='true'),
         DeclareLaunchArgument('enable_head_cam_depth',      default_value='true'),
@@ -159,8 +162,14 @@ def launch_setup(context, *args, **kwargs):
     else:
         suffix = '_closed' if _bool(LaunchConfiguration('world_closed'), context) == 'True' else ''
         world_path = os.path.join(asset_root, 'usd', f'{world_model}{suffix}.usda')
+    hand_types = [LaunchConfiguration(f'hand_{side}_type').perform(context) for side in ('left', 'right')]
     if not robot_usd:
-        robot_usd = os.path.join(asset_root, 'usd', 'robots', robot_name, f'{robot_name}.usd')
+        robot_dir = os.path.join(asset_root, 'usd', 'robots', robot_name)
+        robot_usd = os.path.join(robot_dir, f'{robot_name}.usd')
+        # End effectors are variants of one robot USD; a selection layer picks them and their controllers
+        if hand_types != ['sobit', 'sobit']:
+            robot_usd = os.path.join(robot_dir + '_ee', robot_name, 'select',
+                                     f"{robot_name}_{'_'.join(hand_types)}.usda")
     for path in ([] if spawn_only else [world_path]) + [robot_usd]:
         if not os.path.isfile(path):
             raise RuntimeError(f"Isaac asset not found: '{path}'")
@@ -182,6 +191,8 @@ def launch_setup(context, *args, **kwargs):
             'enable_arm_right'            : _bool(LaunchConfiguration('enable_arm_right'), context),
             'enable_hand_left'            : _bool(LaunchConfiguration('enable_hand_left'), context),
             'enable_hand_right'           : _bool(LaunchConfiguration('enable_hand_right'), context),
+            'hand_left_type'              : hand_types[0],
+            'hand_right_type'             : hand_types[1],
             'enable_head'                 : _bool(LaunchConfiguration('enable_head'), context),
             'enable_head_cam_color'       : _bool(LaunchConfiguration('enable_head_cam_color'), context),
             'enable_head_cam_depth'       : _bool(LaunchConfiguration('enable_head_cam_depth'), context),

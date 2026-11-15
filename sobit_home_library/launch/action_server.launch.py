@@ -60,6 +60,11 @@ def generate_launch_description():
     arg_enable_tf_prefix = DeclareLaunchArgument('enable_tf_prefix', default_value='false')
     arg_head_cam_type    = DeclareLaunchArgument('head_cam_type',    default_value='orbbec')
     arg_hand_cam_pose    = DeclareLaunchArgument('hand_cam_pose',    default_value='legacy', choices=['legacy', 'fixed'])
+    # End effector per arm, forwarded to the URDF and to move_group.launch.py
+    args_hand_type = [
+        DeclareLaunchArgument(name, default_value='sobit', choices=['sobit', 'yubi', 'none'])
+        for name in ('hand_left_type', 'hand_right_type')
+    ]
     # Forwarded untouched to move_group.launch.py.
     args_modules = [
         DeclareLaunchArgument(name, default_value='true')
@@ -83,6 +88,7 @@ def generate_launch_description():
         arg_enable_tf_prefix,
         arg_head_cam_type,
         arg_hand_cam_pose,
+        *args_hand_type,
         arg_pose_config,
         arg_right_hand_pose_config,
         arg_left_hand_pose_config,
@@ -109,6 +115,8 @@ def launch_setup(context, *args, **kwargs):
     enable_tf_prefix = LaunchConfiguration('enable_tf_prefix').perform(context)
     head_cam_type    = LaunchConfiguration('head_cam_type').perform(context)
     hand_cam_pose    = LaunchConfiguration('hand_cam_pose').perform(context)
+    hand_types = {name: LaunchConfiguration(name).perform(context)
+                  for name in ('hand_left_type', 'hand_right_type')}
 
     use_sim_time_bool = use_sim_time.lower() == 'true'
     enable_tf_prefix_bool = enable_tf_prefix.lower() in ('true', '1', 'yes')
@@ -133,6 +141,7 @@ def launch_setup(context, *args, **kwargs):
     urdf_mappings['enable_tf_prefix'] = 'True' if enable_tf_prefix_bool else 'False'
     urdf_mappings['head_cam_type'] = head_cam_type
     urdf_mappings['hand_cam_pose'] = hand_cam_pose
+    urdf_mappings.update(hand_types)
     robot_description = xacro.process_file(urdf_path, mappings=urdf_mappings).toxml()
 
     joint_action_server_node = Node(
@@ -194,6 +203,7 @@ def launch_setup(context, *args, **kwargs):
             'enable_tf_prefix': enable_tf_prefix,
             'head_cam_type': head_cam_type,
             'hand_cam_pose': hand_cam_pose,
+            **hand_types,
             'moveit_server_config': moveit_server_config,
             # Module switches -> URDF + SRDF xacro args.
             **{name: LaunchConfiguration(name).perform(context) for name in MODULE_ARGS},

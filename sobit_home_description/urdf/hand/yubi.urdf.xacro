@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- YUBI gripper as an exchangeable end effector. Geometry and joints come from
+     yubi_description (macro yubi_hand); this file only adds the SOBIT HOME side. -->
+<robot name="sobit_home"
+       xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find yubi_description)/urdf/yubi_hand.macro.xacro" />
+
+  <!-- Lab build of the gripper (Onshape assembly YUBI4SOBIT_HOME): meshes, frames and masses come from
+       tools/yubi_meshes_from_onshape.py and the Onshape BOM, not from the public yubi-hw assembly. -->
+  <xacro:property name="yubi_mesh_dir" value="package://sobit_home_description/meshes/hand/yubi" />
+  <!-- BOM masses [kg]: palm = case, plates, servo, shafts; camera = bracket + ELP module (25 g, vendor);
+       finger = metal attachment, t30 pad, flap, gear -->
+  <xacro:property name="palm_mass"   value="0.229" />
+  <xacro:property name="cam_mass"    value="0.031" />
+  <xacro:property name="finger_mass" value="0.073" />
+  <!-- Finger collision: convex parts (pad and attachment cut into 7 mm slabs, gear, flap), written by
+       tools/yubi_meshes_from_onshape.py; 0.14 mm mean off the pad grip surface in PhysX -->
+  <xacro:property name="yubi_finger_collision_parts" value="32" />
+  <!-- flange_sobit_home: PLA disc on the wrist servo horn (arm_*_wrist_roll_link origin = horn face) -->
+  <xacro:property name="yubi_flange_thickness" value="0.0113" />
+  <xacro:property name="yubi_flange_radius"    value="0.0315" />
+  <xacro:property name="yubi_flange_mass"      value="0.026" />
+  <!-- <side>_hand_root seen from the horn face: along the roll axis, and across it (finger plane 1.4 mm off) -->
+  <xacro:property name="yubi_root_x"           value="0.0543" />
+  <xacro:property name="yubi_root_z"           value="-0.0014" />
+  <!-- Roll of the gripper about the roll axis at wrist_roll = 0 (camera side toward +x of the wrist link) -->
+  <xacro:property name="yubi_mount_roll"       value="0.0" />
+  <!-- Grasp centre ahead of <side>_hand_root (pads reach from 0.0055 to 0.089) -->
+  <xacro:property name="yubi_tcp_x"            value="0.055" />
+  <!-- ELP-USBFHD01M-L180 on the 10 deg down bracket: lens front on <side>_hand_cam_link -->
+  <xacro:property name="yubi_cam_xyz"          value="-0.0032 0.0 0.0" />
+  <xacro:property name="yubi_cam_pitch"        value="${radians(10.0)}" />
+  <xacro:property name="yubi_cam_optical_rpy"  value="${-M_PI/2} 0.0 ${-M_PI/2}" />
+
+  <xacro:macro name="yubi_end_effector" params="position parent">
+    <xacro:property name="y_sign" value="${1.0 if position == 'left' else -1.0}" />
+
+    <joint name="hand_${position}_connector_joint" type="fixed">
+      <parent link="${parent}" />
+      <child link="hand_${position}_connector_link" />
+      <origin xyz="0.0 0.0 0.0" rpy="${y_sign * M_PI/2} 0.0 ${y_sign * M_PI/2}" />
+    </joint>
+
+    <!-- Frame: on the horn face, axes as <side>_hand_root (x along the roll axis toward the fingers) -->
+    <link name="hand_${position}_connector_link">
+      <visual>
+        <origin xyz="${yubi_root_x} 0.0 ${yubi_root_z}" rpy="0.0 0.0 0.0" />
+        <geometry>
+          <mesh filename="${yubi_mesh_dir}/flange_sobit_home.STL" />
+        </geometry>
+        <material name="yubi_black" />
+      </visual>
+      <collision>
+        <origin xyz="${yubi_flange_thickness / 2} 0.0 0.0" rpy="0.0 ${M_PI/2} 0.0" />
+        <geometry>
+          <cylinder radius="${yubi_flange_radius}" length="${yubi_flange_thickness}" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${yubi_flange_thickness / 2} 0.0 0.0" rpy="0.0 0.0 0.0" />
+        <mass value="${yubi_flange_mass}" />
+        <inertia ixx="${yubi_flange_mass*yubi_flange_radius**2/2}" ixy="0.0" ixz="0.0"
+                 iyy="${yubi_flange_mass*(3*yubi_flange_radius**2+yubi_flange_thickness**2)/12}" iyz="0.0"
+                 izz="${yubi_flange_mass*(3*yubi_flange_radius**2+yubi_flange_thickness**2)/12}" />
+      </inertial>
+    </link>
+
+    <xacro:yubi_hand hand_prefix="${position}" mesh_dir="${yubi_mesh_dir}" finger_parts="true"
+                     finger_collision_parts="${yubi_finger_collision_parts}" />
+    <!-- Rubber finger pads: same contact friction as the stock hand's fingers (simulators read it here) -->
+    <xacro:finger_friction_link link="${position}_right_finger_link" />
+    <xacro:finger_friction_link link="${position}_left_finger_link" />
+
+    <joint name="hand_${position}_mount_joint" type="fixed">
+      <parent link="hand_${position}_connector_link" />
+      <child link="${position}_hand_root" />
+      <origin xyz="${yubi_root_x} 0.0 ${yubi_root_z}" rpy="${yubi_mount_roll} 0.0 0.0" />
+    </joint>
+
+    <!-- Same frame names as the wrist camera of the SOBIT hand, so topics and configs stay valid -->
+    <joint name="hand_${position}_camera_joint" type="fixed">
+      <parent link="${position}_hand_cam_link" />
+      <child link="hand_${position}_camera_link" />
+      <origin xyz="${yubi_cam_xyz}" rpy="0.0 ${yubi_cam_pitch} 0.0" />
+    </joint>
+    <link name="hand_${position}_camera_link" />
+
+    <joint name="hand_${position}_camera_optical_joint" type="fixed">
+      <parent link="hand_${position}_camera_link" />
+      <child link="hand_${position}_camera_optical_frame" />
+      <origin xyz="0.0 0.0 0.0" rpy="${yubi_cam_optical_rpy}" />
+    </joint>
+    <link name="hand_${position}_camera_optical_frame" />
+
+    <joint name="hand_${position}_end_effector_joint" type="fixed">
+      <parent link="${position}_hand_root" />
+      <child link="hand_${position}_end_effector_link" />
+      <origin xyz="${yubi_tcp_x} 0.0 0.0" rpy="0.0 0.0 0.0" />
+    </joint>
+    <link name="hand_${position}_end_effector_link" />
+  </xacro:macro>
+</robot>

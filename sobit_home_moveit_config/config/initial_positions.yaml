@@ -30,6 +30,9 @@ initial_positions:
   hand_right_finger_l_pip_joint: 0
   hand_right_finger_r_dip_joint: 0
   hand_right_finger_r_pip_joint: 0
+  # YUBI gripper driven fingers (hand_*_type:=yubi), 0 = closed
+  left_right_finger_joint: 0
+  right_right_finger_joint: 0
   head_pan_joint: 0
   head_tilt_joint: 0
   virtual_base_joint: 0

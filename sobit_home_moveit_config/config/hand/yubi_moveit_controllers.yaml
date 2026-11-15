@@ -1,0 +1,7 @@
+# hand_${side}_position_controller when hand_${side}_type:=yubi (see move_group.launch.py).
+# Only the driven finger: <side>_left_finger_joint is a URDF mimic and never commanded.
+type: FollowJointTrajectory
+joints:
+  - ${side}_right_finger_joint
+action_ns: follow_joint_trajectory
+default: true

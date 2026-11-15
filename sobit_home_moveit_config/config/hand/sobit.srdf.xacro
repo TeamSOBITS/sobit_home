@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SOBIT three-finger hand: SRDF blocks for hand_<side>_type:=sobit.
+     Same macro set as every other config/hand/<type>.srdf.xacro; see sobit_home.srdf.xacro. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Finger chains and the hand_<side> end-effector group -->
+    <xacro:macro name="sobit_hand_groups" params="side">
+        <group name="hand_${side}_finger_c">
+            <link name="hand_${side}_finger_c_ip_link"/>
+            <joint name="hand_${side}_finger_c_mcp_joint"/>
+            <chain base_link="hand_${side}_finger_c_mcp_link" tip_link="hand_${side}_finger_c_ip_link"/>
+        </group>
+        <group name="hand_${side}_finger_l">
+            <link name="hand_${side}_finger_l_dip_link"/>
+            <joint name="hand_${side}_cmc_joint"/>
+            <chain base_link="hand_${side}_cmc_link" tip_link="hand_${side}_finger_l_dip_link"/>
+        </group>
+        <group name="hand_${side}_finger_r">
+            <link name="hand_${side}_finger_r_dip_link"/>
+            <joint name="hand_${side}_finger_r_pip_joint"/>
+            <chain base_link="hand_${side}_finger_r_pip_link" tip_link="hand_${side}_finger_r_dip_link"/>
+        </group>
+        <group name="hand_${side}">
+            <link name="hand_${side}_end_effector_link"/>
+            <group name="hand_${side}_finger_c"/>
+            <group name="hand_${side}_finger_l"/>
+            <group name="hand_${side}_finger_r"/>
+        </group>
+    </xacro:macro>
+
+    <!-- Named finger poses (values differ per side) -->
+    <xacro:macro name="sobit_hand_states" params="side">
+        <xacro:if value="${side == 'left'}">
+            <group_state name="left_hand_2finger_open" group="hand_left">
+                <joint name="hand_left_finger_c_ip_joint" value="-0.5235"/>
+                <joint name="hand_left_finger_c_mcp_joint" value="-1.5707"/>
+                <joint name="hand_left_finger_l_dip_joint" value="0.5235"/>
+                <joint name="hand_left_finger_l_mcp_joint" value="-1.5707"/>
+                <joint name="hand_left_finger_l_pip_joint" value="1.5707"/>
+                <joint name="hand_left_finger_r_dip_joint" value="-0.5235"/>
+                <joint name="hand_left_finger_r_pip_joint" value="-1.5707"/>
+            </group_state>
+            <group_state name="left_hand_3finger_open" group="hand_left">
+                <joint name="hand_left_finger_c_ip_joint" value="-0.5235"/>
+                <joint name="hand_left_finger_c_mcp_joint" value="-1.5707"/>
+                <joint name="hand_left_finger_l_dip_joint" value="0.5235"/>
+                <joint name="hand_left_finger_l_mcp_joint" value="-0.7853"/>
+                <joint name="hand_left_finger_l_pip_joint" value="1.5707"/>
+                <joint name="hand_left_finger_r_dip_joint" value="-0.5235"/>
+                <joint name="hand_left_finger_r_pip_joint" value="-1.5707"/>
+            </group_state>
+            <group_state name="left_hand_2finger_close" group="hand_left">
+                <joint name="hand_left_finger_c_ip_joint" value="0.7853"/>
+                <joint name="hand_left_finger_c_mcp_joint" value="0"/>
+                <joint name="hand_left_finger_l_dip_joint" value="-0.7853"/>
+                <joint name="hand_left_finger_l_mcp_joint" value="-1.5707"/>
+                <joint name="hand_left_finger_l_pip_joint" value="0"/>
+                <joint name="hand_left_finger_r_dip_joint" value="0.7853"/>
+                <joint name="hand_left_finger_r_pip_joint" value="0"/>
+            </group_state>
+            <group_state name="left_hand_3finger_close" group="hand_left">
+                <joint name="hand_left_finger_c_ip_joint" value="0.7853"/>
+                <joint name="hand_left_finger_c_mcp_joint" value="0"/>
+                <joint name="hand_left_finger_l_dip_joint" value="-0.7853"/>
+                <joint name="hand_left_finger_l_mcp_joint" value="-0.7853"/>
+                <joint name="hand_left_finger_l_pip_joint" value="0"/>
+                <joint name="hand_left_finger_r_dip_joint" value="0.7853"/>
+                <joint name="hand_left_finger_r_pip_joint" value="0"/>
+            </group_state>
+        </xacro:if>
+        <xacro:if value="${side == 'right'}">
+            <group_state name="right_hand_2finger_open" group="hand_right">
+                <joint name="hand_right_finger_c_ip_joint" value="0.5235"/>
+                <joint name="hand_right_finger_c_mcp_joint" value="1.5707"/>
+                <joint name="hand_right_finger_l_dip_joint" value="0.5235"/>
+                <joint name="hand_right_finger_l_mcp_joint" value="1.5707"/>
+                <joint name="hand_right_finger_l_pip_joint" value="1.5707"/>
+                <joint name="hand_right_finger_r_dip_joint" value="-0.5235"/>
+                <joint name="hand_right_finger_r_pip_joint" value="-1.5707"/>
+            </group_state>
+            <group_state name="right_hand_3finger_open" group="hand_right">
+                <joint name="hand_right_finger_c_ip_joint" value="0.5235"/>
+                <joint name="hand_right_finger_c_mcp_joint" value="1.5707"/>
+                <joint name="hand_right_finger_l_dip_joint" value="0.5235"/>
+                <joint name="hand_right_finger_l_mcp_joint" value="0.7853"/>
+                <joint name="hand_right_finger_l_pip_joint" value="1.5707"/>
+                <joint name="hand_right_finger_r_dip_joint" value="-0.5235"/>
+                <joint name="hand_right_finger_r_pip_joint" value="-1.5707"/>
+            </group_state>
+            <group_state name="right_hand_2finger_close" group="hand_right">
+                <joint name="hand_right_finger_c_ip_joint" value="-0.7853"/>
+                <joint name="hand_right_finger_c_mcp_joint" value="0"/>
+                <joint name="hand_right_finger_l_dip_joint" value="-0.7853"/>
+                <joint name="hand_right_finger_l_mcp_joint" value="1.5707"/>
+                <joint name="hand_right_finger_l_pip_joint" value="0"/>
+                <joint name="hand_right_finger_r_dip_joint" value="0.7853"/>
+                <joint name="hand_right_finger_r_pip_joint" value="0"/>
+            </group_state>
+            <group_state name="right_hand_3finger_close" group="hand_right">
+                <joint name="hand_right_finger_c_ip_joint" value="-0.7853"/>
+                <joint name="hand_right_finger_c_mcp_joint" value="0"/>
+                <joint name="hand_right_finger_l_dip_joint" value="-0.7853"/>
+                <joint name="hand_right_finger_l_mcp_joint" value="0.7853"/>
+                <joint name="hand_right_finger_l_pip_joint" value="0"/>
+                <joint name="hand_right_finger_r_dip_joint" value="0.7853"/>
+                <joint name="hand_right_finger_r_pip_joint" value="0"/>
+            </group_state>
+        </xacro:if>
+    </xacro:macro>
+
+    <!-- finger_r_mcp has no actuator -->
+    <xacro:macro name="sobit_hand_passive_joints" params="side">
+        <passive_joint name="hand_${side}_finger_r_mcp_joint"/>
+    </xacro:macro>
+
+    <!-- Hand links (incl. wrist camera) vs. themselves and the base -->
+    <xacro:macro name="sobit_hand_collisions" params="side">
+        <xacro:if value="${side == 'left'}">
+            <disable_collisions link1="hand_left_camera_base_link" link2="hand_left_camera_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_left_camera_base_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="hand_left_camera_base_link" link2="hand_left_finger_c_mcp_link" reason="User"/>
+            <disable_collisions link1="hand_left_camera_base_link" link2="hand_left_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_left_camera_base_link" link2="hand_left_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="hand_left_camera_base_link" link2="hand_left_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_left_camera_base_link" link2="hand_left_finger_r_pip_link" reason="User"/>
+            <disable_collisions link1="hand_left_camera_base_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_left_camera_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="hand_left_camera_link" link2="hand_left_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="hand_left_camera_link" link2="hand_left_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_left_camera_link" link2="hand_left_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="hand_left_camera_link" link2="hand_left_finger_r_dip_link" reason="User"/>
+            <disable_collisions link1="hand_left_camera_link" link2="hand_left_finger_r_pip_link" reason="User"/>
+            <disable_collisions link1="hand_left_camera_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_left_finger_c_mcp_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_left_finger_l_dip_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_left_finger_l_pip_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_left_finger_r_dip_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_left_finger_r_pip_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_c_ip_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_left_finger_l_dip_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_left_finger_l_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_left_finger_r_dip_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_left_finger_r_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_left_finger_c_mcp_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_left_finger_l_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_left_finger_r_dip_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_left_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="hand_left_finger_l_dip_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_l_pip_link" link2="hand_left_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_left_finger_l_pip_link" link2="hand_left_finger_r_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_left_finger_l_pip_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_l_pip_link" link2="wheel_drive_b_r_link" reason="Never"/>
+            <disable_collisions link1="hand_left_finger_r_dip_link" link2="hand_left_finger_r_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_left_finger_r_dip_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_left_finger_r_pip_link" link2="plate_cover_link" reason="User"/>
+        </xacro:if>
+        <xacro:if value="${side == 'right'}">
+            <disable_collisions link1="hand_right_camera_base_link" link2="hand_right_camera_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_right_camera_base_link" link2="hand_right_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_camera_base_link" link2="hand_right_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="hand_right_camera_base_link" link2="hand_right_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_camera_base_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_camera_base_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_camera_base_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_camera_base_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_right_camera_link" link2="hand_right_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_camera_link" link2="hand_right_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="hand_right_camera_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_camera_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_camera_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_right_finger_c_ip_link" link2="hand_right_finger_c_mcp_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_right_finger_c_ip_link" link2="hand_right_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_finger_c_ip_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_finger_c_ip_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_finger_c_ip_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_finger_c_ip_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_right_finger_c_mcp_link" link2="hand_right_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_finger_c_mcp_link" link2="hand_right_finger_l_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_right_finger_c_mcp_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_finger_c_mcp_link" link2="hand_right_finger_r_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_right_finger_c_mcp_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_right_finger_l_dip_link" link2="hand_right_finger_l_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_right_finger_l_dip_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_finger_l_dip_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_right_finger_l_pip_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="hand_right_finger_l_pip_link" link2="hand_right_finger_r_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_right_finger_l_pip_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_right_finger_r_dip_link" link2="hand_right_finger_r_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="hand_right_finger_r_dip_link" link2="plate_cover_link" reason="User"/>
+            <disable_collisions link1="hand_right_finger_r_pip_link" link2="plate_cover_link" reason="User"/>
+        </xacro:if>
+    </xacro:macro>
+
+    <!-- Hand of <side> vs. links of arm_<arm> -->
+    <xacro:macro name="sobit_hand_arm_collisions" params="side arm">
+        <xacro:if value="${side == 'left' and arm == 'left'}">
+            <disable_collisions link1="arm_left_elbow_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_elbow_link" link2="hand_left_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_left_elbow_link" link2="hand_left_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_elbow_link" link2="hand_left_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_elbow_link" link2="hand_left_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_elbow_link" link2="hand_left_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="hand_left_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="hand_left_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="hand_left_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="hand_left_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="hand_left_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="hand_left_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="hand_left_finger_l_dip_link" reason="User"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="hand_left_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="hand_left_finger_r_dip_link" reason="User"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="hand_left_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_left_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_left_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_left_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_left_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_left_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="hand_left_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="hand_left_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="hand_left_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="hand_left_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="hand_left_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_camera_base_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_finger_c_mcp_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_finger_l_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_finger_r_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_finger_r_pip_link" reason="Never"/>
+        </xacro:if>
+        <xacro:if value="${side == 'right' and arm == 'left'}">
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_right_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_right_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+        </xacro:if>
+        <xacro:if value="${side == 'left' and arm == 'right'}">
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_left_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_left_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_left_camera_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_left_finger_c_ip_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_left_finger_c_mcp_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_left_finger_l_dip_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_left_finger_l_pip_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_left_finger_r_dip_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_left_finger_r_pip_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_left_camera_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_left_finger_c_ip_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_left_finger_c_mcp_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_left_finger_l_dip_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_left_finger_l_pip_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_left_finger_r_dip_link" reason="User"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_left_finger_r_pip_link" reason="User"/>
+        </xacro:if>
+        <xacro:if value="${side == 'right' and arm == 'right'}">
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="hand_right_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="hand_right_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_camera_base_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_finger_c_mcp_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_finger_l_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_finger_r_pip_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_finger_c_ip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_finger_c_mcp_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_finger_l_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+        </xacro:if>
+    </xacro:macro>
+
+    <!-- No SOBIT-hand vs. body pairs -->
+    <xacro:macro name="sobit_hand_body_collisions" params="side">
+    </xacro:macro>
+
+    <!-- Hand vs. head; HEAD_CAM is the global from sobit_home.srdf.xacro -->
+    <xacro:macro name="sobit_hand_head_collisions" params="side">
+        <xacro:if value="${side == 'right'}">
+            <xacro:if value="${HEAD_CAM == 'orbbec'}">
+                <disable_collisions link1="hand_right_finger_l_dip_link" link2="head_camera_color_frame" reason="Never"/>
+                <disable_collisions link1="hand_right_finger_l_dip_link" link2="head_camera_color_optical_frame" reason="Never"/>
+                <disable_collisions link1="hand_right_finger_l_pip_link" link2="head_camera_color_frame" reason="Never"/>
+                <disable_collisions link1="hand_right_finger_l_pip_link" link2="head_camera_color_optical_frame" reason="Never"/>
+            </xacro:if>
+            <xacro:if value="${HEAD_CAM == 'realsense'}">
+                <disable_collisions link1="hand_right_finger_l_dip_link" link2="head_camera_link" reason="Never"/>
+                <disable_collisions link1="hand_right_finger_l_pip_link" link2="head_camera_link" reason="Never"/>
+            </xacro:if>
+        </xacro:if>
+    </xacro:macro>
+
+    <!-- Left SOBIT hand vs. right SOBIT hand -->
+    <xacro:macro name="sobit_sobit_hands_collisions" params="">
+        <disable_collisions link1="hand_left_camera_base_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+        <disable_collisions link1="hand_left_camera_link" link2="hand_right_camera_base_link" reason="User"/>
+        <disable_collisions link1="hand_left_camera_link" link2="hand_right_camera_link" reason="User"/>
+        <disable_collisions link1="hand_left_camera_link" link2="hand_right_finger_c_ip_link" reason="User"/>
+        <disable_collisions link1="hand_left_camera_link" link2="hand_right_finger_c_mcp_link" reason="User"/>
+        <disable_collisions link1="hand_left_camera_link" link2="hand_right_finger_l_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_camera_link" link2="hand_right_finger_l_pip_link" reason="User"/>
+        <disable_collisions link1="hand_left_camera_link" link2="hand_right_finger_r_pip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_right_camera_base_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_right_camera_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_right_finger_c_ip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_right_finger_c_mcp_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_right_finger_l_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_right_finger_l_pip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_right_finger_r_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_ip_link" link2="hand_right_finger_r_pip_link" reason="Never"/>
+        <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_right_camera_base_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_right_camera_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_right_finger_c_ip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_right_finger_c_mcp_link" reason="Never"/>
+        <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_right_finger_l_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_right_finger_l_pip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_right_finger_r_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_c_mcp_link" link2="hand_right_finger_r_pip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_right_camera_base_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_right_camera_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_right_finger_c_ip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_right_finger_c_mcp_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_right_finger_l_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+        <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_right_finger_r_dip_link" reason="Never"/>
+        <disable_collisions link1="hand_left_finger_l_dip_link" link2="hand_right_finger_r_pip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_pip_link" link2="hand_right_camera_base_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_pip_link" link2="hand_right_camera_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_pip_link" link2="hand_right_finger_c_ip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_pip_link" link2="hand_right_finger_c_mcp_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_pip_link" link2="hand_right_finger_l_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_pip_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
+        <disable_collisions link1="hand_left_finger_l_pip_link" link2="hand_right_finger_r_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_l_pip_link" link2="hand_right_finger_r_pip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_dip_link" link2="hand_right_camera_base_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_dip_link" link2="hand_right_camera_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_dip_link" link2="hand_right_finger_c_ip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_dip_link" link2="hand_right_finger_c_mcp_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_dip_link" link2="hand_right_finger_l_dip_link" reason="Never"/>
+        <disable_collisions link1="hand_left_finger_r_dip_link" link2="hand_right_finger_l_pip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_dip_link" link2="hand_right_finger_r_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_dip_link" link2="hand_right_finger_r_pip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_pip_link" link2="hand_right_camera_base_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_pip_link" link2="hand_right_camera_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_pip_link" link2="hand_right_finger_c_ip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_pip_link" link2="hand_right_finger_c_mcp_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_pip_link" link2="hand_right_finger_l_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_pip_link" link2="hand_right_finger_l_pip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_pip_link" link2="hand_right_finger_r_dip_link" reason="User"/>
+        <disable_collisions link1="hand_left_finger_r_pip_link" link2="hand_right_finger_r_pip_link" reason="User"/>
+    </xacro:macro>
+
+</robot>

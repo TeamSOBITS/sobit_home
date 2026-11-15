@@ -165,6 +165,29 @@ joint_limits:
     has_acceleration_limits: true
     max_acceleration: 11.031
 
+  # YUBI gripper (hand_*_type:=yubi), velocity from yubi_hand.macro.xacro; unused with the SOBIT hand.
+  # <side>_left_finger_joint mimics <side>_right_finger_joint (multiplier -1).
+  left_right_finger_joint:
+    has_velocity_limits: true
+    max_velocity: 2.0
+    has_acceleration_limits: true
+    max_acceleration: 2.0
+  left_left_finger_joint:
+    has_velocity_limits: true
+    max_velocity: 2.0
+    has_acceleration_limits: true
+    max_acceleration: 2.0
+  right_right_finger_joint:
+    has_velocity_limits: true
+    max_velocity: 2.0
+    has_acceleration_limits: true
+    max_acceleration: 2.0
+  right_left_finger_joint:
+    has_velocity_limits: true
+    max_velocity: 2.0
+    has_acceleration_limits: true
+    max_acceleration: 2.0
+
   # virtual_base_joint (planar) — drive: 50.5 rad/s * 0.075m wheel = ~3.8 m/s, theta bounded by steer
   virtual_base_joint/x:
     has_velocity_limits: true
