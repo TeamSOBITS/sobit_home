@@ -349,23 +349,23 @@ def launch_gz(context, *args, **kwargs):
         }
     robot_description_config = xacro.process_file(robot_description, mappings=xacro_mappings)
 
-    # Gazebo spawns every module; robot_description (TF, MoveIt, ros2_control) keeps only the enabled ones,
-    # so a disabled module stays in the world but has no controller or joint states (sensors: own flags)
+    # Simulators keep every module: robot_description gets the disabled ones frozen at their home pose (full
+    # TF, so their sensors keep their frames) and only the enabled modules' ros2_control joints; Gazebo spawns
+    # the full model with the disabled joints held. Sensors follow their own flags.
+    robot_description_xml = robot_description_config.toxml()
     gz_spawn_file = None
-    if enable_gz:
+    if is_sim:
         from sobits_sim_worlds import sim_launch
         modules = ('enable_mobile_base', 'enable_body', 'enable_arm_left', 'enable_arm_right',
                    'enable_hand_left', 'enable_hand_right', 'enable_head')
-        full = xacro.process_file(robot_description, mappings=dict(xacro_mappings, **{m: 'True' for m in modules}))
-        srdf = xacro.process_file(os.path.join(get_package_share_directory('sobit_home_moveit_config'),
-                                               'config', 'sobit_home.srdf.xacro'),
-                                  mappings={'hand_left_type': hand_left_type, 'hand_right_type': hand_right_type})
-        gz_spawn_file = sim_launch.gz_full_model(full.toxml(), robot_description_config.toxml(),
-                                                 hold=sim_launch.srdf_group_state(srdf.toxml()))
-
+        full = xacro.process_file(robot_description,
+                                  mappings=dict(xacro_mappings, **{m: 'True' for m in modules})).toxml()
+        if enable_gz:
+            gz_spawn_file = sim_launch.gz_full_model(full, robot_description_xml)
+        robot_description_xml = sim_launch.frozen_description(full, robot_description_xml)
 
     robot_state_publisher_params = [
-        {"robot_description": robot_description_config.toxml()},
+        {"robot_description": robot_description_xml},
         {"use_sim_time": is_sim},
         {"publish_frequency": 50.0},
     ]
