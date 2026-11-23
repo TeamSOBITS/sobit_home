@@ -1,3 +1,4 @@
+import math
 import os
 import subprocess
 from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
@@ -165,6 +166,22 @@ def generate_launch_description():
         arg_left_hand_pose_config,
         OpaqueFunction(function = launch_gz),
     ])
+
+
+# Size of the YUBI hand camera render in Isaac (urdf2usd_ros config/sobit_home.yaml, image_width/height)
+YUBI_CAM_RENDER = (816, 612)
+
+
+def _yubi_cam_crop():
+    """crop_decimate parameters giving the calibrated ELP frame (yubi_description camera_info file) back from the
+    YUBI_CAM_RENDER image, whose centre holds the principal point (urdf2usd_ros utils/camera_info.crop_offset)."""
+    with open(os.path.join(get_package_share_directory('yubi_description'), 'config',
+                           'elp_fisheye_640x480.yaml')) as f:
+        info = yaml.safe_load(f)
+    k = info['camera_matrix']['data']
+    w, h = YUBI_CAM_RENDER
+    return {'offset_x': math.floor(w / 2 - k[2] + 0.5), 'offset_y': math.floor(h / 2 - k[5] + 0.5),
+            'width': info['image_width'], 'height': info['image_height']}
 
 
 def launch_gz(context, *args, **kwargs):
@@ -862,7 +879,9 @@ def launch_gz(context, *args, **kwargs):
     )
 
     # Isaac + YUBI: RTX draws the fisheye in a circle of the image width, the real ELP frame is
-    # filled to its corners. The USD renders 816x612 on color_full; this crops the 640x480 frame.
+    # filled to its corners. The USD renders YUBI_CAM_RENDER on color_full with the principal point at its
+    # centre (urdf2usd_ros config/sobit_home.yaml); this crops the calibrated frame back onto color.
+    yubi_crop = _yubi_cam_crop() if 'yubi' in (hand_left_type, hand_right_type) else None
     yubi_hand_cam_crop_nodes = [
         Node(
             package='image_proc',
@@ -877,8 +896,7 @@ def launch_gz(context, *args, **kwargs):
             ],
             parameters=[{
                 'use_sim_time': True,
-                # Principal point (408.5, 306.5) of the render -> (320.5, 242.5) of the ELP calibration
-                'offset_x': 88, 'offset_y': 64, 'width': 640, 'height': 480,
+                **yubi_crop,
                 'image_transport': 'raw',
             }],
             output='log',
