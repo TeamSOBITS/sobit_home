@@ -5,10 +5,8 @@ sobits_sim_worlds.sim_launch.common_arguments; sim is gz | isaac | mujoco | real
 """
 from launch.actions import DeclareLaunchArgument
 
-PACKAGE = 'sobit_home_bringup'
 ROBOT_NAME = 'sobit_home'
 ENABLE_TF_PREFIX = 'false'
-ROBOT_COORDS_Z = '0.0'
 HAND_TYPES = ['sobit', 'yubi', 'none']
 
 
@@ -38,7 +36,9 @@ def module_arguments(sim):
                               description='Sensor: right hand camera'),
         DeclareLaunchArgument('head_cam_type', default_value='orbbec',
                               description='Head RGB-D camera model: orbbec (Gemini 336L) | realsense (D415)'),
-        DeclareLaunchArgument('hand_cam_pose', default_value='legacy', choices=['legacy', 'fixed'],
+        # Gazebo keeps the pose of the existing datasets; Isaac and MuJoCo use the CAD-corrected one
+        DeclareLaunchArgument('hand_cam_pose', default_value='fixed' if sim in ('isaac', 'mujoco') else 'legacy',
+                              choices=['legacy', 'fixed'],
                               description='Hand camera pose: legacy (pose used by existing datasets) or fixed '
                                           '(CAD-corrected)'),
         DeclareLaunchArgument('enable_lidar', default_value='true',
@@ -59,7 +59,3 @@ def module_arguments(sim):
             DeclareLaunchArgument('enable_dxl_pro', default_value='true', description='Real: Dynamixel PRO servos'),
         ]
     return args
-
-
-def module_names(sim):
-    return [a.name for a in module_arguments(sim)]
