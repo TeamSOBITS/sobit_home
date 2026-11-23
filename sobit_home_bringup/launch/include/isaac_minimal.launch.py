@@ -16,18 +16,13 @@ def _robot_usd(context, root):
 
 
 def _graphs_off(context):
-    """Sensor graphs of the robot USD for the disabled enable_* flags (names follow the descriptor sensors).
-    A disabled module keeps its body in the world but has no sensors, like Gazebo."""
-    def on(*flags):
-        return all(sl.is_true(sl.arg(context, f)) for f in flags)
-    if on('enable_head'):
-        graphs = sl.camera_graphs(context, 'head_camera', 'enable_head_cam_color', 'enable_head_cam_depth')
-    else:
-        graphs = ['ROS2_Camera_head_camera']
+    """Sensor graphs of the robot USD for the disabled sensor flags (names follow the descriptor sensors).
+    Sensors follow only their own flags, also on a disabled module."""
+    graphs = sl.camera_graphs(context, 'head_camera', 'enable_head_cam_color', 'enable_head_cam_depth')
     for side in ('left', 'right'):
-        if not on(f'enable_arm_{side}', f'enable_hand_{side}_cam_color'):  # the wrist camera is on the arm
+        if not sl.is_true(sl.arg(context, f'enable_hand_{side}_cam_color')):
             graphs.append(f'ROS2_Camera_hand_{side}_camera')
-    if not on('enable_mobile_base', 'enable_lidar'):
+    if not sl.is_true(sl.arg(context, 'enable_lidar')):
         graphs += ['ROS2_Lidar_lidar_front', 'ROS2_Lidar_lidar_back']
     return graphs
 

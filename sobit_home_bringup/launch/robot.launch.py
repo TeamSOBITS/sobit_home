@@ -350,7 +350,7 @@ def launch_gz(context, *args, **kwargs):
     robot_description_config = xacro.process_file(robot_description, mappings=xacro_mappings)
 
     # Gazebo spawns every module; robot_description (TF, MoveIt, ros2_control) keeps only the enabled ones,
-    # so a disabled module stays in the world but has no controller, joint states or sensors
+    # so a disabled module stays in the world but has no controller or joint states (sensors: own flags)
     gz_spawn_file = None
     if enable_gz:
         from sobits_sim_worlds import sim_launch
@@ -436,11 +436,11 @@ def launch_gz(context, *args, **kwargs):
                     mujoco_plugins_config,
                     robot_name,
                     {
-                        'head_camera':       enable_head and (enable_head_cam_color or enable_head_cam_depth),
-                        'hand_left_camera':  enable_arm_left and enable_hand_left_cam_color,
-                        'hand_right_camera': enable_arm_right and enable_hand_right_cam_color,
+                        'head_camera':       enable_head_cam_color or enable_head_cam_depth,
+                        'hand_left_camera':  enable_hand_left_cam_color,
+                        'hand_right_camera': enable_hand_right_cam_color,
                     },
-                    enable_mobile_base and enable_lidar,
+                    enable_lidar,
                     robot_name + '/' if enable_tf_prefix else ''),
             ],
             remappings=[
@@ -450,7 +450,7 @@ def launch_gz(context, *args, **kwargs):
             on_exit=Shutdown(),
         )
 
-    if (simulator == 'none' and enable_mobile_base and enable_lidar):  # the lidars are on the mobile base
+    if (simulator == 'none' and enable_lidar):
         urg_node = IncludeLaunchDescription(
             PythonLaunchDescriptionSource([
                 PathJoinSubstitution([
@@ -688,7 +688,7 @@ def launch_gz(context, *args, **kwargs):
 
     # Real hardware head camera. Both drivers publish the same topics under /<robot_name>/head_camera
     # (color/image_raw, depth/image_raw, depth/points) with URDF frame ids, so consumers do not care.
-    if simulator == 'none' and enable_head and (enable_head_cam_color or enable_head_cam_depth):
+    if simulator == 'none' and (enable_head_cam_color or enable_head_cam_depth):
         if head_cam_type == 'orbbec':
             # Orbbec Gemini 336L (vendor launch + flat config YAML)
             head_cam_launch = IncludeLaunchDescription(
@@ -757,12 +757,12 @@ def launch_gz(context, *args, **kwargs):
             )
         nodes.append(head_cam_launch)
 
-    # Only the sensors of enabled modules are bridged (a disabled module has none in the world either)
+    # Only the sensors that are on (their own enable flags; a disabled module keeps its sensors)
     ns = "/" + robot_name
-    gz_cameras = [cam for cam, on in (('head_camera', enable_head),
-                                      ('hand_left_camera', enable_arm_left),
-                                      ('hand_right_camera', enable_arm_right)) if on]
-    gz_lidars = ['lidar_front', 'lidar_back'] if enable_mobile_base else []
+    gz_cameras = [cam for cam, on in (('head_camera', enable_head_cam_color),
+                                      ('hand_left_camera', enable_hand_left_cam_color),
+                                      ('hand_right_camera', enable_hand_right_cam_color)) if on]
+    gz_lidars = ['lidar_front', 'lidar_back'] if enable_lidar else []
     gz_bridge_node = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
@@ -881,9 +881,9 @@ def launch_gz(context, *args, **kwargs):
     # Republish raw sim images as compressed (JPEG) for each enabled camera
     color_compressed_nodes = []
     for cam_name, enabled in [
-        ('head_camera',       enable_head and enable_head_cam_color),
-        ('hand_left_camera',  enable_arm_left and enable_hand_left_cam_color),
-        ('hand_right_camera', enable_arm_right and enable_hand_right_cam_color),
+        ('head_camera',       enable_head_cam_color),
+        ('hand_left_camera',  enable_hand_left_cam_color),
+        ('hand_right_camera', enable_hand_right_cam_color),
     ]:
         if enabled:
             color_compressed_nodes.append(Node(
@@ -1025,10 +1025,9 @@ def launch_gz(context, *args, **kwargs):
                 nodes += depth_nodes
             nodes += color_compressed_nodes
         else:
-            # A disabled arm is not read, its wrist camera included
-            if enable_arm_left and enable_hand_left_cam_color:
+            if enable_hand_left_cam_color:
                 nodes.append(hand_left_cam_node)
-            if enable_arm_right and enable_hand_right_cam_color:
+            if enable_hand_right_cam_color:
                 nodes.append(hand_right_cam_node)
     nodes.append(robot_state_publisher_node)
     nodes.append(sobits_display_launch)
