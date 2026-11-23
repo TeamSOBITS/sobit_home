@@ -15,7 +15,7 @@ def generate_launch_description():
                               description='empty | wrs | small_house | precomp2025_arena | rcjo2025_arena | rcjo2026_arena | rcw2026_arena'),
         DeclareLaunchArgument('world_closed',               default_value='false',
                               description='Closed environment: 2.5 m walls + solid ceiling + '
-                                          'per-room lights. The sobits_gazebo_worlds arenas '
+                                          'per-room lights. The sobits_sim_worlds arenas '
                                           'implement it; ignored by every other world.'),
         DeclareLaunchArgument('robot_coords_x',             default_value='-6.0'),
         DeclareLaunchArgument('robot_coords_y',             default_value='1.5'),
@@ -105,7 +105,7 @@ def launch_setup(context, *args, **kwargs):
     # World resolution, xacro expansion and /world/<name>/* service bridge live there
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
-            PathJoinSubstitution([FindPackageShare('sobits_gazebo_worlds'),
+            PathJoinSubstitution([FindPackageShare('sobits_sim_worlds'),
                                   'launch', 'world.launch.py'])
         ]),
         launch_arguments={

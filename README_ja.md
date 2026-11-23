@@ -274,7 +274,7 @@ SOBIT HOMEにはGazebo Harmonicのシミュレーション環境が用意され�
 $ ros2 launch sobit_home_bringup sim_minimal.launch.py
 ```
 
-現時点では，これらの仮想環境が用意されています．`wrs`と`small_house`以外は[sobits_gazebo_worlds](https://github.com/TeamSOBITS/sobits_gazebo_worlds)（`jazzy-devel`ブランチ，`install.sh`でクローン）が提供しています．
+現時点では，これらの仮想環境が用意されています．`wrs`と`small_house`以外は[sobits_sim_worlds](https://github.com/TeamSOBITS/sobits_gazebo_worlds)（`jazzy-devel`ブランチ，`install.sh`でクローン）が提供しています．
 
 | World Name | 説明 |
 | --- | --- |
@@ -308,7 +308,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 | --- | --- | --- |
 | **ワールド** | | |
 | `world_model` | `rcjo2026_arena` | 読み込むワールド．上の表の名前，またはワールドファイルの絶対パス． |
-| `world_closed` | `false` | 閉じた環境：2.5 mの壁，天井，部屋ごとの照明．sobits_gazebo_worldsのアリーナのみ対応． |
+| `world_closed` | `false` | 閉じた環境：2.5 mの壁，天井，部屋ごとの照明．sobits_sim_worldsのアリーナのみ対応． |
 | `headless` | `false` | GazeboをGUIなし（サーバのみ）で実行．GPUメモリを節約． |
 | **ロボット** | | |
 | `robot_name` | `sobit_home` | ロボット名（名前空間として使用）． |

@@ -291,7 +291,7 @@ SOBIT HOME has a simulation environment with Gazebo Harmonic, allowing you to ve
 $ ros2 launch sobit_home_bringup sim_minimal.launch.py
 ```
 
-At present, the following virtual environments are available. They are provided by [sobits_gazebo_worlds](https://github.com/TeamSOBITS/sobits_gazebo_worlds) (`jazzy-devel` branch, cloned by `install.sh`), except `wrs` and `small_house`.
+At present, the following virtual environments are available. They are provided by [sobits_sim_worlds](https://github.com/TeamSOBITS/sobits_gazebo_worlds) (`jazzy-devel` branch, cloned by `install.sh`), except `wrs` and `small_house`.
 
 | World Name   | Description |
 | ------------ | ----------- |
@@ -324,7 +324,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 | --- | --- | --- |
 | **World** | | |
 | `world_model` | `rcjo2026_arena` | World to load: a name from the table above, or an absolute path to a world file. |
-| `world_closed` | `false` | Closed environment: 2.5 m walls, a solid ceiling and per-room lights. Only the sobits_gazebo_worlds arenas implement it. |
+| `world_closed` | `false` | Closed environment: 2.5 m walls, a solid ceiling and per-room lights. Only the sobits_sim_worlds arenas implement it. |
 | `headless` | `false` | Run Gazebo without its GUI (server only). Saves GPU memory. |
 | **Robot** | | |
 | `robot_name` | `sobit_home` | Robot name, used as its namespace. |
@@ -389,7 +389,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 ### Run on Isaac Sim
 
 Isaac Sim 6.1 can be used instead of Gazebo. It runs on the host and is started by hand; the container drives it through services.
-The host setup (Isaac install, assets, the `~/colcon_ws` link) is described in the [sobits_gazebo_worlds README](../sobits_gazebo_worlds/README.md#isaac-sim).
+The host setup (Isaac install, assets, the `~/colcon_ws` link) is described in the [sobits_sim_worlds README](../sobits_gazebo_worlds/README.md#isaac-sim).
 
 1. On the host, start the runner and leave it running:
    ```sh
@@ -410,7 +410,7 @@ Ctrl-C on the launch leaves Isaac running (and playing). Launching again reloads
 | --- | --- | --- |
 | `world_model` | `rcjo2026_arena` | World to load: a name from the Gazebo table above (resolved to `<asset_root>/usd/<name>.usda`), or an absolute path to a USD file. |
 | `world_closed` | `false` | Closed environment, as for Gazebo. |
-| `asset_root` | (empty) | Asset directory. Empty uses `SOBITS_SIM_ASSET_ROOT`, else the `export/` directory of sobits_gazebo_worlds. |
+| `asset_root` | (empty) | Asset directory. Empty uses `SOBITS_SIM_ASSET_ROOT`, else the `export/` directory of sobits_sim_worlds. |
 | `robot_usd` | (empty) | Robot USD. Empty uses `<asset_root>/usd/robots/sobit_home/sobit_home.usd`. |
 | `spawn_only` | `false` | Do not load the world; use the one already open in the Isaac GUI. |
 | `wait_timeout` | `120` | Seconds to wait for the runner's services. |
@@ -423,7 +423,7 @@ The robot's spawn position and `enable_viz` are the same as in the Gazebo table.
 
 - Compressed color images are H.264. Decode them with `isaac_compressed_image_decoder` from [IsaacSim-ros_workspaces](https://github.com/isaac-sim/IsaacSim-ros_workspaces).
 - The Quest app cannot decode H.264, so use the raw images there.
-- GPU PhysX needs `physxArticulation:sleepThreshold = 0` on articulations. The exported assets already set it (since v0.3.0, see `scripts/postprocess_usd.py` in sobits_gazebo_worlds); only custom USDs need it.
+- GPU PhysX needs `physxArticulation:sleepThreshold = 0` on articulations. The exported assets already set it (since v0.3.0, see `scripts/postprocess_usd.py` in sobits_sim_worlds); only custom USDs need it.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -440,7 +440,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco world_m
 $ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco headless:=true
 ```
 
-At launch, `scripts/mujoco_scene.py` of sobits_gazebo_worlds merges the world MJCF (`<asset_root>/mjcf/<world>[_closed]/`) and the robot MJCF (`<asset_root>/mjcf/robots/sobit_home/`) at the spawn pose into `scene_<robot_name>.xml` next to the world, which `robot.launch.py simulator:=mujoco mujoco_model:=<scene>` loads.
+At launch, `scripts/mujoco_scene.py` of sobits_sim_worlds merges the world MJCF (`<asset_root>/mjcf/<world>[_closed]/`) and the robot MJCF (`<asset_root>/mjcf/robots/sobit_home/`) at the spawn pose into `scene_<robot_name>.xml` next to the world, which `robot.launch.py simulator:=mujoco mujoco_model:=<scene>` loads.
 
 #### Launch Parameters
 
@@ -449,7 +449,7 @@ At launch, `scripts/mujoco_scene.py` of sobits_gazebo_worlds merges the world MJ
 | Argument | Default | Description |
 | --- | --- | --- |
 | `world_model` | `rcjo2026_arena` | World to load: a name from the Gazebo table above (resolved to `<asset_root>/mjcf/<name>/<name>.xml`), or an absolute path to an MJCF file. |
-| `asset_root` | (empty) | Asset directory. Empty uses `SOBITS_SIM_ASSET_ROOT`, else the `export/` directory of sobits_gazebo_worlds. |
+| `asset_root` | (empty) | Asset directory. Empty uses `SOBITS_SIM_ASSET_ROOT`, else the `export/` directory of sobits_sim_worlds. |
 | `headless` | `false` | Run MuJoCo without the Simulate window. |
 
 The URDF switches to a single `MujocoSystem` `ros2_control` block (`enable_mujoco:=true`); its joints drive the MJCF actuators of the same name. The camera and lidar plugins take their topics, frames and rates from [mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml); a disabled camera is only rendered on request (`policy: polled`), `enable_lidar:=false` drops the lidar plugin.
