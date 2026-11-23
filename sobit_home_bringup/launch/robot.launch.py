@@ -861,6 +861,33 @@ def launch_gz(context, *args, **kwargs):
         output='log'
     )
 
+    # Isaac + YUBI: RTX draws the fisheye in a circle of the image width, the real ELP frame is
+    # filled to its corners. The USD renders 816x612 on color_full; this crops the 640x480 frame.
+    yubi_hand_cam_crop_nodes = [
+        Node(
+            package='image_proc',
+            executable='crop_decimate_node',
+            name=f'hand_{side}_camera_crop',
+            namespace=robot_name,
+            remappings=[
+                ('in/image_raw',    f'/{robot_name}/hand_{side}_camera/color_full/image_raw'),
+                ('in/camera_info',  f'/{robot_name}/hand_{side}_camera/color_full/camera_info'),
+                ('out/image_raw',   f'/{robot_name}/hand_{side}_camera/color/image_raw'),
+                ('out/camera_info', f'/{robot_name}/hand_{side}_camera/color/camera_info'),
+            ],
+            parameters=[{
+                'use_sim_time': True,
+                # Principal point (408.5, 306.5) of the render -> (320.5, 242.5) of the ELP calibration
+                'offset_x': 88, 'offset_y': 64, 'width': 640, 'height': 480,
+                'image_transport': 'raw',
+            }],
+            output='log',
+        )
+        for side, hand_type, enabled in (('left', hand_left_type, enable_hand_left_cam_color),
+                                         ('right', hand_right_type, enable_hand_right_cam_color))
+        if hand_type == 'yubi' and enabled
+    ]
+
     # gz and MuJoCo publish raw depth only: points + compressedDepth come from the ROS side
     depth_nodes = [head_camera_point_cloud_xyz_node, head_camera_depth_compressed_node]
 
@@ -993,6 +1020,7 @@ def launch_gz(context, *args, **kwargs):
 
         if enable_head_cam_depth:
             nodes.append(head_camera_depth_compressed_node)
+        nodes += yubi_hand_cam_crop_nodes
     else:
         # Real hardware / MuJoCo: serialize startup so control_node doesn't race
         # robot_state_publisher for 'robot_description' and spawners don't pile up.
