@@ -782,6 +782,8 @@ def launch_gz(context, *args, **kwargs):
     # YUBI wrist cameras are Gazebo wide-angle cameras: they ignore gz_frame_id and publish a pinhole camera_info,
     # so only their image is bridged (color_gz) and camera_info_from_file republishes it as the real usb_cam
     # does: optical frame + yubi_description's ELP calibration.
+    # TODO(deprecate): gz-sensors #708 (frame_id, merged, unreleased) and #592 / PR #702 (camera_info, draft); once
+    # both are in the Jazzy gz-sensors vendor package, bridge these cameras like the others and drop the node.
     gz_fisheyes = [f'hand_{side}_camera' for side, t in (('left', hand_left_type), ('right', hand_right_type))
                    if t == 'yubi' and f'hand_{side}_camera' in gz_cameras]
     gz_cameras = [cam for cam in gz_cameras if cam not in gz_fisheyes]

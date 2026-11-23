@@ -4,7 +4,10 @@
   <!-- YUBI wrist camera (ELP-USBFHD01M-L180, 180 deg fisheye, 640x480) from yubi_description's calibration
        (yubi_cam_* of yubi_hand.macro.xacro). Wide-angle camera with the equidistant lens r = f theta: scaled to
        HFOV = width / fx (2.366 rad) it has the calibrated fx. Not modelled: k1..k4 (k1 = -0.0426) and the
-       principal point offset (gz centres it at (319.5, 239.5); calibrated (320.5, 242.5)). -->
+       principal point offset (gz centres it at (319.5, 239.5); calibrated (320.5, 242.5)).
+       gz-sensors 8.3.0 and older: the image ignores gz_frame_id (fixed by gz-sensors #708, unreleased) and
+       camera_info is a pinhole (issue #592, PR #702), so robot.launch.py republishes it with
+       sobits_sim_worlds camera_info_from_file.py until both fixes are released. -->
   <xacro:macro name="yubi_hand_camera" params="robot_name side">
     <sensor name="hand_${side}_camera_color" type="wideanglecamera">
       <pose>0 0 0 ${M_PI/2} -${M_PI/2} ${M_PI}</pose>
