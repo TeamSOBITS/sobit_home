@@ -440,7 +440,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco world_m
 $ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco headless:=true
 ```
 
-At launch, `scripts/mujoco_scene.py` of sobits_sim_worlds merges the world MJCF (`<asset_root>/mjcf/<world>[_closed]/`) and the robot MJCF (`<asset_root>/mjcf/robots/sobit_home/`) at the spawn pose into `scene_<robot_name>.xml` next to the world, which `robot.launch.py simulator:=mujoco mujoco_model:=<scene>` loads.
+At launch, `sobits_sim_worlds.mujoco_scene` merges the world MJCF (`<asset_root>/mjcf/<world>[_closed]/`) and the robot MJCF (`<asset_root>/mjcf/robots/sobit_home/`) at the spawn pose into `scene_<robot_name>.xml` next to the world, which `robot.launch.py simulator:=mujoco mujoco_model:=<scene>` loads.
 
 #### Launch Parameters
 
