@@ -314,9 +314,7 @@ def launch_gz(context, *args, **kwargs):
     hand_left_cam_config  = os.path.join(get_package_share_directory(bringup_package), "config", "hand_left_cam.yaml")
     hand_right_cam_config = os.path.join(get_package_share_directory(bringup_package), "config", "hand_right_cam.yaml")
 
-    robot_description_config = xacro.process_file(
-        robot_description,
-        mappings={
+    xacro_mappings = {
             'robot_name': robot_name,
             'enable_gz' : 'True' if enable_gz else 'False',
             'enable_mujoco': 'True' if simulator == 'mujoco' else 'False',
@@ -348,7 +346,22 @@ def launch_gz(context, *args, **kwargs):
             'um_body_port': um_body_port,
             'um_body_id': um_body_id,
             'can_interface': rm_can_port,
-        })
+        }
+    robot_description_config = xacro.process_file(robot_description, mappings=xacro_mappings)
+
+    # Gazebo spawns every module; robot_description (TF, MoveIt, ros2_control) keeps only the enabled ones,
+    # so a disabled module stays in the world but has no controller, joint states or sensors
+    gz_spawn_file = None
+    if enable_gz:
+        from sobits_sim_worlds import sim_launch
+        modules = ('enable_mobile_base', 'enable_body', 'enable_arm_left', 'enable_arm_right',
+                   'enable_hand_left', 'enable_hand_right', 'enable_head')
+        full = xacro.process_file(robot_description, mappings=dict(xacro_mappings, **{m: 'True' for m in modules}))
+        srdf = xacro.process_file(os.path.join(get_package_share_directory('sobit_home_moveit_config'),
+                                               'config', 'sobit_home.srdf.xacro'),
+                                  mappings={'hand_left_type': hand_left_type, 'hand_right_type': hand_right_type})
+        gz_spawn_file = sim_launch.gz_full_model(full.toxml(), robot_description_config.toxml(),
+                                                 hold=sim_launch.srdf_group_state(srdf.toxml()))
 
 
     robot_state_publisher_params = [
@@ -437,7 +450,7 @@ def launch_gz(context, *args, **kwargs):
             on_exit=Shutdown(),
         )
 
-    if (simulator == 'none' and enable_lidar):
+    if (simulator == 'none' and enable_mobile_base and enable_lidar):  # the lidars are on the mobile base
         urg_node = IncludeLaunchDescription(
             PythonLaunchDescriptionSource([
                 PathJoinSubstitution([
@@ -597,7 +610,7 @@ def launch_gz(context, *args, **kwargs):
         name='spawn_entity',
         namespace=robot_name,
         arguments=[
-            '-topic', 'robot_description',
+            '-file', gz_spawn_file or '',
             '-name', robot_name,
             '-x', robot_coords_x,
             '-y', robot_coords_y,
@@ -675,7 +688,7 @@ def launch_gz(context, *args, **kwargs):
 
     # Real hardware head camera. Both drivers publish the same topics under /<robot_name>/head_camera
     # (color/image_raw, depth/image_raw, depth/points) with URDF frame ids, so consumers do not care.
-    if simulator == 'none' and (enable_head_cam_color or enable_head_cam_depth):
+    if simulator == 'none' and enable_head and (enable_head_cam_color or enable_head_cam_depth):
         if head_cam_type == 'orbbec':
             # Orbbec Gemini 336L (vendor launch + flat config YAML)
             head_cam_launch = IncludeLaunchDescription(
@@ -744,44 +757,31 @@ def launch_gz(context, *args, **kwargs):
             )
         nodes.append(head_cam_launch)
 
+    # Only the sensors of enabled modules are bridged (a disabled module has none in the world either)
+    ns = "/" + robot_name
+    gz_cameras = [cam for cam, on in (('head_camera', enable_head),
+                                      ('hand_left_camera', enable_arm_left),
+                                      ('hand_right_camera', enable_arm_right)) if on]
+    gz_lidars = ['lidar_front', 'lidar_back'] if enable_mobile_base else []
     gz_bridge_node = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
         name='parameter_bridge',
         namespace=robot_name,
-        arguments=[
-                    # "/model/" + robot_name + "/pose" + "@geometry_msgs/msg/Pose" + "[gz.msgs.Pose",
-                    "/" + robot_name + "/head_camera/camera_info" + "@sensor_msgs/msg/CameraInfo" + "[gz.msgs.CameraInfo",
-                    "/" + robot_name + "/head_camera/color" + "@sensor_msgs/msg/Image" + "[gz.msgs.Image",
-                    # NOTE: head_camera/depth/points is NOT bridged from gz. gz emits the
-                    # cloud in BODY convention (+X fwd), which does not match the real cam
-                    "/" + robot_name + "/hand_left_camera/camera_info" + "@sensor_msgs/msg/CameraInfo" + "[gz.msgs.CameraInfo",
-                    "/" + robot_name + "/hand_left_camera/color" + "@sensor_msgs/msg/Image" + "[gz.msgs.Image",
-                    "/" + robot_name + "/hand_right_camera/camera_info" + "@sensor_msgs/msg/CameraInfo" + "[gz.msgs.CameraInfo",
-                    "/" + robot_name + "/hand_right_camera/color" + "@sensor_msgs/msg/Image" + "[gz.msgs.Image",
-                    "/" + robot_name + "/lidar_front/scan" + "@sensor_msgs/msg/LaserScan" + "[gz.msgs.LaserScan",
-                    "/" + robot_name + "/lidar_front/scan/points" + "@sensor_msgs/msg/PointCloud2" + "[gz.msgs.PointCloudPacked",
-                    "/" + robot_name + "/lidar_back/scan" + "@sensor_msgs/msg/LaserScan" + "[gz.msgs.LaserScan",
-                    "/" + robot_name + "/lidar_back/scan/points" + "@sensor_msgs/msg/PointCloud2" + "[gz.msgs.PointCloudPacked",
-                    # "/" + robot_name + "/imu" + "@sensor_msgs/msg/Imu" + "[gz.msgs.IMU",
-                ],
-        remappings=[
-                    ("/" + robot_name + "/head_camera/camera_info", "/" + robot_name + "/head_camera/color/camera_info"),
-                    ("/" + robot_name + "/head_camera/color", "/" + robot_name + "/head_camera/color/image_raw"),
-                    ("/" + robot_name + "/hand_left_camera/camera_info", "/" + robot_name + "/hand_left_camera/color/camera_info"),
-                    ("/" + robot_name + "/hand_left_camera/color", "/" + robot_name + "/hand_left_camera/color/image_raw"),
-                    ("/" + robot_name + "/hand_right_camera/camera_info", "/" + robot_name + "/hand_right_camera/color/camera_info"),
-                    ("/" + robot_name + "/hand_right_camera/color", "/" + robot_name + "/hand_right_camera/color/image_raw"),
-                ],
-        parameters=[{
-            'use_sim_time': True,
-            f'qos_overrides./{robot_name}/head_camera/color/image_raw.publisher.reliability': 'best_effort',
-            f'qos_overrides./{robot_name}/head_camera/color/image_raw.publisher.depth': 1,
-            f'qos_overrides./{robot_name}/hand_left_camera/color/image_raw.publisher.reliability': 'best_effort',
-            f'qos_overrides./{robot_name}/hand_left_camera/color/image_raw.publisher.depth': 1,
-            f'qos_overrides./{robot_name}/hand_right_camera/color/image_raw.publisher.reliability': 'best_effort',
-            f'qos_overrides./{robot_name}/hand_right_camera/color/image_raw.publisher.depth': 1,
-        }],
+        # NOTE: head_camera/depth/points is NOT bridged from gz. gz emits the
+        # cloud in BODY convention (+X fwd), which does not match the real cam
+        arguments=[a for cam in gz_cameras for a in (
+                       f"{ns}/{cam}/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
+                       f"{ns}/{cam}/color@sensor_msgs/msg/Image[gz.msgs.Image")]
+                  + [a for lidar in gz_lidars for a in (
+                       f"{ns}/{lidar}/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
+                       f"{ns}/{lidar}/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked")],
+        remappings=[r for cam in gz_cameras for r in (
+                        (f"{ns}/{cam}/camera_info", f"{ns}/{cam}/color/camera_info"),
+                        (f"{ns}/{cam}/color", f"{ns}/{cam}/color/image_raw"))],
+        parameters=[{'use_sim_time': True,
+                     **{f'qos_overrides.{ns}/{cam}/color/image_raw.publisher.{k}': v
+                        for cam in gz_cameras for k, v in (('reliability', 'best_effort'), ('depth', 1))}}],
         output='screen'
     )
 
@@ -881,9 +881,9 @@ def launch_gz(context, *args, **kwargs):
     # Republish raw sim images as compressed (JPEG) for each enabled camera
     color_compressed_nodes = []
     for cam_name, enabled in [
-        ('head_camera',       enable_head_cam_color),
-        ('hand_left_camera',  enable_hand_left_cam_color),
-        ('hand_right_camera', enable_hand_right_cam_color),
+        ('head_camera',       enable_head and enable_head_cam_color),
+        ('hand_left_camera',  enable_arm_left and enable_hand_left_cam_color),
+        ('hand_right_camera', enable_arm_right and enable_hand_right_cam_color),
     ]:
         if enabled:
             color_compressed_nodes.append(Node(
@@ -1025,9 +1025,10 @@ def launch_gz(context, *args, **kwargs):
                 nodes += depth_nodes
             nodes += color_compressed_nodes
         else:
-            if enable_hand_left_cam_color:
+            # A disabled arm is not read, its wrist camera included
+            if enable_arm_left and enable_hand_left_cam_color:
                 nodes.append(hand_left_cam_node)
-            if enable_hand_right_cam_color:
+            if enable_arm_right and enable_hand_right_cam_color:
                 nodes.append(hand_right_cam_node)
     nodes.append(robot_state_publisher_node)
     nodes.append(sobits_display_launch)
