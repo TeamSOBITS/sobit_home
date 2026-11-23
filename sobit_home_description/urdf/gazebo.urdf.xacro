@@ -1,6 +1,42 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!-- SOBIT HOME (Gazebo) -->
 <robot name="sobit_home_gazebo" xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- YUBI wrist camera (ELP-USBFHD01M-L180, 180 deg fisheye, 640x480) from yubi_description's calibration
+       (yubi_cam_* of yubi_hand.macro.xacro). Wide-angle camera with the equidistant lens r = f theta: scaled to
+       HFOV = width / fx (2.366 rad) it has the calibrated fx. Not modelled: k1..k4 (k1 = -0.0426) and the
+       principal point offset (gz centres it at (319.5, 239.5); calibrated (320.5, 242.5)). -->
+  <xacro:macro name="yubi_hand_camera" params="robot_name side">
+    <sensor name="hand_${side}_camera_color" type="wideanglecamera">
+      <pose>0 0 0 ${M_PI/2} -${M_PI/2} ${M_PI}</pose>
+
+      <gz_frame_id>hand_${side}_camera_optical_frame</gz_frame_id>
+      <topic>${robot_name}/hand_${side}_camera/color</topic>
+
+      <always_on>1</always_on>
+      <visualize>false</visualize>
+      <update_rate>30</update_rate>
+
+      <camera name="hand_${side}_camera_color">
+        <horizontal_fov>${yubi_cam_width / yubi_cam_fx}</horizontal_fov>
+        <image>
+          <width>${yubi_cam_width}</width>
+          <height>${yubi_cam_height}</height>
+          <format>RGB_INT8</format>
+        </image>
+        <lens>
+          <type>equidistant</type>
+          <scale_to_hfov>true</scale_to_hfov>
+          <!-- 180 deg lens; the image corners see 400 px / fx = 84.7 deg off axis -->
+          <cutoff_angle>${M_PI/2}</cutoff_angle>
+          <env_texture_size>1024</env_texture_size>
+        </lens>
+        <clip>
+          <near>0.01</near>
+        </clip>
+      </camera>
+    </sensor>
+  </xacro:macro>
+
   <xacro:macro name="gazebo_sensors" params="robot_name head_cam_type:=realsense enable_head_cam_color:=True enable_head_cam_depth:=True enable_hand_left_cam_color:=True enable_hand_right_cam_color:=True hand_cam_res:=real">
     <!-- legacy: image the tomato_trash 200ep data was recorded with (pre-0227b46) -->
     <xacro:property name="hand_cam_hfov"   value="${2.19911 if hand_cam_res == 'legacy' else 1.85097}" />
@@ -84,48 +120,53 @@
     <!-- AR0234 Global Shutter; simulated in the calibrated 640x480 @ 30fps mode (HFOV ~106 deg) -->
     <xacro:if value="${enable_hand_left_cam_color}">
       <gazebo reference="hand_left_camera_optical_frame">
-        <sensor name="hand_left_camera_color" type="camera">
-          <pose>0 0 0 ${M_PI/2} -${M_PI/2} ${M_PI}</pose>
+        <xacro:unless value="${hand_left_type == 'yubi'}">
+          <sensor name="hand_left_camera_color" type="camera">
+            <pose>0 0 0 ${M_PI/2} -${M_PI/2} ${M_PI}</pose>
 
-          <gz_frame_id>hand_left_camera_optical_frame</gz_frame_id>
-          <topic>${robot_name}/hand_left_camera/color</topic>
+            <gz_frame_id>hand_left_camera_optical_frame</gz_frame_id>
+            <topic>${robot_name}/hand_left_camera/color</topic>
 
-          <always_on>1</always_on>
-          <visualize>false</visualize>
-          <update_rate>30</update_rate>
+            <always_on>1</always_on>
+            <visualize>false</visualize>
+            <update_rate>30</update_rate>
 
-          <camera name="hand_left_camera_color">
-            <!-- Real 640x480 calibration: mean fx 240.91 px (hand_*_cam_info.yaml) -> HFOV 106.1 deg -->
-            <horizontal_fov>${hand_cam_hfov}</horizontal_fov>
-            <image>
-              <width>640</width>
-              <height>${hand_cam_height}</height>
-              <format>RGB_INT8</format>
-            </image>
-            <!-- Calibrated K (hand_left_cam_info.yaml) off: gz renders blocky noise with a custom <lens> -->
-            <!-- <lens>
-              <intrinsics>
-                <fx>242.22058</fx>
-                <fy>243.31355</fy>
-                <cx>322.72581</cx>
-                <cy>216.81771</cy>
-                <s>0</s>
-              </intrinsics>
-              <projection>
-                <p_fx>242.22058</p_fx>
-                <p_fy>243.31355</p_fy>
-                <p_cx>322.72581</p_cx>
-                <p_cy>216.81771</p_cy>
-                <tx>0</tx>
-                <ty>0</ty>
-              </projection>
-            </lens> -->
-            <clip>
-              <near>0.01</near>
-              <!-- <far>10</far> -->
-            </clip>
-          </camera>
-        </sensor>
+            <camera name="hand_left_camera_color">
+              <!-- Real 640x480 calibration: mean fx 240.91 px (hand_*_cam_info.yaml) -> HFOV 106.1 deg -->
+              <horizontal_fov>${hand_cam_hfov}</horizontal_fov>
+              <image>
+                <width>640</width>
+                <height>${hand_cam_height}</height>
+                <format>RGB_INT8</format>
+              </image>
+              <!-- Calibrated K (hand_left_cam_info.yaml) off: gz renders blocky noise with a custom <lens> -->
+              <!-- <lens>
+                <intrinsics>
+                  <fx>242.22058</fx>
+                  <fy>243.31355</fy>
+                  <cx>322.72581</cx>
+                  <cy>216.81771</cy>
+                  <s>0</s>
+                </intrinsics>
+                <projection>
+                  <p_fx>242.22058</p_fx>
+                  <p_fy>243.31355</p_fy>
+                  <p_cx>322.72581</p_cx>
+                  <p_cy>216.81771</p_cy>
+                  <tx>0</tx>
+                  <ty>0</ty>
+                </projection>
+              </lens> -->
+              <clip>
+                <near>0.01</near>
+                <!-- <far>10</far> -->
+              </clip>
+            </camera>
+          </sensor>
+        </xacro:unless>
+        <xacro:if value="${hand_left_type == 'yubi'}">
+          <xacro:yubi_hand_camera robot_name="${robot_name}" side="left" />
+        </xacro:if>
       </gazebo>
     </xacro:if>
 
@@ -133,48 +174,53 @@
     <!-- AR0234 Global Shutter; simulated in the calibrated 640x480 @ 30fps mode (HFOV ~106 deg) -->
     <xacro:if value="${enable_hand_right_cam_color}">
       <gazebo reference="hand_right_camera_optical_frame">
-        <sensor name="hand_right_camera_color" type="camera">
-          <pose>0 0 0 ${M_PI/2} -${M_PI/2} ${M_PI}</pose>
+        <xacro:unless value="${hand_right_type == 'yubi'}">
+          <sensor name="hand_right_camera_color" type="camera">
+            <pose>0 0 0 ${M_PI/2} -${M_PI/2} ${M_PI}</pose>
 
-          <gz_frame_id>hand_right_camera_optical_frame</gz_frame_id>
-          <topic>${robot_name}/hand_right_camera/color</topic>
+            <gz_frame_id>hand_right_camera_optical_frame</gz_frame_id>
+            <topic>${robot_name}/hand_right_camera/color</topic>
 
-          <always_on>1</always_on>
-          <visualize>false</visualize>
-          <update_rate>30</update_rate>
+            <always_on>1</always_on>
+            <visualize>false</visualize>
+            <update_rate>30</update_rate>
 
-          <camera name="hand_right_camera_color">
-            <!-- Real 640x480 calibration: mean fx 240.91 px (hand_*_cam_info.yaml) -> HFOV 106.1 deg -->
-            <horizontal_fov>${hand_cam_hfov}</horizontal_fov>
-            <image>
-              <width>640</width>
-              <height>${hand_cam_height}</height>
-              <format>RGB_INT8</format>
-            </image>
-            <!-- Calibrated K (hand_right_cam_info.yaml) off: gz renders blocky noise with a custom <lens> -->
-            <!-- <lens>
-              <intrinsics>
-                <fx>239.59393</fx>
-                <fy>239.9392</fy>
-                <cx>298.30787</cx>
-                <cy>250.48436</cy>
-                <s>0</s>
-              </intrinsics>
-              <projection>
-                <p_fx>239.59393</p_fx>
-                <p_fy>239.9392</p_fy>
-                <p_cx>298.30787</p_cx>
-                <p_cy>250.48436</p_cy>
-                <tx>0</tx>
-                <ty>0</ty>
-              </projection>
-            </lens> -->
-            <clip>
-              <near>0.01</near>
-              <!-- <far>10</far> -->
-            </clip>
-          </camera>
-        </sensor>
+            <camera name="hand_right_camera_color">
+              <!-- Real 640x480 calibration: mean fx 240.91 px (hand_*_cam_info.yaml) -> HFOV 106.1 deg -->
+              <horizontal_fov>${hand_cam_hfov}</horizontal_fov>
+              <image>
+                <width>640</width>
+                <height>${hand_cam_height}</height>
+                <format>RGB_INT8</format>
+              </image>
+              <!-- Calibrated K (hand_right_cam_info.yaml) off: gz renders blocky noise with a custom <lens> -->
+              <!-- <lens>
+                <intrinsics>
+                  <fx>239.59393</fx>
+                  <fy>239.9392</fy>
+                  <cx>298.30787</cx>
+                  <cy>250.48436</cy>
+                  <s>0</s>
+                </intrinsics>
+                <projection>
+                  <p_fx>239.59393</p_fx>
+                  <p_fy>239.9392</p_fy>
+                  <p_cx>298.30787</p_cx>
+                  <p_cy>250.48436</p_cy>
+                  <tx>0</tx>
+                  <ty>0</ty>
+                </projection>
+              </lens> -->
+              <clip>
+                <near>0.01</near>
+                <!-- <far>10</far> -->
+              </clip>
+            </camera>
+          </sensor>
+        </xacro:unless>
+        <xacro:if value="${hand_right_type == 'yubi'}">
+          <xacro:yubi_hand_camera robot_name="${robot_name}" side="right" />
+        </xacro:if>
       </gazebo>
     </xacro:if>
 

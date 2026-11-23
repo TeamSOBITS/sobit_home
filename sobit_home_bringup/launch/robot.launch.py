@@ -779,6 +779,12 @@ def launch_gz(context, *args, **kwargs):
     gz_cameras = [cam for cam, on in (('head_camera', enable_head_cam_color),
                                       ('hand_left_camera', enable_hand_left_cam_color),
                                       ('hand_right_camera', enable_hand_right_cam_color)) if on]
+    # YUBI wrist cameras are Gazebo wide-angle cameras: they ignore gz_frame_id and publish a pinhole camera_info,
+    # so only their image is bridged (color_gz) and camera_info_from_file republishes it as the real usb_cam
+    # does: optical frame + yubi_description's ELP calibration.
+    gz_fisheyes = [f'hand_{side}_camera' for side, t in (('left', hand_left_type), ('right', hand_right_type))
+                   if t == 'yubi' and f'hand_{side}_camera' in gz_cameras]
+    gz_cameras = [cam for cam in gz_cameras if cam not in gz_fisheyes]
     gz_lidars = ['lidar_front', 'lidar_back'] if enable_lidar else []
     gz_bridge_node = Node(
         package='ros_gz_bridge',
@@ -790,17 +796,37 @@ def launch_gz(context, *args, **kwargs):
         arguments=[a for cam in gz_cameras for a in (
                        f"{ns}/{cam}/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
                        f"{ns}/{cam}/color@sensor_msgs/msg/Image[gz.msgs.Image")]
+                  + [f"{ns}/{cam}/color@sensor_msgs/msg/Image[gz.msgs.Image" for cam in gz_fisheyes]
                   + [a for lidar in gz_lidars for a in (
                        f"{ns}/{lidar}/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
                        f"{ns}/{lidar}/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked")],
         remappings=[r for cam in gz_cameras for r in (
                         (f"{ns}/{cam}/camera_info", f"{ns}/{cam}/color/camera_info"),
-                        (f"{ns}/{cam}/color", f"{ns}/{cam}/color/image_raw"))],
+                        (f"{ns}/{cam}/color", f"{ns}/{cam}/color/image_raw"))]
+                   + [(f"{ns}/{cam}/color", f"{ns}/{cam}/color_gz/image_raw") for cam in gz_fisheyes],
         parameters=[{'use_sim_time': True,
                      **{f'qos_overrides.{ns}/{cam}/color/image_raw.publisher.{k}': v
-                        for cam in gz_cameras for k, v in (('reliability', 'best_effort'), ('depth', 1))}}],
+                        for cam in gz_cameras for k, v in (('reliability', 'best_effort'), ('depth', 1))},
+                     **{f'qos_overrides.{ns}/{cam}/color_gz/image_raw.publisher.{k}': v
+                        for cam in gz_fisheyes for k, v in (('reliability', 'best_effort'), ('depth', 1))}}],
         output='screen'
     )
+    gz_fisheye_nodes = [
+        Node(
+            package='sobits_sim_worlds',
+            executable='camera_info_from_file.py',
+            name=f'{cam}_info',
+            namespace=robot_name,
+            remappings=[('image_in', f'{ns}/{cam}/color_gz/image_raw'),
+                        ('image', f'{ns}/{cam}/color/image_raw'),
+                        ('camera_info', f'{ns}/{cam}/color/camera_info')],
+            parameters=[{'use_sim_time': True,
+                         'camera_info_url': 'package://yubi_description/config/elp_fisheye_640x480.yaml',
+                         'frame_id': (robot_name + '/' if enable_tf_prefix else '') + f'{cam}_optical_frame'}],
+            output='log',
+        )
+        for cam in gz_fisheyes
+    ]
 
     # Bridge the depth IMAGE and stamp it with the OPTICAL frame_id. This image is the
     # single source of truth for everything 3D in sim:
@@ -1017,6 +1043,7 @@ def launch_gz(context, *args, **kwargs):
 
     if enable_gz:
         nodes.append(gz_bridge_node)
+        nodes += gz_fisheye_nodes
         nodes.append(gz_spawn_entity_node)
         nodes.append(delayed_joint_state_broadcaster)
         nodes.append(delayed_controllers)
