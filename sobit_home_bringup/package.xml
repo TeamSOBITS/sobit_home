@@ -32,6 +32,9 @@
   <exec_depend>yubi_description</exec_depend>
   <exec_depend>topic_tools</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
   <exec_depend>image_transport</exec_depend>
   <exec_depend>compressed_depth_image_transport</exec_depend>
 

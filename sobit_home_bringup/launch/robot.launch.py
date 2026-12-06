@@ -815,7 +815,7 @@ def launch_gz(context, *args, **kwargs):
     )
     gz_fisheye_nodes = [
         Node(
-            package='sobits_sim_worlds',
+            package='sobit_home_bringup',
             executable='camera_info_from_file.py',
             name=f'{cam}_info',
             namespace=robot_name,

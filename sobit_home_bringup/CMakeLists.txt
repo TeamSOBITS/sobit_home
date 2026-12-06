@@ -14,6 +14,12 @@ install(DIRECTORY
   DESTINATION share/${PROJECT_NAME}
 )
 
+# Gazebo YUBI wrist camera: image + calibration republisher until gz-sensors 8 ships #708 / #722
+install(PROGRAMS
+  scripts/camera_info_from_file.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
