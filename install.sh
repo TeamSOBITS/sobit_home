@@ -21,7 +21,7 @@ ros_packages=(
     "ros2_laser_scan_merger"
     "tmc_wrs_gz"
     "aws_small_house_world"
-    "sobits_gazebo_worlds"
+    "sobits_sim_worlds"
     "sobits_display"
     "usb_cam"
 )

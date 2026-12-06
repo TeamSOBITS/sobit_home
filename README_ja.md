@@ -274,7 +274,7 @@ SOBIT HOMEにはGazebo Harmonicのシミュレーション環境が用意され�
 $ ros2 launch sobit_home_bringup sim_minimal.launch.py
 ```
 
-現時点では，これらの仮想環境が用意されています．`wrs`と`small_house`以外は[sobits_sim_worlds](https://github.com/TeamSOBITS/sobits_gazebo_worlds)（`jazzy-devel`ブランチ，`install.sh`でクローン）が提供しています．
+現時点では，これらの仮想環境が用意されています．`wrs`と`small_house`以外は[sobits_sim_worlds](https://github.com/TeamSOBITS/sobits_sim_worlds)（`jazzy-devel`ブランチ，`install.sh`でクローン）が提供しています．
 
 | World Name | 説明 |
 | --- | --- |

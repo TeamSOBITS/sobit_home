@@ -291,7 +291,7 @@ SOBIT HOME has a simulation environment with Gazebo Harmonic, allowing you to ve
 $ ros2 launch sobit_home_bringup sim_minimal.launch.py
 ```
 
-At present, the following virtual environments are available. They are provided by [sobits_sim_worlds](https://github.com/TeamSOBITS/sobits_gazebo_worlds) (`jazzy-devel` branch, cloned by `install.sh`), except `wrs` and `small_house`.
+At present, the following virtual environments are available. They are provided by [sobits_sim_worlds](https://github.com/TeamSOBITS/sobits_sim_worlds) (`jazzy-devel` branch, cloned by `install.sh`), except `wrs` and `small_house`.
 
 | World Name   | Description |
 | ------------ | ----------- |
@@ -389,7 +389,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 ### Run on Isaac Sim
 
 Isaac Sim 6.1 can be used instead of Gazebo. It runs on the host and is started by hand; the container drives it through services.
-The host setup (Isaac install, assets, the `~/colcon_ws` link) is described in the [sobits_sim_worlds README](../sobits_gazebo_worlds/README.md#isaac-sim).
+The host setup (Isaac install, assets, the `~/colcon_ws` link) is described in the [sobits_sim_worlds README](https://github.com/TeamSOBITS/sobits_sim_worlds#isaac-sim).
 
 1. On the host, start the runner and leave it running:
    ```sh
