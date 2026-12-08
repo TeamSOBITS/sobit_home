@@ -77,6 +77,9 @@ def generate_launch_description():
     arg_enable_teleop          = DeclareLaunchArgument('enable_teleop',          default_value='false')
     arg_enable_rm_motors       = DeclareLaunchArgument('enable_rm_motors',       default_value='true')
     arg_enable_dxl_pro         = DeclareLaunchArgument('enable_dxl_pro',         default_value='true')
+    arg_rt_cm_cpu              = DeclareLaunchArgument(
+        'rt_cm_cpu', default_value='6',
+        description='Isolated core for the controller_manager update thread and swerve_controller_node; shared with the uirobot lift I/O thread (controllers.urdf.xacro)')
     arg_enable_moveit          = DeclareLaunchArgument('enable_moveit',          default_value='true')
     arg_enable_moveit_rviz     = DeclareLaunchArgument('enable_moveit_rviz',     default_value='false')
     arg_enable_tf_prefix       = DeclareLaunchArgument('enable_tf_prefix',       default_value='false')
@@ -131,6 +134,7 @@ def generate_launch_description():
         arg_enable_teleop,
         arg_enable_rm_motors,
         arg_enable_dxl_pro,
+        arg_rt_cm_cpu,
         arg_enable_moveit,
         arg_enable_moveit_rviz,
         arg_enable_tf_prefix,
@@ -340,9 +344,11 @@ def launch_gz(context, *args, **kwargs):
         'controllers.yaml'
     )
 
-    # RT nodes go on the kernel's isolated cores; none on hosts without isolcpus or in sim
-    isolated_cpus = _isolated_cpus()
-    rt_prefix = f'taskset -c {isolated_cpus}' if isolated_cpus and not enable_gz else None
+    # RT threads go on one isolated core; nothing is pinned on hosts without isolcpus or in sim.
+    # Only the update thread is FIFO, above the async hardware I/O threads (79); executor and DDS threads stay off the RT cores.
+    rt_cm_cpu = int(LaunchConfiguration('rt_cm_cpu').perform(context))
+    rt_pinning = bool(_isolated_cpus()) and not enable_gz
+    cm_rt_params = {'thread_priority': 80, 'cpu_affinity': rt_cm_cpu} if rt_pinning else {}
 
     control_node = Node(
         package="controller_manager",
@@ -352,11 +358,11 @@ def launch_gz(context, *args, **kwargs):
         parameters=[
             controller_config,
             {"use_sim_time": enable_gz},
+            cm_rt_params,
         ],
         remappings=[
             ("controller_manager/robot_description", "robot_description"),
         ],
-        prefix=rt_prefix + ' chrt -f 80' if rt_prefix else None,
         output="both",
     )
 
@@ -419,7 +425,7 @@ def launch_gz(context, *args, **kwargs):
                 {'use_sim_time': enable_gz},
                 swerve_config,
             ],
-            prefix=rt_prefix,
+            prefix=f'taskset -c {rt_cm_cpu}' if rt_pinning else None,
             output='screen',
         )
         controllers.append(wheel_steer_position_controller)
