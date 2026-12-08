@@ -127,10 +127,9 @@ one.
   The `controller_manager` update thread gets `thread_priority: 80` and `cpu_affinity`
   from [`robot.launch.py`](sobit_home_bringup/launch/robot.launch.py) (launch argument
   `rt_cm_cpu`, default 6, shared with the uirobot lift I/O thread since all six isolated
-  cores host one). `swerve_controller_node` (its own periodic `control_timer_`) runs on
-  that same core via `taskset`; same for the standalone
-  [`swerve_controller.launch.py`](sobit_home_control/launch/swerve_controller.launch.py)
-  (`rt_cpu`). None of this applies when the host has no isolated cores, or in sim.
+  cores host one). `swerve_controller_node` is not pinned:
+  it runs at normal priority, and pinning would also put its DDS threads on the isolated
+  core. None of this applies when the host has no isolated cores, or in sim.
 - No `chrt` on the whole process. It made every `ros2_control_node` thread (executor,
   DDS) FIFO 80, above the I/O threads at 79, while the update thread dropped itself to
   the default `thread_priority` 50. Now only the update thread is FIFO; the rest of the
