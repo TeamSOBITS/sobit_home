@@ -22,6 +22,22 @@ def _isolated_cpus():
         return ''
 
 
+def _parse_cpu_list(cpus):
+    result = set()
+    for part in filter(None, cpus.split(',')):
+        lo, _, hi = part.partition('-')
+        result.update(range(int(lo), int(hi or lo) + 1))
+    return result
+
+
+def _keep_launch_off_isolated_cpus():
+    # Every node this launch starts inherits this, so only nodes with an explicit RT prefix reach the isolated cores
+    isolated = _parse_cpu_list(_isolated_cpus())
+    allowed = os.sched_getaffinity(0) - isolated
+    if isolated and allowed:
+        os.sched_setaffinity(0, allowed)
+
+
 def _bool(val):
     """Normalize CLI true/True/1 → True, false/False/0 → False."""
     return val.lower() in ('true', '1', 'yes')
@@ -127,6 +143,7 @@ def generate_launch_description():
 
 
 def launch_gz(context, *args, **kwargs):
+    _keep_launch_off_isolated_cpus()
     robot_name = LaunchConfiguration('robot_name').perform(context)
     bringup_package = 'sobit_home_bringup'
 
@@ -296,7 +313,6 @@ def launch_gz(context, *args, **kwargs):
         name="robot_state_publisher",
         namespace=robot_name,
         parameters=robot_state_publisher_params,
-        prefix=None if enable_gz else 'taskset -c 8-15',
         output="screen",
     )
 
@@ -641,8 +657,6 @@ def launch_gz(context, *args, **kwargs):
                     ('~/depth/color/points',                   '~/depth/points'),
                 ],
                 ros_arguments=['--log-level', 'warn'],
-                # Keep off the isolated RT control-loop cores (2-7) and the OS housekeeping cores (0-1).
-                prefix='taskset -c 8-15',
                 emulate_tty=True,
                 output='screen',
             )
@@ -792,7 +806,6 @@ def launch_gz(context, *args, **kwargs):
                 ('image_raw/zstd', 'color/image_raw/zstd'),
                 ('camera_info', 'color/camera_info'),
             ],
-            prefix='taskset -c 8-15',
             output='log',
         )
 
@@ -820,7 +833,6 @@ def launch_gz(context, *args, **kwargs):
                 ('image_raw/zstd', 'color/image_raw/zstd'),
                 ('camera_info', 'color/camera_info'),
             ],
-            prefix='taskset -c 8-15',
             output='log',
         )
 
