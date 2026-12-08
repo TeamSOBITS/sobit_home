@@ -203,7 +203,8 @@ def launch_gz(context, *args, **kwargs):
                 ['sudo', 'ip', 'link', 'set', rm_can_port, 'down'],
                 ['sudo', 'ip', 'link', 'set', rm_can_port, 'type', 'can', 'bitrate', '1000000'],
                 # The default 10-frame TX queue jams with ENOBUFS if the bus briefly stops draining
-                ['sudo', 'ip', 'link', 'set', rm_can_port, 'txqueuelen', '65536'],
+                # Kernel 6.8.1-1065-realtime rejects txqueuelen > 32767 (integer out of range).
+                ['sudo', 'ip', 'link', 'set', rm_can_port, 'txqueuelen', '32767'],
                 ['sudo', 'ip', 'link', 'set', rm_can_port, 'up'],
             ]
             if any(subprocess.run(cmd).returncode != 0 for cmd in can_setup_cmds):
