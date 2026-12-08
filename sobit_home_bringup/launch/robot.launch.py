@@ -634,6 +634,19 @@ def launch_gz(context, *args, **kwargs):
                 output='screen',
             )
         nodes.append(head_cam_launch)
+        if head_cam_type != 'orbbec' and enable_head_cam_color and enable_head_cam_depth:
+            # D415: depth started together with color sometimes comes up with ~6% fewer valid pixels
+            # for the whole session; restarting depth alone once the node is up clears it.
+            cam = f'/{robot_name}/head_camera'
+            restart_depth = (
+                f'for i in $(seq 1 30); do ros2 param set {cam} enable_depth false >/dev/null 2>&1 && break; sleep 1; done; '
+                f'sleep 1; for i in $(seq 1 10); do ros2 param set {cam} enable_depth true >/dev/null 2>&1 && break; sleep 1; done'
+            )
+            nodes.append(RegisterEventHandler(OnProcessStart(
+                target_action=head_cam_launch,
+                on_start=[TimerAction(period=8.0, actions=[
+                    ExecuteProcess(cmd=['bash', '-c', restart_depth], name='head_camera_depth_restart', output='log')])],
+            )))
 
     gz_bridge_node = Node(
         package='ros_gz_bridge',
