@@ -6,6 +6,15 @@ from launch_ros.actions import Node
 from launch.substitutions.launch_configuration import LaunchConfiguration
 
 
+def _isolated_cpus():
+    # Isolated RT cores from the kernel (isolcpus), e.g. '2-7'; empty when the host has none
+    try:
+        with open('/sys/devices/system/cpu/isolated') as f:
+            return f.read().strip()
+    except OSError:
+        return ''
+
+
 def generate_launch_description():
     arg_namespace    = DeclareLaunchArgument('namespace', default_value='')
     arg_use_sim_time = DeclareLaunchArgument('use_sim_time', default_value='false')
@@ -25,6 +34,7 @@ def launch_setup(context, *args, **kwargs):
     namespace = LaunchConfiguration('namespace')
     use_sim_time = LaunchConfiguration('use_sim_time').perform(context).lower() in ('true', '1', 'yes')
     config_file = LaunchConfiguration('config_file')
+    isolated = _isolated_cpus()
 
     swerve_ctr_node = Node(
         package="sobit_home_control",
@@ -35,7 +45,7 @@ def launch_setup(context, *args, **kwargs):
             {'use_sim_time': use_sim_time},
             config_file
         ],
-        prefix=None if use_sim_time else 'taskset -c 2-7',
+        prefix=f'taskset -c {isolated}' if isolated and not use_sim_time else None,
         output="screen",
     )
     return [swerve_ctr_node]

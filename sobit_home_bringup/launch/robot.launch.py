@@ -13,6 +13,15 @@ from launch_ros.actions import Node, SetRemap
 
 import xacro
 
+def _isolated_cpus():
+    # Isolated RT cores from the kernel (isolcpus), e.g. '2-7'; empty when the host has none
+    try:
+        with open('/sys/devices/system/cpu/isolated') as f:
+            return f.read().strip()
+    except OSError:
+        return ''
+
+
 def _bool(val):
     """Normalize CLI true/True/1 → True, false/False/0 → False."""
     return val.lower() in ('true', '1', 'yes')
@@ -315,6 +324,10 @@ def launch_gz(context, *args, **kwargs):
         'controllers.yaml'
     )
 
+    # RT nodes go on the kernel's isolated cores; none on hosts without isolcpus or in sim
+    isolated_cpus = _isolated_cpus()
+    rt_prefix = f'taskset -c {isolated_cpus}' if isolated_cpus and not enable_gz else None
+
     control_node = Node(
         package="controller_manager",
         executable="ros2_control_node",
@@ -327,7 +340,7 @@ def launch_gz(context, *args, **kwargs):
         remappings=[
             ("controller_manager/robot_description", "robot_description"),
         ],
-        prefix=None if enable_gz else 'taskset -c 2-7 chrt -f 80',
+        prefix=rt_prefix + ' chrt -f 80' if rt_prefix else None,
         output="both",
     )
 
@@ -390,7 +403,7 @@ def launch_gz(context, *args, **kwargs):
                 {'use_sim_time': enable_gz},
                 swerve_config,
             ],
-            prefix=None if enable_gz else 'taskset -c 2-7',
+            prefix=rt_prefix,
             output='screen',
         )
         controllers.append(wheel_steer_position_controller)
