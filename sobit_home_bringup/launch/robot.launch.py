@@ -703,6 +703,35 @@ def launch_gz(context, *args, **kwargs):
         }.items(),
     )
 
+    # Depth on the colour pixel grid as head_camera/aligned_depth_to_color, the D415 driver's own topic, so
+    # pixel-indexed consumers (image_to_position depth_image mode) work with every head camera and Gazebo.
+    hc = '/' + robot_name + '/head_camera/'
+    head_camera_aligned_depth_node = Node(
+        package='depth_image_proc',
+        executable='register_node',
+        name='head_camera_depth_register',
+        namespace=robot_name,
+        parameters=[{
+            'use_sim_time': is_sim,
+            'use_rgb_timestamp': True,  # stamp of the colour image, as the detections made from it carry
+            f'qos_overrides.{hc}depth/image_raw.subscription.reliability': 'best_effort',
+            f'qos_overrides.{hc}depth/camera_info.subscription.reliability': 'best_effort',
+            f'qos_overrides.{hc}color/camera_info.subscription.reliability': 'best_effort',
+            f'qos_overrides.{hc}aligned_depth_to_color/image_raw.publisher.reliability': 'best_effort',
+            f'qos_overrides.{hc}aligned_depth_to_color/image_raw.publisher.depth': 5,
+            f'qos_overrides.{hc}aligned_depth_to_color/image_raw/compressedDepth.publisher.reliability': 'best_effort',
+            f'qos_overrides.{hc}aligned_depth_to_color/image_raw/compressedDepth.publisher.depth': 5,
+        }],
+        remappings=[
+            ('depth/image_rect',             hc + 'depth/image_raw'),
+            ('depth/camera_info',            hc + 'depth/camera_info'),
+            ('rgb/camera_info',              hc + 'color/camera_info'),
+            ('depth_registered/image_rect',  hc + 'aligned_depth_to_color/image_raw'),
+            ('depth_registered/camera_info', hc + 'aligned_depth_to_color/camera_info'),
+        ],
+        output='log',
+    )
+
     # Real hardware head camera. Both drivers publish the same topics under /<robot_name>/head_camera
     # (color/image_raw, depth/image_raw, depth/points) with URDF frame ids, so consumers do not care.
     if simulator == 'none' and (enable_head_cam_color or enable_head_cam_depth):
@@ -773,6 +802,9 @@ def launch_gz(context, *args, **kwargs):
                 output='screen',
             )
         nodes.append(head_cam_launch)
+        # The D415 driver aligns depth itself (align_depth.enable)
+        if head_cam_type == 'orbbec' and enable_head_cam_color and enable_head_cam_depth:
+            nodes.append(head_camera_aligned_depth_node)
 
     # Only the sensors that are on (their own enable flags; a disabled module keeps its sensors)
     ns = "/" + robot_name
@@ -850,16 +882,35 @@ def launch_gz(context, *args, **kwargs):
         ],
         remappings=[
             ("/" + robot_name + "/head_camera/depth/image", "/" + robot_name + "/head_camera/depth/image_raw"),
+            ("/" + robot_name + "/head_camera/depth/camera_info", "/" + robot_name + "/head_camera/depth/gz_camera_info"),
         ],
         parameters=[{
             'use_sim_time': True,
             'override_frame_id': 'head_camera_depth_optical_frame',
             f'qos_overrides./{robot_name}/head_camera/depth/image_raw.publisher.reliability': 'best_effort',
             f'qos_overrides./{robot_name}/head_camera/depth/image_raw.publisher.depth': 1,
-            f'qos_overrides./{robot_name}/head_camera/depth/camera_info.publisher.reliability': 'best_effort',
-            f'qos_overrides./{robot_name}/head_camera/depth/camera_info.publisher.depth': 1,
+            f'qos_overrides./{robot_name}/head_camera/depth/gz_camera_info.publisher.reliability': 'best_effort',
+            f'qos_overrides./{robot_name}/head_camera/depth/gz_camera_info.publisher.depth': 1,
         }],
         output='screen'
+    )
+
+    # gz-sim treats two cameras on one (lumped) link as a stereo pair and writes the baseline into the
+    # depth camera_info's P (Tx = -fx*0.024). Zero it, like the real drivers: else register cancels the TF.
+    head_camera_depth_info_node = Node(
+        package='topic_tools',
+        executable='transform',
+        name='head_camera_depth_info_tx_zero',
+        namespace=robot_name,
+        arguments=[
+            '/' + robot_name + '/head_camera/depth/gz_camera_info',
+            '/' + robot_name + '/head_camera/depth/camera_info',
+            'sensor_msgs/msg/CameraInfo',
+            "[setattr(m, 'p', [*m.p[:3], 0.0, *m.p[4:7], 0.0, *m.p[8:]]), m][1]",
+            '--qos-profile', 'sensor_data',
+        ],
+        parameters=[{'use_sim_time': True}],
+        output='log',
     )
 
     # Regenerate the depth point cloud on the ROS side from the depth image +
@@ -1054,7 +1105,10 @@ def launch_gz(context, *args, **kwargs):
 
         if enable_head_cam_depth:
             nodes.append(gz_bridge_depth_image_node)
+            nodes.append(head_camera_depth_info_node)
             nodes += depth_nodes
+            if enable_head_cam_color:
+                nodes.append(head_camera_aligned_depth_node)
 
         nodes += color_compressed_nodes
     elif simulator == 'isaac':
@@ -1098,6 +1152,8 @@ def launch_gz(context, *args, **kwargs):
             if enable_head_cam_depth:
                 nodes.append(mujoco_depth_info_relay)
                 nodes += depth_nodes
+                if enable_head_cam_color:  # depth renders from the colour camera: register is an identity here
+                    nodes.append(head_camera_aligned_depth_node)
             nodes += color_compressed_nodes
         else:
             if enable_hand_left_cam_color:

@@ -364,6 +364,8 @@ The head RGB-D camera model is selected with `head_cam_type` (`orbbec` = Orbbec 
 $ ros2 launch sobit_home_bringup real_minimal.launch.py head_cam_type:=orbbec
 ```
 
+Every head camera also publishes depth on the colour pixel grid as `head_camera/aligned_depth_to_color/image_raw` (+ `camera_info`, `compressedDepth`), stamped like `head_camera/color/image_raw`: the D415 driver aligns it itself, and for the Orbbec and Gazebo a `depth_image_proc` register node makes it. Use it, not `depth/image_raw` or `depth/points`, when looking up depth at a pixel of the colour image (e.g. `image_to_position` in `depth_image` mode with `color/camera_info`): those are on the depth sensor's own grid, about 13 px off at 1 m.
+
 **Known differences from the real robot** (topic names match, payloads differ):
 
 - `head_camera/depth/image_raw` is `32FC1` metres in Gazebo and Isaac Sim; the Orbbec driver publishes `16UC1` millimetres (as the robot descriptor states). Not converted on purpose; consumers that read raw depth must handle both.

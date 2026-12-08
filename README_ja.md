@@ -348,6 +348,8 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 $ ros2 launch sobit_home_bringup real_minimal.launch.py head_cam_type:=orbbec
 ```
 
+どのヘッドカメラでも，カラー画像の画素グリッドに合わせた深度を `head_camera/aligned_depth_to_color/image_raw`（＋ `camera_info`，`compressedDepth`）として `head_camera/color/image_raw` と同じタイムスタンプで配信します．D415はドライバ自身が位置合わせし，OrbbecとGazeboでは `depth_image_proc` のregisterノードが生成します．カラー画像の画素で深度を参照する場合（例：`image_to_position` の `depth_image` モード＋ `color/camera_info`）はこちらを使ってください．`depth/image_raw` と `depth/points` は深度センサ自身のグリッドで，1 mで約13 pxずれます．
+
 また，複数のSOBIT HOMEを同じシミュレーション環境でも出現できます．
 `robot_id`と出現座標を変えて起動してください．
 
