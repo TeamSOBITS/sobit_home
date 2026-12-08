@@ -118,15 +118,25 @@ container's cpuset was the full `0-15`, so the control loop could just as easily
 on a housekeeping core (or share a core with perception/camera work) as on an isolated
 one.
 
-**Fix:** in [`robot.launch.py`](sobit_home_bringup/launch/robot.launch.py), the
-`controller_manager` node (`ros2_control_node`, the actual hardware I/O loop) now
-launches with `prefix='taskset -c 2-7 chrt -f 80'`, and `swerve_controller_node`
-(which runs its own periodic `control_timer_`) launches with `prefix='taskset -c
-2-7'`. Same for the standalone
-[`swerve_controller.launch.py`](sobit_home_control/launch/swerve_controller.launch.py).
+**Fix:** the isolated cores are read from the kernel
+(`/sys/devices/system/cpu/isolated`), nothing hardcodes `2-7`:
+
+- RT nodes opt in. In [`robot.launch.py`](sobit_home_bringup/launch/robot.launch.py),
+  `controller_manager` (`ros2_control_node`, the hardware I/O loop) launches with
+  `prefix='taskset -c <isolated> chrt -f 80'` and `swerve_controller_node` (its own
+  periodic `control_timer_`) with `prefix='taskset -c <isolated>'`. Same for the
+  standalone [`swerve_controller.launch.py`](sobit_home_control/launch/swerve_controller.launch.py).
+- Everything else stays off them by default. `robot.launch.py` removes the isolated
+  cores from its own allowed CPUs before starting anything, so every node and included
+  launch file inherits that; no per-node `taskset -c 8-15` is needed.
+- Container shells do the same. Docker resets a process's allowed CPUs to the
+  container cpuset (`0-15`), so `docker_ws`'s `exec.sh` and the host `dock` function
+  start the shell with `taskset -c <host's non-isolated CPUs>`; nodes launched from it
+  by hand (MoveIt, teleop, scripts) inherit that too.
+- On a host without `isolcpus` (a sim PC) the list is empty and none of this applies.
+
 Container-wide `cpuset_cpus` was deliberately *not* used in `docker-compose.yml`,
-since that would also confine perception/DDS work meant to stay on the housekeeping
-cores.
+since the RT nodes inside the same container need the isolated cores.
 
 ### 5. DDS UDP buffers at the Ubuntu default
 
