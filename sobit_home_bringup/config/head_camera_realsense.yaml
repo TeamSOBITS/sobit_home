@@ -45,15 +45,18 @@
     # Published as depth/color/points, remapped to depth/points by robot.launch.py
     pointcloud:
       enable: true
-      ordered_pc: true              # image_to_position indexes the cloud by pixel (width*y+x)
+      ordered_pc: true              # image_to_position point_cloud mode indexes it by pixel; aligned depth is better
       stream_filter: 2              # texture from the color stream
       stream_index_filter: 0
       allow_no_texture_points: true # no effect while ordered_pc is true: untextured points stay, colored black
       pointcloud_qos: SENSOR_DATA
 
     # Post-processing filters off (the Orbbec config only ran its soft/noise filters)
+    # Decimation x2 cuts the cloud 4x (camera CPU 85% -> 30%); aligned depth stays 640x480. Off until all
+    # image_to_position nodes use depth_image mode: their point_cloud lookup breaks on a 320x240 cloud.
     decimation_filter:
       enable: false
+      filter_magnitude: 2
     spatial_filter:
       enable: false
     temporal_filter:
