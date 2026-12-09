@@ -19,7 +19,7 @@ This is **host-level** setup, done once per NUC, outside the Docker container.
 - `docker/docker-compose.yml`: `privileged: true`, `cap_add: SYS_NICE`, and
   `ulimits: rtprio=98, rttime=-1, memlock=unlimited` — this is what lets
   `ros2_control`/`realtime_tools` auto-promote control threads to `SCHED_FIFO` inside
-  the container, and what `chrt -f 80` below relies on.
+  the container, and what the RT thread priorities below rely on.
 - `/dev/bus/usb`, `/dev/serial/by-id`, `/dev/v4l/by-id`, `/dev/cpu_dma_latency` are all
   passed through to the container.
 - FTDI serial adapters (the Dynamixel buses) already ship with `latency_timer=1` via
@@ -118,15 +118,33 @@ container's cpuset was the full `0-15`, so the control loop could just as easily
 on a housekeeping core (or share a core with perception/camera work) as on an isolated
 one.
 
-**Fix:** in [`robot.launch.py`](sobit_home_bringup/launch/robot.launch.py), the
-`controller_manager` node (`ros2_control_node`, the actual hardware I/O loop) now
-launches with `prefix='taskset -c 2-7 chrt -f 80'`, and `swerve_controller_node`
-(which runs its own periodic `control_timer_`) launches with `prefix='taskset -c
-2-7'`. Same for the standalone
-[`swerve_controller.launch.py`](sobit_home_control/launch/swerve_controller.launch.py).
+**Fix:** the isolated cores are read from the kernel
+(`/sys/devices/system/cpu/isolated`), nothing hardcodes `2-7`:
+
+- RT threads opt in, one at a time. Each async hardware I/O thread pins itself to its
+  own isolated core at FIFO 79 (`<async affinity=... thread_priority="79">` in
+  [`controllers.urdf.xacro`](sobit_home_description/urdf/controllers.urdf.xacro)).
+  The `controller_manager` update thread gets `thread_priority: 80` and `cpu_affinity`
+  from [`robot.launch.py`](sobit_home_bringup/launch/robot.launch.py) (launch argument
+  `rt_cm_cpu`, default 6, shared with the uirobot lift I/O thread since all six isolated
+  cores host one). `swerve_controller_node` is not pinned:
+  it runs at normal priority, and pinning would also put its DDS threads on the isolated
+  core. None of this applies when the host has no isolated cores, or in sim.
+- No `chrt` on the whole process. It made every `ros2_control_node` thread (executor,
+  DDS) FIFO 80, above the I/O threads at 79, while the update thread dropped itself to
+  the default `thread_priority` 50. Now only the update thread is FIFO; the rest of the
+  process runs as normal threads on the non-isolated cores.
+- Everything else stays off them by default. `robot.launch.py` removes the isolated
+  cores from its own allowed CPUs before starting anything, so every node and included
+  launch file inherits that; no per-node `taskset -c 8-15` is needed.
+- Container shells do the same. Docker resets a process's allowed CPUs to the
+  container cpuset (`0-15`), so `docker_ws`'s `exec.sh` and the host `dock` function
+  start the shell with `taskset -c <host's non-isolated CPUs>`; nodes launched from it
+  by hand (MoveIt, teleop, scripts) inherit that too.
+- On a host without `isolcpus` (a sim PC) the list is empty and none of this applies.
+
 Container-wide `cpuset_cpus` was deliberately *not* used in `docker-compose.yml`,
-since that would also confine perception/DDS work meant to stay on the housekeeping
-cores.
+since the RT nodes inside the same container need the isolated cores.
 
 ### 5. DDS UDP buffers at the Ubuntu default
 

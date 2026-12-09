@@ -35,7 +35,6 @@ def launch_setup(context, *args, **kwargs):
             {'use_sim_time': use_sim_time},
             config_file
         ],
-        prefix=None if use_sim_time else 'taskset -c 2-7',
         output="screen",
     )
     return [swerve_ctr_node]

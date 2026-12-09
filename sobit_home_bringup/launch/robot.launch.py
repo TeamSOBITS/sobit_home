@@ -15,6 +15,31 @@ from launch_ros.actions import Node, SetRemap
 import xacro
 import yaml
 
+def _isolated_cpus():
+    # Isolated RT cores from the kernel (isolcpus), e.g. '2-7'; empty when the host has none
+    try:
+        with open('/sys/devices/system/cpu/isolated') as f:
+            return f.read().strip()
+    except OSError:
+        return ''
+
+
+def _parse_cpu_list(cpus):
+    result = set()
+    for part in filter(None, cpus.split(',')):
+        lo, _, hi = part.partition('-')
+        result.update(range(int(lo), int(hi or lo) + 1))
+    return result
+
+
+def _keep_launch_off_isolated_cpus():
+    # Every node this launch starts inherits this, so only nodes with an explicit RT prefix reach the isolated cores
+    isolated = _parse_cpu_list(_isolated_cpus())
+    allowed = os.sched_getaffinity(0) - isolated
+    if isolated and allowed:
+        os.sched_setaffinity(0, allowed)
+
+
 def _bool(val):
     """Normalize CLI true/True/1 → True, false/False/0 → False."""
     return val.lower() in ('true', '1', 'yes')
@@ -114,6 +139,9 @@ def generate_launch_description():
     arg_enable_teleop          = DeclareLaunchArgument('enable_teleop',          default_value='false')
     arg_enable_rm_motors       = DeclareLaunchArgument('enable_rm_motors',       default_value='true')
     arg_enable_dxl_pro         = DeclareLaunchArgument('enable_dxl_pro',         default_value='true')
+    arg_rt_cm_cpu              = DeclareLaunchArgument(
+        'rt_cm_cpu', default_value='6',
+        description='Isolated core for the controller_manager update thread; shared with the uirobot lift I/O thread (controllers.urdf.xacro)')
     arg_enable_moveit          = DeclareLaunchArgument('enable_moveit',          default_value='true')
     arg_enable_moveit_rviz     = DeclareLaunchArgument('enable_moveit_rviz',     default_value='false')
     arg_enable_tf_prefix       = DeclareLaunchArgument('enable_tf_prefix',       default_value='false')
@@ -175,6 +203,7 @@ def generate_launch_description():
         arg_enable_teleop,
         arg_enable_rm_motors,
         arg_enable_dxl_pro,
+        arg_rt_cm_cpu,
         arg_enable_moveit,
         arg_enable_moveit_rviz,
         arg_enable_tf_prefix,
@@ -203,6 +232,7 @@ def _yubi_cam_crop():
 
 
 def launch_gz(context, *args, **kwargs):
+    _keep_launch_off_isolated_cpus()
     robot_name = LaunchConfiguration('robot_name').perform(context)
     bringup_package = 'sobit_home_bringup'
 
@@ -413,7 +443,6 @@ def launch_gz(context, *args, **kwargs):
         name="robot_state_publisher",
         namespace=robot_name,
         parameters=robot_state_publisher_params,
-        prefix=None if is_sim else 'taskset -c 8-15',
         output="screen",
     )
 
@@ -441,6 +470,12 @@ def launch_gz(context, *args, **kwargs):
         'controllers.yaml'
     )
 
+    # RT threads go on one isolated core; nothing is pinned on hosts without isolcpus or in sim.
+    # Only the update thread is FIFO, above the async hardware I/O threads (79); executor and DDS threads stay off the RT cores.
+    rt_cm_cpu = int(LaunchConfiguration('rt_cm_cpu').perform(context))
+    rt_pinning = bool(_isolated_cpus()) and not is_sim
+    cm_rt_params = {'thread_priority': 80, 'cpu_affinity': rt_cm_cpu} if rt_pinning else {}
+
     control_node = Node(
         package="controller_manager",
         executable="ros2_control_node",
@@ -449,11 +484,11 @@ def launch_gz(context, *args, **kwargs):
         parameters=[
             controller_config,
             {"use_sim_time": is_sim},
+            cm_rt_params,
         ],
         remappings=[
             ("controller_manager/robot_description", "robot_description"),
         ],
-        prefix=None if is_sim else 'taskset -c 2-7 chrt -f 80',
         output="both",
     )
 
@@ -544,7 +579,6 @@ def launch_gz(context, *args, **kwargs):
                 {'use_sim_time': is_sim},
                 swerve_config,
             ],
-            prefix=None if is_sim else 'taskset -c 2-7',
             output='screen',
         )
         controllers.append(wheel_steer_position_controller)
@@ -857,8 +891,6 @@ def launch_gz(context, *args, **kwargs):
                     ('~/depth/color/points',                   '~/depth/points'),
                 ],
                 ros_arguments=['--log-level', 'warn'],
-                # Keep off the isolated RT control-loop cores (2-7) and the OS housekeeping cores (0-1).
-                prefix='taskset -c 8-15',
                 emulate_tty=True,
                 output='screen',
             )
@@ -1130,7 +1162,6 @@ def launch_gz(context, *args, **kwargs):
                 ('image_raw/zstd', 'color/image_raw/zstd'),
                 ('camera_info', 'color/camera_info'),
             ],
-            prefix='taskset -c 8-15',
             output='log',
         )
 
@@ -1158,7 +1189,6 @@ def launch_gz(context, *args, **kwargs):
                 ('image_raw/zstd', 'color/image_raw/zstd'),
                 ('camera_info', 'color/camera_info'),
             ],
-            prefix='taskset -c 8-15',
             output='log',
         )
 
