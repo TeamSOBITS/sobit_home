@@ -12,10 +12,13 @@ def _robot_usd(context, root):
     if sl.arg(context, 'yubi_model') == 'official':
         hands = ['yubi_official' if h == 'yubi' else h for h in hands]
     usd = sl.robot_asset(context, root, 'usd')
-    if hands == ['sobit', 'sobit']:
+    # fix_base: a selection layer with the base welded to the world, made per combination by
+    # sobits_sim_worlds export/_staging_fixed_base/make_fixed_base_selection.py
+    fixed = '_fixed' if sl.is_true(sl.arg(context, 'fix_base')) else ''
+    if hands == ['sobit', 'sobit'] and not fixed:
         return usd
     name = sl.arg(context, 'robot_name')
-    return os.path.join(os.path.dirname(usd) + '_ee', name, 'select', f"{name}_{'_'.join(hands)}.usda")
+    return os.path.join(os.path.dirname(usd) + '_ee', name, 'select', f"{name}_{'_'.join(hands)}{fixed}.usda")
 
 
 def _graphs_off(context):
