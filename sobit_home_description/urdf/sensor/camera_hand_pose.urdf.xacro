@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!-- Wrist camera pose of the SOBIT hand (sobit_home_robot.urdf.xacro). The legacy pose of earlier datasets (camera
-     47 mm and 21 deg off) is kept on the branch jazzy/backup/hand-cam-pose-legacy.
+     47 mm and 21 deg off) is kept on the branch jazzy/backup/hand-cam-legacy.
      base = wrist_roll_link -> camera_base_link, cam = base -> camera_link, optical = camera_link -> optical_frame -->
 <robot name="sobit_home"
        xmlns:xacro="http://ros.org/wiki/xacro">

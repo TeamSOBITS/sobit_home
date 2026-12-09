@@ -42,7 +42,7 @@
 
   <xacro:macro name="gazebo_sensors" params="robot_name head_cam_type:=realsense enable_head_cam_color:=True enable_head_cam_depth:=True enable_hand_left_cam_color:=True enable_hand_right_cam_color:=True">
     <!-- Wrist camera image of the real calibration, 640x480 at HFOV 106 deg. The 640x400, 126 deg image the
-         tomato_trash 200ep data was recorded with (pre-0227b46) is kept on the branch jazzy/backup/hand-cam-pose-legacy. -->
+         tomato_trash 200ep data was recorded with (pre-0227b46) is kept on the branch jazzy/backup/hand-cam-legacy. -->
     <xacro:property name="hand_cam_hfov"   value="1.85097" />
     <xacro:property name="hand_cam_height" value="480" />
 
