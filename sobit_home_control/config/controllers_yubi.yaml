@@ -1,0 +1,23 @@
+# Hand controllers of the YUBI gripper (hand_*_type:=yubi): the driven finger only, the
+# other finger is a mimic joint. Loaded by the hand spawners over controllers.yaml.
+/**/hand_left_position_controller:
+  ros__parameters:
+    joints:
+      - left_right_finger_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: true
+
+/**/hand_right_position_controller:
+  ros__parameters:
+    joints:
+      - right_right_finger_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: true

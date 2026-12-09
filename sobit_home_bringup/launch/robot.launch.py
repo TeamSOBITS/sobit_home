@@ -569,6 +569,11 @@ def launch_gz(context, *args, **kwargs):
         )
         controllers.append(arm_right_position_controller)
 
+    # YUBI: one driven finger per hand instead of the SOBIT hand joints of controllers.yaml.
+    # Not for Isaac: its controller file is generated from the descriptor (urdf2usd_ros).
+    yubi_controller_params = [] if simulator == 'isaac' else ['--param-file', os.path.join(
+        get_package_share_directory('sobit_home_control'), 'config', 'controllers_yubi.yaml')]
+
     if enable_hand_left and hand_left_type != 'none':
         hand_left_position_controller = Node(
             package='controller_manager',
@@ -577,7 +582,8 @@ def launch_gz(context, *args, **kwargs):
             namespace=robot_name,
             arguments=[
                 'hand_left_position_controller',
-                '-c', 'controller_manager', '--activate', *spawner_timeout
+                '-c', 'controller_manager', '--activate', *spawner_timeout,
+                *(yubi_controller_params if hand_left_type == 'yubi' else []),
                 ],
         )
         controllers.append(hand_left_position_controller)
@@ -590,7 +596,8 @@ def launch_gz(context, *args, **kwargs):
             namespace=robot_name,
             arguments=[
                 'hand_right_position_controller',
-                '-c', 'controller_manager', '--activate', *spawner_timeout
+                '-c', 'controller_manager', '--activate', *spawner_timeout,
+                *(yubi_controller_params if hand_right_type == 'yubi' else []),
                 ],
         )
         controllers.append(hand_right_position_controller)
