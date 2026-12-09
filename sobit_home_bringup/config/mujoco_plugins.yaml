@@ -1,5 +1,8 @@
 # mujoco_ros2_control 0.1.2 plugins read their sensor settings here (mujoco_plugins.<label>.<sensor>.*),
 # not from the URDF <sensor> blocks. robot.launch.py prefixes the topics with /<robot_name>/.
+# depth_topic: the plugin renders 32FC1 metres, so robot.launch.py moves it to depth/image_float
+# (sim_depth_float_topic); sobits_sim_worlds' sim_depth_to_mm publishes head_camera's depth_topic in 16UC1
+# millimetres (0 outside the camera's range). The hand cameras are colour-only: their depth is not converted.
 /**:
   ros__parameters:
     mujoco_plugins:

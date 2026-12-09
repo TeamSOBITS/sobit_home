@@ -109,6 +109,9 @@ mobile_base:
       kind: velocity
       joints: [wheel_drive_f_l_joint, wheel_drive_f_r_joint, wheel_drive_b_l_joint, wheel_drive_b_r_joint]
 
+# Depth is 16UC1 mm everywhere: the simulators render 32FC1 m on head_camera/depth/image_float and robot.launch.py's
+# sim_depth_to_mm (sobits_sim_worlds) republishes it on the raw_topic below, 0 outside range_m as a real camera gives
+# (urdf2usd_ros config/sobit_home.yaml points Isaac there).
 sensors:
   cameras:
     - name: head_camera

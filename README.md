@@ -366,9 +366,9 @@ $ ros2 launch sobit_home_bringup real_minimal.launch.py head_cam_type:=orbbec
 
 **Known differences from the real robot** (topic names match, payloads differ):
 
-- `head_camera/depth/image_raw` is `32FC1` metres in Gazebo and Isaac Sim; the Orbbec driver publishes `16UC1` millimetres (as the robot descriptor states). Not converted on purpose; consumers that read raw depth must handle both.
+- `head_camera/depth/image_raw` is `16UC1` millimetres in every simulator, as the Orbbec driver publishes it (and the robot descriptor states): Gazebo, Isaac Sim and MuJoCo render `32FC1` metres on `head_camera/depth/image_float`, and `sim_depth_to_mm` (`sobits_sim_worlds`) converts it with 0 outside the camera's depth range (`range_m` of the descriptor), where the real camera gives no reading.
 - `*/image_raw/compressed` is JPEG from the driver and from Gazebo's republisher, H.264 from Isaac Sim's GPU encoder (same `sensor_msgs/CompressedImage` topic, different `format`).
-- `head_camera/depth/image_raw/compressedDepth` comes from an `image_transport republish` node on the ROS side (started by `robot.launch.py` in Gazebo); Isaac Sim needs the same node.
+- `head_camera/depth/image_raw/compressedDepth` (lossless for `16UC1`) comes from `sim_depth_to_mm`'s own image_transport publisher, started by `robot.launch.py` for every simulator.
 - The Orbbec IMU (`head_camera/gyro_accel/sample`) is never enabled, so no simulator publishes it and the descriptor has no IMU.
 
 Additionally, multiple SOBIT HOMEs can be spawned in the same simulation environment by launching additional instances with different `robot_id` and spawn coordinates.
@@ -456,8 +456,8 @@ The URDF switches to a single `MujocoSystem` `ros2_control` block (`enable_mujoc
 
 **Known differences from the real robot**: the Gazebo list above applies (topic names match), plus:
 
-- `head_camera/depth/image_raw` is `32FC1` metres and framed in `head_camera_color_optical_frame` (one MuJoCo camera renders color and depth); `head_camera/depth/camera_info` is relayed from the color one. `depth/points` comes from `depth_image_proc` as in Gazebo.
-- `*/image_raw/compressed` (JPEG) and `compressedDepth` come from the same `image_transport republish` nodes as Gazebo.
+- `head_camera/depth/image_raw` is `16UC1` millimetres (converted from MuJoCo's `32FC1` metres on `depth/image_float`, as above) and framed in `head_camera_color_optical_frame` (one MuJoCo camera renders color and depth); `head_camera/depth/camera_info` is relayed from the color one. `depth/points` comes from `depth_image_proc` as in Gazebo.
+- `*/image_raw/compressed` (JPEG) comes from the same `image_transport republish` nodes as Gazebo, `compressedDepth` from `sim_depth_to_mm`.
 - `mujoco/ground_truth` (`nav_msgs/Odometry`, frame `odom`): pose and twist of the base free joint straight from the physics, next to the wheel odometry.
 - The lidars are `mujoco.plugin.lidar` sensors (`ros-jazzy-mujoco-3d-lidar`, cast at their own `update_rate`, 0.25° like the UST-10LX, ±2.25 rad, 0.02-30 m) published by `Mujoco3dLidarPlugin`; misses are `-1`. The rays start inside the sensor housing, so the export hides the two Hokuyo meshes from MuJoCo renders (alpha 0); plain rangefinder sensors would be evaluated every physics step instead.
 - Cameras render through GLFW when a display exists (≈21 Hz for the three 640×480 colour+depth streams at 30 Hz configured) and through EGL without one (≈24 Hz); the renders, not the backend, set the rate.

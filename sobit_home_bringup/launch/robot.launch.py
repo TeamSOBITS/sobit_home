@@ -20,6 +20,21 @@ def _bool(val):
     return val.lower() in ('true', '1', 'yes')
 
 
+def sim_depth_float_topic(raw_topic):
+    """Where a simulator publishes its 32FC1 depth (metres): depth/image_raw -> depth/image_float. sobits_sim_worlds'
+    sim_depth_to_mm republishes it as 16UC1 millimetres on the descriptor's raw topic, the encoding of the real
+    drivers (and the descriptor's). The hand cameras have no depth in the descriptor (colour-only ELP): MuJoCo's
+    depth of theirs lands on the float topic and nothing converts it."""
+    return raw_topic.replace('_raw', '_float')
+
+
+def _descriptor_depth_ranges(robot_id):
+    """{camera: (min_m, max_m)} of the robot descriptor's depth streams with a range_m"""
+    from sobits_robot_descriptor import load
+    return {cam.name: tuple(cam.depth.range_m) for cam in load(robot_id).cameras
+            if cam.depth and cam.depth.range_m}
+
+
 def _mujoco_plugin_params(path, robot_name, cameras_on, enable_lidar, frame_prefix):
     """mujoco_plugins.yaml with the enable_* flags applied: the CameraPlugin renders every MJCF
     camera, so disabled ones are only polled; the lidar plugin is dropped without lidars."""
@@ -34,6 +49,9 @@ def _mujoco_plugin_params(path, robot_name, cameras_on, enable_lidar, frame_pref
         for sensor in label.values():
             if isinstance(sensor, dict):
                 sensor['frame_name'] = frame_prefix + sensor['frame_name']
+                # The plugin renders 32FC1 depth: to the float topic, converted to the descriptor's raw topic
+                if 'depth_topic' in sensor:
+                    sensor['depth_topic'] = sim_depth_float_topic(sensor['depth_topic'])
                 # Relative topics would land under /<robot_name>/<label>/
                 for key in [k for k in sensor if k.endswith('topic')]:
                     sensor[key] = f'/{robot_name}/{sensor[key]}'
@@ -849,13 +867,13 @@ def launch_gz(context, *args, **kwargs):
             "/" + robot_name + "/head_camera/depth/camera_info" + "@sensor_msgs/msg/CameraInfo" + "[gz.msgs.CameraInfo",
         ],
         remappings=[
-            ("/" + robot_name + "/head_camera/depth/image", "/" + robot_name + "/head_camera/depth/image_raw"),
+            ("/" + robot_name + "/head_camera/depth/image", "/" + robot_name + "/head_camera/depth/image_float"),
         ],
         parameters=[{
             'use_sim_time': True,
             'override_frame_id': 'head_camera_depth_optical_frame',
-            f'qos_overrides./{robot_name}/head_camera/depth/image_raw.publisher.reliability': 'best_effort',
-            f'qos_overrides./{robot_name}/head_camera/depth/image_raw.publisher.depth': 1,
+            f'qos_overrides./{robot_name}/head_camera/depth/image_float.publisher.reliability': 'best_effort',
+            f'qos_overrides./{robot_name}/head_camera/depth/image_float.publisher.depth': 1,
             f'qos_overrides./{robot_name}/head_camera/depth/camera_info.publisher.reliability': 'best_effort',
             f'qos_overrides./{robot_name}/head_camera/depth/camera_info.publisher.depth': 1,
         }],
@@ -884,24 +902,24 @@ def launch_gz(context, *args, **kwargs):
         output='screen'
     )
 
-    # Publish a compressedDepth transport of the raw depth image
-    head_camera_depth_compressed_node = Node(
-        package='image_transport',
-        executable='republish',
-        name='head_camera_depth_compressed_republisher',
+    # Every simulator renders 32FC1 depth in metres on head_camera/depth/image_float; sobits_sim_worlds'
+    # sim_depth_to_mm republishes it on depth/image_raw as the real driver publishes it, 16UC1 mm with 0 outside the
+    # camera's range (the simulators cannot clip depth per camera without clipping colour too), for the point cloud
+    # and compressedDepth (its own image_transport publisher; lossless PNG for 16UC1).
+    head_depth_range = _descriptor_depth_ranges('sobit_home')['head_camera'] if is_sim else (0.0, 0.0)
+    head_camera_depth_to_mm_node = Node(
+        package='sobits_sim_worlds',
+        executable='sim_depth_to_mm_node',
+        name='head_camera_depth_to_mm',
         namespace=robot_name,
         remappings=[
-            ("in",                  "/" + robot_name + "/head_camera/depth/image_raw"),
-            ("out/compressedDepth", "/" + robot_name + "/head_camera/depth/image_raw/compressedDepth"),
+            ('depth_float', '/' + robot_name + '/head_camera/depth/image_float'),
+            ('depth',       '/' + robot_name + '/head_camera/depth/image_raw'),
         ],
         parameters=[{
             'use_sim_time': True,
-            # image_transport 5.x: positional transports are ignored; an empty out_transport loads every plugin (out, out/theora, ...)
-            'in_transport': 'raw',
-            'out_transport': 'compressedDepth',
-            f'qos_overrides./{robot_name}/head_camera/depth/image_raw.subscription.reliability': 'best_effort',
-            f'qos_overrides./{robot_name}/head_camera/depth/image_raw/compressedDepth.publisher.reliability': 'best_effort',
-            f'qos_overrides./{robot_name}/head_camera/depth/image_raw/compressedDepth.publisher.depth': 1,
+            'min_m': float(head_depth_range[0]),
+            'max_m': float(head_depth_range[1]),
         }],
         output='log'
     )
@@ -934,8 +952,8 @@ def launch_gz(context, *args, **kwargs):
         if hand_type == 'yubi' and enabled
     ]
 
-    # gz and MuJoCo publish raw depth only: points + compressedDepth come from the ROS side
-    depth_nodes = [head_camera_point_cloud_xyz_node, head_camera_depth_compressed_node]
+    # gz and MuJoCo publish float depth only: 16UC1 depth, points and compressedDepth come from the ROS side
+    depth_nodes = [head_camera_point_cloud_xyz_node, head_camera_depth_to_mm_node]
 
     # MuJoCo's CameraPlugin has one camera_info (color); depth_image_proc needs depth/camera_info
     mujoco_depth_info_relay = Node(
@@ -1066,7 +1084,7 @@ def launch_gz(context, *args, **kwargs):
             nodes.append(delayed_action_server)
 
         if enable_head_cam_depth:
-            nodes.append(head_camera_depth_compressed_node)
+            nodes.append(head_camera_depth_to_mm_node)
         nodes += yubi_hand_cam_crop_nodes
     else:
         # Real hardware / MuJoCo: serialize startup so control_node doesn't race
