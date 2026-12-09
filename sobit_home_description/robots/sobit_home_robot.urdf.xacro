@@ -54,8 +54,6 @@
   <xacro:arg name="enable_head_cam_depth"        default="True" />
   <xacro:arg name="enable_hand_left_cam_color"   default="True" />
   <xacro:arg name="enable_hand_right_cam_color"  default="True" />
-  <!-- Wrist camera pose: legacy (existing datasets) | fixed (CAD-corrected), see camera_hand_pose.urdf.xacro -->
-  <xacro:arg name="hand_cam_pose"                default="legacy" />
   <!-- gz wrist camera image: real (640x480, HFOV 106 deg) | legacy (640x400, HFOV 126 deg, tomato_trash 200ep data) -->
   <xacro:arg name="hand_cam_res"                 default="real" />
 
@@ -75,10 +73,6 @@
   <xacro:property name="gz_on" value="${'$(arg enable_gz)'.lower() in ('true', '1') and not mujoco_on}" />
   <!-- Any simulator: no real hardware params, sync hardware -->
   <xacro:property name="sim_on" value="${gz_on or mujoco_on}" />
-  <xacro:property name="hand_cam_fixed" value="${'$(arg hand_cam_pose)' == 'fixed'}" />
-  <xacro:unless value="${'$(arg hand_cam_pose)' in ('legacy', 'fixed')}">
-    ${xacro.fatal("hand_cam_pose must be 'legacy' or 'fixed', got '$(arg hand_cam_pose)'")}
-  </xacro:unless>
   <xacro:unless value="${hand_left_type in ('sobit', 'yubi', 'none') and hand_right_type in ('sobit', 'yubi', 'none')}">
     ${xacro.fatal("hand_left_type / hand_right_type must be 'sobit', 'yubi' or 'none'")}
   </xacro:unless>
@@ -144,12 +138,12 @@
     <xacro:arm   prefix="arm"   position="left"  parent="body_lift_link" />
     <xacro:unless value="${hand_left_type == 'yubi'}">
     <xacro:camera_hand prefix="hand_left" parent="arm_left_wrist_roll_link"
-      base_xyz="${hand_left_fixed_base_xyz if hand_cam_fixed else hand_left_legacy_base_xyz}"
-      base_rpy="${hand_left_fixed_base_rpy if hand_cam_fixed else hand_left_legacy_base_rpy}"
-      cam_xyz="${hand_left_fixed_cam_xyz if hand_cam_fixed else hand_left_legacy_cam_xyz}"
-      cam_rpy="${hand_left_fixed_cam_rpy if hand_cam_fixed else hand_left_legacy_cam_rpy}"
-      optical_xyz="${hand_left_fixed_optical_xyz if hand_cam_fixed else hand_left_legacy_optical_xyz}"
-      optical_rpy="${hand_left_fixed_optical_rpy if hand_cam_fixed else hand_left_legacy_optical_rpy}"
+      base_xyz="${hand_left_base_xyz}"
+      base_rpy="${hand_left_base_rpy}"
+      cam_xyz="${hand_left_cam_xyz}"
+      cam_rpy="${hand_left_cam_rpy}"
+      optical_xyz="${hand_left_optical_xyz}"
+      optical_rpy="${hand_left_optical_rpy}"
     />
     </xacro:unless>
   </xacro:if>
@@ -166,12 +160,12 @@
     <xacro:arm   prefix="arm"   position="right" parent="body_lift_link" />
     <xacro:unless value="${hand_right_type == 'yubi'}">
     <xacro:camera_hand prefix="hand_right" parent="arm_right_wrist_roll_link"
-      base_xyz="${hand_right_fixed_base_xyz if hand_cam_fixed else hand_right_legacy_base_xyz}"
-      base_rpy="${hand_right_fixed_base_rpy if hand_cam_fixed else hand_right_legacy_base_rpy}"
-      cam_xyz="${hand_right_fixed_cam_xyz if hand_cam_fixed else hand_right_legacy_cam_xyz}"
-      cam_rpy="${hand_right_fixed_cam_rpy if hand_cam_fixed else hand_right_legacy_cam_rpy}"
-      optical_xyz="${hand_right_fixed_optical_xyz if hand_cam_fixed else hand_right_legacy_optical_xyz}"
-      optical_rpy="${hand_right_fixed_optical_rpy if hand_cam_fixed else hand_right_legacy_optical_rpy}"
+      base_xyz="${hand_right_base_xyz}"
+      base_rpy="${hand_right_base_rpy}"
+      cam_xyz="${hand_right_cam_xyz}"
+      cam_rpy="${hand_right_cam_rpy}"
+      optical_xyz="${hand_right_optical_xyz}"
+      optical_rpy="${hand_right_optical_rpy}"
     />
     </xacro:unless>
   </xacro:if>

@@ -36,11 +36,6 @@ def module_arguments(sim):
                               description='Sensor: right hand camera'),
         DeclareLaunchArgument('head_cam_type', default_value='orbbec',
                               description='Head RGB-D camera model: orbbec (Gemini 336L) | realsense (D415)'),
-        # Gazebo keeps the pose of the existing datasets; Isaac and MuJoCo use the CAD-corrected one
-        DeclareLaunchArgument('hand_cam_pose', default_value='fixed' if sim in ('isaac', 'mujoco') else 'legacy',
-                              choices=['legacy', 'fixed'],
-                              description='Hand camera pose: legacy (pose used by existing datasets) or fixed '
-                                          '(CAD-corrected)'),
         DeclareLaunchArgument('enable_lidar', default_value='true',
                               description='Sensor: front + back lidars and the scan merger'),
         DeclareLaunchArgument('enable_display', default_value='true' if real else 'false',

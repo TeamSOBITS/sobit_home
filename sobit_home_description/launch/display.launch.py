@@ -23,8 +23,6 @@ def generate_launch_description():
         DeclareLaunchArgument('enable_head_cam_depth',      default_value='true'),
         DeclareLaunchArgument('enable_hand_left_cam_color', default_value='true'),
         DeclareLaunchArgument('enable_hand_right_cam_color',default_value='true'),
-        DeclareLaunchArgument('hand_cam_pose',              default_value='legacy', choices=['legacy', 'fixed'],
-                              description='Hand camera pose: legacy (pose used by existing datasets) or fixed (CAD-corrected)'),
         DeclareLaunchArgument('head_cam_type',              default_value='orbbec',
                               description='Head RGB-D camera model: orbbec (Gemini 336L) | realsense (D415)'),
         DeclareLaunchArgument('enable_tf_prefix',           default_value='false'),
@@ -50,7 +48,6 @@ def launch_setup(context, *args, **kwargs):
     enable_hand_left_cam_color = _bool_str(LaunchConfiguration('enable_hand_left_cam_color').perform(context))
     enable_hand_right_cam_color = _bool_str(LaunchConfiguration('enable_hand_right_cam_color').perform(context))
     head_cam_type    = LaunchConfiguration('head_cam_type').perform(context)
-    hand_cam_pose    = LaunchConfiguration('hand_cam_pose').perform(context)
     enable_tf_prefix = _bool_str(LaunchConfiguration('enable_tf_prefix').perform(context))
 
     rviz_config = os.path.join(get_package_share_directory(
@@ -77,7 +74,6 @@ def launch_setup(context, *args, **kwargs):
         'enable_hand_left_cam_color': enable_hand_left_cam_color,
         'enable_hand_right_cam_color': enable_hand_right_cam_color,
         'head_cam_type': head_cam_type,
-        'hand_cam_pose': hand_cam_pose,
         'enable_tf_prefix': enable_tf_prefix,
     }
     robot_description_config = xacro.process_file(

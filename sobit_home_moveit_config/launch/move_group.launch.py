@@ -162,7 +162,6 @@ def _launch_setup(context, *args, **kwargs):
         enable_gz=_py_bool(LaunchConfiguration('use_sim_time').perform(context)),
         enable_tf_prefix=_py_bool(LaunchConfiguration('enable_tf_prefix').perform(context)),
         head_cam_type=LaunchConfiguration('head_cam_type').perform(context),
-        hand_cam_pose=LaunchConfiguration('hand_cam_pose').perform(context),
         hand_left_type=hand_types['left'],
         hand_right_type=hand_types['right'],
     )
@@ -409,12 +408,6 @@ def generate_launch_description():
         default_value='orbbec',
         description='Head camera model (orbbec | realsense); selects its URDF/SRDF links, must match robot.launch.py')
 
-    declare_hand_cam_pose_cmd = DeclareLaunchArgument(
-        name='hand_cam_pose',
-        default_value='legacy',
-        choices=['legacy', 'fixed'],
-        description='Hand camera pose: legacy (pose used by existing datasets) or fixed (CAD-corrected)')
-
     # End effector per arm; selects URDF links, SRDF hand blocks and the hand controller.
     declare_hand_type_cmds = [
         DeclareLaunchArgument(
@@ -451,7 +444,6 @@ def generate_launch_description():
         declare_moveit_server_config_cmd,
         declare_enable_tf_prefix_cmd,
         declare_head_cam_type_cmd,
-        declare_hand_cam_pose_cmd,
         *declare_hand_type_cmds,
         declare_warehouse_backend_cmd,
         declare_warehouse_database_path_cmd,
