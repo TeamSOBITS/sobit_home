@@ -732,6 +732,21 @@ def launch_gz(context, *args, **kwargs):
         output='log',
     )
 
+    # Isaac Sim and MuJoCo render depth from the colour camera, so raw depth is already on the colour pixel grid
+    # (and carries the colour frame): a relay gives it the aligned topic name, with the colour camera_info.
+    head_camera_aligned_depth_relays = [Node(
+        package='topic_tools',
+        executable='relay',
+        name=f'head_camera_aligned_depth_{what}_relay',
+        namespace=robot_name,
+        parameters=[{
+            'use_sim_time': True,
+            'input_topic':  hc + src,
+            'output_topic': hc + 'aligned_depth_to_color/' + dst,
+        }],
+        output='log',
+    ) for what, src, dst in (('image', 'depth/image_raw', 'image_raw'), ('info', 'color/camera_info', 'camera_info'))]
+
     # Real hardware head camera. Both drivers publish the same topics under /<robot_name>/head_camera
     # (color/image_raw, depth/image_raw, depth/points) with URDF frame ids, so consumers do not care.
     if simulator == 'none' and (enable_head_cam_color or enable_head_cam_depth):
@@ -1121,6 +1136,8 @@ def launch_gz(context, *args, **kwargs):
 
         if enable_head_cam_depth:
             nodes.append(head_camera_depth_compressed_node)
+            if enable_head_cam_color:
+                nodes += head_camera_aligned_depth_relays
         nodes += yubi_hand_cam_crop_nodes
     else:
         # Real hardware / MuJoCo: serialize startup so control_node doesn't race
@@ -1152,8 +1169,8 @@ def launch_gz(context, *args, **kwargs):
             if enable_head_cam_depth:
                 nodes.append(mujoco_depth_info_relay)
                 nodes += depth_nodes
-                if enable_head_cam_color:  # depth renders from the colour camera: register is an identity here
-                    nodes.append(head_camera_aligned_depth_node)
+                if enable_head_cam_color:
+                    nodes += head_camera_aligned_depth_relays
             nodes += color_compressed_nodes
         else:
             if enable_hand_left_cam_color:
