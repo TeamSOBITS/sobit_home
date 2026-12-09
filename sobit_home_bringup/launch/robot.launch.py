@@ -59,6 +59,9 @@ def generate_launch_description():
     arg_mujoco_model                = DeclareLaunchArgument(
         'mujoco_model', default_value='',
         description='simulator:=mujoco only: absolute path of the MJCF scene (world + robot)')
+    arg_mujoco_plugins_config       = DeclareLaunchArgument(
+        'mujoco_plugins_config', default_value='',
+        description="simulator:=mujoco only: plugins YAML ('' = this package's config/mujoco_plugins.yaml)")
     arg_mujoco_headless             = DeclareLaunchArgument(
         'mujoco_headless', default_value='false',
         description='simulator:=mujoco only: run without the Simulate window')
@@ -136,6 +139,7 @@ def generate_launch_description():
         arg_simulator,
         arg_mujoco_model,
         arg_mujoco_headless,
+        arg_mujoco_plugins_config,
         arg_enable_display,
         arg_enable_mobile_base,
         arg_enable_arm_left,
@@ -327,7 +331,8 @@ def launch_gz(context, *args, **kwargs):
     ]
     merge_scan_config = os.path.join(get_package_share_directory(bringup_package), "config", "laser_scan_merger.yaml")
     swerve_config = os.path.join(get_package_share_directory(bringup_package), "config", "swerve_config.yaml")
-    mujoco_plugins_config = os.path.join(get_package_share_directory(bringup_package), "config", "mujoco_plugins.yaml")
+    mujoco_plugins_config = (LaunchConfiguration('mujoco_plugins_config').perform(context)
+                             or os.path.join(get_package_share_directory(bringup_package), "config", "mujoco_plugins.yaml"))
     hand_left_cam_config  = os.path.join(get_package_share_directory(bringup_package), "config", "hand_left_cam.yaml")
     hand_right_cam_config = os.path.join(get_package_share_directory(bringup_package), "config", "hand_right_cam.yaml")
 

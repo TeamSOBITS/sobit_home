@@ -49,6 +49,10 @@ def module_arguments(sim):
         DeclareLaunchArgument('enable_moveit_rviz', default_value='false',
                               description="MoveIt's own planning-scene RViz"),
     ]
+    if sim == 'mujoco':
+        args.append(DeclareLaunchArgument(
+            'mujoco_plugins_config', default_value='',
+            description="mujoco_ros2_control plugins YAML ('' = sobit_home_bringup/config/mujoco_plugins.yaml)"))
     if sim == 'gz':
         args.append(DeclareLaunchArgument(
             'hand_cam_res', default_value='real', choices=['real', 'legacy'],
