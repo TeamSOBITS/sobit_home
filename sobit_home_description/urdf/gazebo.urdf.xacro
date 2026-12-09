@@ -40,10 +40,11 @@
     </sensor>
   </xacro:macro>
 
-  <xacro:macro name="gazebo_sensors" params="robot_name head_cam_type:=realsense enable_head_cam_color:=True enable_head_cam_depth:=True enable_hand_left_cam_color:=True enable_hand_right_cam_color:=True hand_cam_res:=real">
-    <!-- legacy: image the tomato_trash 200ep data was recorded with (pre-0227b46) -->
-    <xacro:property name="hand_cam_hfov"   value="${2.19911 if hand_cam_res == 'legacy' else 1.85097}" />
-    <xacro:property name="hand_cam_height" value="${400 if hand_cam_res == 'legacy' else 480}" />
+  <xacro:macro name="gazebo_sensors" params="robot_name head_cam_type:=realsense enable_head_cam_color:=True enable_head_cam_depth:=True enable_hand_left_cam_color:=True enable_hand_right_cam_color:=True">
+    <!-- Wrist camera image of the real calibration, 640x480 at HFOV 106 deg. The 640x400, 126 deg image the
+         tomato_trash 200ep data was recorded with (pre-0227b46) is kept on the branch jazzy/backup/hand-cam-pose-legacy. -->
+    <xacro:property name="hand_cam_hfov"   value="1.85097" />
+    <xacro:property name="hand_cam_height" value="480" />
 
     <!-- Head camera horizontal FOV [rad]: Gemini 336L 1.64061 (pre-swap value); D415 69 deg color, 65 deg depth -->
     <xacro:property name="head_cam_color_hfov" value="${1.64061 if head_cam_type == 'orbbec' else 1.2113}" />

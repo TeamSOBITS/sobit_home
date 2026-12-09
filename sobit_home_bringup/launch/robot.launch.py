@@ -97,9 +97,6 @@ def generate_launch_description():
         description='Left end effector: sobit (three-finger hand) | yubi (YUBI gripper) | none')
     arg_hand_right_type             = DeclareLaunchArgument(
         'hand_right_type', default_value='sobit', choices=['sobit', 'yubi', 'none'])
-    arg_hand_cam_res                = DeclareLaunchArgument(
-        'hand_cam_res', default_value='real', choices=['real', 'legacy'],
-        description='gz hand camera image: real (640x480) or legacy (640x400, HFOV 126 deg, existing datasets)')
     # Head camera model. Selects the URDF camera (camera_head_<type>.urdf.xacro), the driver
     # node and the default config file, so swapping cameras is a one-argument change.
     arg_head_cam_type               = DeclareLaunchArgument(
@@ -165,7 +162,6 @@ def generate_launch_description():
         arg_enable_hand_right_cam_color,
         arg_hand_left_type,
         arg_hand_right_type,
-        arg_hand_cam_res,
         arg_head_cam_type,
         arg_head_cam_config_file,
         arg_enable_teleop,
@@ -222,7 +218,6 @@ def launch_gz(context, *args, **kwargs):
     enable_hand_right_cam_color = _bool(LaunchConfiguration('enable_hand_right_cam_color').perform(context))
     hand_left_type              = LaunchConfiguration('hand_left_type').perform(context)
     hand_right_type             = LaunchConfiguration('hand_right_type').perform(context)
-    hand_cam_res                = LaunchConfiguration('hand_cam_res').perform(context)
     head_cam_type               = LaunchConfiguration('head_cam_type').perform(context).lower()
     head_cam_config_file        = LaunchConfiguration('head_cam_config_file').perform(context)
     enable_display              = _bool(LaunchConfiguration('enable_display').perform(context))
@@ -364,7 +359,6 @@ def launch_gz(context, *args, **kwargs):
             'enable_hand_right_cam_color' : 'True' if enable_hand_right_cam_color else 'False',
             'hand_left_type': hand_left_type,
             'hand_right_type': hand_right_type,
-            'hand_cam_res': hand_cam_res,
             'enable_rm_motors': 'True' if enable_rm_motors else 'False',
             'enable_dxl_pro': 'True' if enable_dxl_pro else 'False',
             'enable_tf_prefix': 'True' if enable_tf_prefix else 'False',

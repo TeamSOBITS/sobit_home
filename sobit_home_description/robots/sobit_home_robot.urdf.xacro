@@ -54,8 +54,6 @@
   <xacro:arg name="enable_head_cam_depth"        default="True" />
   <xacro:arg name="enable_hand_left_cam_color"   default="True" />
   <xacro:arg name="enable_hand_right_cam_color"  default="True" />
-  <!-- gz wrist camera image: real (640x480, HFOV 106 deg) | legacy (640x400, HFOV 126 deg, tomato_trash 200ep data) -->
-  <xacro:arg name="hand_cam_res"                 default="real" />
 
   <!-- Activate Components -->
   <xacro:arg name="enable_mobile_base"  default="True" />
@@ -79,9 +77,6 @@
   <!-- The SOBIT hand needs its arm type and enable flag; other types replace it. -->
   <xacro:property name="sobit_hand_left"  value="${hand_left_type == 'sobit' and $(arg enable_hand_left)}" />
   <xacro:property name="sobit_hand_right" value="${hand_right_type == 'sobit' and $(arg enable_hand_right)}" />
-  <xacro:unless value="${'$(arg hand_cam_res)' in ('legacy', 'real')}">
-    ${xacro.fatal("hand_cam_res must be 'legacy' or 'real', got '$(arg hand_cam_res)'")}
-  </xacro:unless>
 
   <!-- DXL Ports -->
   <xacro:arg name="dxl_x_lower_body_port"  default="/dev/ttyUSB1" />
@@ -227,7 +222,6 @@
       enable_head_cam_depth="$(arg enable_head_cam_depth)"
       enable_hand_left_cam_color="$(arg enable_hand_left_cam_color)"
       enable_hand_right_cam_color="$(arg enable_hand_right_cam_color)"
-      hand_cam_res="$(arg hand_cam_res)"
     />
   </xacro:if>
 

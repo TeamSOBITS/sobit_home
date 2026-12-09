@@ -44,10 +44,6 @@ def module_arguments(sim):
         DeclareLaunchArgument('enable_moveit_rviz', default_value='false',
                               description="MoveIt's own planning-scene RViz"),
     ]
-    if sim == 'gz':
-        args.append(DeclareLaunchArgument(
-            'hand_cam_res', default_value='real', choices=['real', 'legacy'],
-            description='Hand camera image: real (640x480) or legacy (640x400, HFOV 126 deg, existing datasets)'))
     if real:
         args += [
             DeclareLaunchArgument('enable_rm_motors', default_value='true', description='Real: RoboMaster motors'),
