@@ -757,20 +757,41 @@ def launch_gz(context, *args, **kwargs):
         output='log',
     )
 
-    # Isaac Sim and MuJoCo render depth from the colour camera, so raw depth is already on the colour pixel grid
-    # (and carries the colour frame): a relay gives it the aligned topic name, with the colour camera_info.
-    head_camera_aligned_depth_relays = [Node(
-        package='topic_tools',
-        executable='relay',
-        name=f'head_camera_aligned_depth_{what}_relay',
-        namespace=robot_name,
-        parameters=[{
-            'use_sim_time': True,
-            'input_topic':  hc + src,
-            'output_topic': hc + 'aligned_depth_to_color/' + dst,
-        }],
-        output='log',
-    ) for what, src, dst in (('image', 'depth/image_raw', 'image_raw'), ('info', 'color/camera_info', 'camera_info'))]
+    # Isaac Sim and MuJoCo render depth from the colour camera, so their depth is already on the colour pixel grid
+    # (and carries the colour frame): a second sim_depth_to_mm on the float render publishes it as the aligned topic
+    # (16UC1 mm, 0 outside the range, with its own compressedDepth like the register node's), and a relay gives it
+    # the colour camera_info.
+    aligned_range = _descriptor_depth_ranges('sobit_home')['head_camera'] if is_sim else (0.0, 0.0)
+    head_camera_aligned_depth_relays = [
+        Node(
+            package='sobits_sim_worlds',
+            executable='sim_depth_to_mm_node',
+            name='head_camera_aligned_depth_to_mm',
+            namespace=robot_name,
+            remappings=[
+                ('depth_float', hc + 'depth/image_float'),
+                ('depth',       hc + 'aligned_depth_to_color/image_raw'),
+            ],
+            parameters=[{
+                'use_sim_time': True,
+                'min_m': float(aligned_range[0]),
+                'max_m': float(aligned_range[1]),
+            }],
+            output='log',
+        ),
+        Node(
+            package='topic_tools',
+            executable='relay',
+            name='head_camera_aligned_depth_info_relay',
+            namespace=robot_name,
+            parameters=[{
+                'use_sim_time': True,
+                'input_topic':  hc + 'color/camera_info',
+                'output_topic': hc + 'aligned_depth_to_color/camera_info',
+            }],
+            output='log',
+        ),
+    ]
 
     # Real hardware head camera. Both drivers publish the same topics under /<robot_name>/head_camera
     # (color/image_raw, depth/image_raw, depth/points) with URDF frame ids, so consumers do not care.
