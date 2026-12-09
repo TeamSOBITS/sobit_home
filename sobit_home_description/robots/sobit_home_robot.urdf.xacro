@@ -14,6 +14,14 @@
   <xacro:include filename="$(find sobit_home_description)/urdf/wheel/wheel.urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/arm/arm.urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/hand/hand.urdf.xacro" />
+  <!-- End effector per arm: sobit (three-finger hand) | yubi (YUBI gripper) | none -->
+  <xacro:arg name="hand_left_type"  default="sobit" />
+  <xacro:arg name="hand_right_type" default="sobit" />
+  <xacro:property name="hand_left_type"  value="$(arg hand_left_type)" />
+  <xacro:property name="hand_right_type" value="$(arg hand_right_type)" />
+  <xacro:if value="${'yubi' in (hand_left_type, hand_right_type)}">
+    <xacro:include filename="$(find sobit_home_description)/urdf/hand/yubi.urdf.xacro" />
+  </xacro:if>
   <xacro:include filename="$(find sobit_home_description)/urdf/head/head.urdf.xacro" />
 
   <!-- Head camera model: orbbec (Gemini 336L) | realsense (D415). Declared before the sensor
@@ -22,6 +30,7 @@
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_head_$(arg head_cam_type).urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/mic.urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/lidar.urdf.xacro" />
+  <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_hand_pose.urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_hand.urdf.xacro" />
   <!-- <xacro:include filename="$(find sobit_home_description)/urdf/sensor/realsense_d405.urdf.xacro" /> -->
 
@@ -37,6 +46,10 @@
   <xacro:arg name="enable_tf_prefix" default="False" />
 
   <xacro:arg name="enable_gz"                       default="True" />
+  <!-- MuJoCo (mujoco_ros2_control) supersedes enable_gz; mujoco_model = absolute scene.xml -->
+  <xacro:arg name="enable_mujoco"                   default="False" />
+  <xacro:arg name="mujoco_model"                    default="" />
+  <xacro:arg name="mujoco_headless"                 default="false" />
   <xacro:arg name="enable_head_cam_color"        default="True" />
   <xacro:arg name="enable_head_cam_depth"        default="True" />
   <xacro:arg name="enable_hand_left_cam_color"   default="True" />
@@ -54,7 +67,16 @@
   <xacro:arg name="enable_dxl_pro"      default="True" />
 
   <!-- ${...} evaluates a Python literal, where only True/False parse. -->
-  <xacro:property name="gz_on" value="${'$(arg enable_gz)'.lower() in ('true', '1')}" />
+  <xacro:property name="mujoco_on" value="${'$(arg enable_mujoco)'.lower() in ('true', '1')}" />
+  <xacro:property name="gz_on" value="${'$(arg enable_gz)'.lower() in ('true', '1') and not mujoco_on}" />
+  <!-- Any simulator: no real hardware params, sync hardware -->
+  <xacro:property name="sim_on" value="${gz_on or mujoco_on}" />
+  <xacro:unless value="${hand_left_type in ('sobit', 'yubi', 'none') and hand_right_type in ('sobit', 'yubi', 'none')}">
+    ${xacro.fatal("hand_left_type / hand_right_type must be 'sobit', 'yubi' or 'none'")}
+  </xacro:unless>
+  <!-- The SOBIT hand needs its arm type and enable flag; other types replace it. -->
+  <xacro:property name="sobit_hand_left"  value="${hand_left_type == 'sobit' and $(arg enable_hand_left)}" />
+  <xacro:property name="sobit_hand_right" value="${hand_right_type == 'sobit' and $(arg enable_hand_right)}" />
 
   <!-- DXL Ports -->
   <xacro:arg name="dxl_x_lower_body_port"  default="/dev/ttyUSB1" />
@@ -109,9 +131,16 @@
 
   <xacro:if value="${ $(arg enable_arm_left) }">
     <xacro:arm   prefix="arm"   position="left"  parent="body_lift_link" />
-    <xacro:camera_hand prefix="hand_left" parent="arm_left_wrist_roll_link">
-      <origin xyz="0.03475112 0.0305 -0.017" rpy="0.0 0.970255199812 0.0"/>
-    </xacro:camera_hand>
+    <xacro:unless value="${hand_left_type == 'yubi'}">
+    <xacro:camera_hand prefix="hand_left" parent="arm_left_wrist_roll_link"
+      base_xyz="${hand_left_base_xyz}"
+      base_rpy="${hand_left_base_rpy}"
+      cam_xyz="${hand_left_cam_xyz}"
+      cam_rpy="${hand_left_cam_rpy}"
+      optical_xyz="${hand_left_optical_xyz}"
+      optical_rpy="${hand_left_optical_rpy}"
+    />
+    </xacro:unless>
   </xacro:if>
   <xacro:unless value="${ $(arg enable_arm_left) }">
     <joint name="arm_left_wrist_roll_joint" type="fixed" >
@@ -124,9 +153,16 @@
 
   <xacro:if value="${ $(arg enable_arm_right) }">
     <xacro:arm   prefix="arm"   position="right" parent="body_lift_link" />
-    <xacro:camera_hand prefix="hand_right" parent="arm_right_wrist_roll_link">
-      <origin xyz="-0.00174888 -0.0305 -0.042" rpy="${M_PI} 0.970255199812 0.0"/>
-    </xacro:camera_hand>
+    <xacro:unless value="${hand_right_type == 'yubi'}">
+    <xacro:camera_hand prefix="hand_right" parent="arm_right_wrist_roll_link"
+      base_xyz="${hand_right_base_xyz}"
+      base_rpy="${hand_right_base_rpy}"
+      cam_xyz="${hand_right_cam_xyz}"
+      cam_rpy="${hand_right_cam_rpy}"
+      optical_xyz="${hand_right_optical_xyz}"
+      optical_rpy="${hand_right_optical_rpy}"
+    />
+    </xacro:unless>
   </xacro:if>
   <xacro:unless value="${ $(arg enable_arm_right) }">
     <joint name="arm_right_wrist_roll_joint" type="fixed" >
@@ -137,12 +173,18 @@
     <link name="arm_right_wrist_roll_link" />
   </xacro:unless>
 
-  <xacro:if value="${ $(arg enable_hand_left) }">
+  <xacro:if value="${sobit_hand_left}">
     <xacro:hand  prefix_hand="hand" position="left" prefix_finger="finger" parent="arm_left_wrist_roll_link" />
   </xacro:if>
+  <xacro:if value="${hand_left_type == 'yubi'}">
+    <xacro:yubi_end_effector position="left" parent="arm_left_wrist_roll_link" />
+  </xacro:if>
 
-  <xacro:if value="${ $(arg enable_hand_right) }">
+  <xacro:if value="${sobit_hand_right}">
     <xacro:hand  prefix_hand="hand" position="right" prefix_finger="finger" parent="arm_right_wrist_roll_link" />
+  </xacro:if>
+  <xacro:if value="${hand_right_type == 'yubi'}">
+    <xacro:yubi_end_effector position="right" parent="arm_right_wrist_roll_link" />
   </xacro:if>
 
   <!-- EE frames: wrist_roll_link exists (real or stub) for every arm/hand combination. -->
@@ -154,8 +196,13 @@
     </joint>
     <link name="hand_${position}_end_effector_link"/>
   </xacro:macro>
-  <xacro:end_effector position="left"  y_sign="1.0" />
-  <xacro:end_effector position="right" y_sign="-1.0" />
+  <!-- yubi_end_effector brings its own EE frame at the grasp centre -->
+  <xacro:unless value="${hand_left_type == 'yubi'}">
+    <xacro:end_effector position="left"  y_sign="1.0" />
+  </xacro:unless>
+  <xacro:unless value="${hand_right_type == 'yubi'}">
+    <xacro:end_effector position="right" y_sign="-1.0" />
+  </xacro:unless>
 
   <xacro:if value="${ $(arg enable_head) }">
     <xacro:head  prefix="head"  parent="body_lift_link" /> 
@@ -165,7 +212,7 @@
 
 
   <!-- Add Actuators Controllers -->
-  <xacro:controllers enable_gz="${gz_on}" robot_name="$(arg robot_name)" />
+  <xacro:controllers enable_gz="${gz_on}" enable_mujoco="${mujoco_on}" robot_name="$(arg robot_name)" />
 
   <!-- Add Gazebo plugins -->
   <xacro:if value="${gz_on}">

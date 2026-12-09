@@ -210,10 +210,10 @@ MoveIt can persist planning scenes, robot states and constraints in a database, 
 
 ```sh
 # Default: SQLite at ~/.ros/sobit_home_warehouse.sqlite
-$ ros2 launch sobit_home_bringup gz_minimal.launch.py
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py
 
 # Choose the file explicitly
-$ ros2 launch sobit_home_bringup gz_minimal.launch.py \
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py \
   warehouse_database_path:=$HOME/.ros/my_scenes.sqlite
 ```
 
@@ -230,7 +230,7 @@ $ WAREHOUSE_MONGO=1 ./install.sh
 $ colcon build --packages-select warehouse_ros_mongo
 # Start the database server, then launch with the matching backend
 $ ros2 launch sobit_home_moveit_config warehouse_db.launch.py warehouse_backend:=mongo
-$ ros2 launch sobit_home_bringup gz_minimal.launch.py warehouse_backend:=mongo
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py warehouse_backend:=mongo
 ```
 
 > [!WARNING]
@@ -249,7 +249,7 @@ The semantic description is generated from a single [sobit_home.srdf.xacro](sobi
 `enable_teleop:=true` drops the `mobile_base` planning groups and the planar virtual joint, because in teleoperation the operator commands the base directly and it must not belong to a planning group.
 
 ```sh
-$ ros2 launch sobit_home_bringup gz_minimal.launch.py enable_teleop:=true
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py enable_teleop:=true
 ```
 
 > [!IMPORTANT]
@@ -272,15 +272,26 @@ $ ros2 launch sobit_home_description display.launch.py
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
+### One entry point: sim_minimal
+
+[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py) starts any of the three simulators below with one command. `simulator:=gz|isaac|mujoco` (default `gz`) picks the backend `launch/include/<sim>_minimal.launch.py`; the other arguments are the union of theirs, and each launcher only receives the ones it declares (`--show-args` lists them all).
+
+```sh
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco world_model:=rcw2026_arena headless:=true
+```
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
 ### Run on Gazebo Sim
 
 SOBIT HOME has a simulation environment with Gazebo Harmonic, allowing you to verify operations even without the actual machine.
 
 ```sh
-$ ros2 launch sobit_home_bringup gz_minimal.launch.py
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py
 ```
 
-At present, the following virtual environments are available. They are provided by [sobits_gazebo_worlds](https://github.com/TeamSOBITS/sobits_gazebo_worlds) (`jazzy-devel` branch, cloned by `install.sh`), except `wrs` and `small_house`.
+At present, the following virtual environments are available. They are provided by [sobits_sim_worlds](https://github.com/TeamSOBITS/sobits_sim_worlds) (`jazzy-devel` branch, cloned by `install.sh`), except `wrs` and `small_house`.
 
 | World Name   | Description |
 | ------------ | ----------- |
@@ -295,10 +306,10 @@ At present, the following virtual environments are available. They are provided 
 Choose the environment with the `world_model` launch argument. It also accepts an absolute path to a world file.
 
 ```sh
-$ ros2 launch sobit_home_bringup gz_minimal.launch.py world_model:=empty
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py world_model:=empty
 
 # Closed arena (2.5 m walls, ceiling and room lights), without the Gazebo GUI
-$ ros2 launch sobit_home_bringup gz_minimal.launch.py \
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py \
   world_model:=rcw2026_arena world_closed:=true headless:=true
 ```
 
@@ -307,13 +318,13 @@ $ ros2 launch sobit_home_bringup gz_minimal.launch.py \
 
 #### Launch Parameters
 
-[gz_minimal.launch.py](sobit_home_bringup/launch/gz_minimal.launch.py) takes the following arguments (`name:=value`).
+[gz_minimal.launch.py](sobit_home_bringup/launch/include/gz_minimal.launch.py) takes the following arguments (`name:=value`).
 
 | Argument | Default | Description |
 | --- | --- | --- |
 | **World** | | |
 | `world_model` | `rcjo2026_arena` | World to load: a name from the table above, or an absolute path to a world file. |
-| `world_closed` | `false` | Closed environment: 2.5 m walls, a solid ceiling and per-room lights. Only the sobits_gazebo_worlds arenas implement it. |
+| `world_closed` | `false` | Closed environment: 2.5 m walls, a solid ceiling and per-room lights. Only the sobits_sim_worlds arenas implement it. |
 | `headless` | `false` | Run Gazebo without its GUI (server only). Saves GPU memory. |
 | **Robot** | | |
 | `robot_name` | `sobit_home` | Robot name, used as its namespace. |
@@ -329,7 +340,7 @@ $ ros2 launch sobit_home_bringup gz_minimal.launch.py \
 | `enable_head` | `true` | Include the head (pan/tilt). |
 | **Sensors** | | |
 | `enable_head_cam_color` / `enable_head_cam_depth` | `true` | Head camera color / depth stream. |
-| `head_cam_type` | `realsense` | Head RGB-D camera model: `realsense` (D415) or `orbbec` (Gemini 336L). |
+| `head_cam_type` | `orbbec` | Head RGB-D camera model: `realsense` (D415) or `orbbec` (Gemini 336L). |
 | `enable_hand_left_cam_color` / `enable_hand_right_cam_color` | `true` | Wrist camera on the left / right hand. |
 | `enable_lidar` | `true` | Front and back laser scanners. |
 | **Software** | | |
@@ -343,7 +354,7 @@ $ ros2 launch sobit_home_bringup gz_minimal.launch.py \
 > Since it is equipped with sensors similar to the actual machine, the processing may become heavy depending on the computer. Turn off the sensors you do not need:
 >
 > ```sh
-> $ ros2 launch sobit_home_bringup gz_minimal.launch.py \
+> $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 >   enable_head_cam_depth:=false enable_hand_right_cam_color:=false enable_lidar:=false
 > ```
 
@@ -355,22 +366,101 @@ $ ros2 launch sobit_home_bringup real_minimal.launch.py head_cam_type:=orbbec
 
 **Known differences from the real robot** (topic names match, payloads differ):
 
-- `head_camera/depth/image_raw` is `32FC1` metres in Gazebo and Isaac Sim; the Orbbec driver publishes `16UC1` millimetres (as the robot descriptor states). Not converted on purpose; consumers that read raw depth must handle both.
+- `head_camera/depth/image_raw` is `16UC1` millimetres in every simulator, as the Orbbec driver publishes it (and the robot descriptor states): Gazebo, Isaac Sim and MuJoCo render `32FC1` metres on `head_camera/depth/image_float`, and `sim_depth_to_mm` (`sobits_sim_worlds`) converts it with 0 outside the camera's depth range (`range_m` of the descriptor), where the real camera gives no reading.
 - `*/image_raw/compressed` is JPEG from the driver and from Gazebo's republisher, H.264 from Isaac Sim's GPU encoder (same `sensor_msgs/CompressedImage` topic, different `format`).
-- `head_camera/depth/image_raw/compressedDepth` comes from an `image_transport republish` node on the ROS side (started by `robot.launch.py` in Gazebo); Isaac Sim needs the same node.
+- `head_camera/depth/image_raw/compressedDepth` (lossless for `16UC1`) comes from `sim_depth_to_mm`'s own image_transport publisher, started by `robot.launch.py` for every simulator.
 - The Orbbec IMU (`head_camera/gyro_accel/sample`) is never enabled, so no simulator publishes it and the descriptor has no IMU.
 
 Additionally, multiple SOBIT HOMEs can be spawned in the same simulation environment by launching additional instances with different `robot_id` and spawn coordinates.
 
 ```sh
 # Robot 1
-$ ros2 launch sobit_home_bringup gz_minimal.launch.py \
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py \
   robot_name:=sobit_home robot_id:=1 robot_coords_x:=0.0 robot_coords_y:=0.0 robot_coords_Y:=0.0
 
 # Robot 2
-$ ros2 launch sobit_home_bringup gz_minimal.launch.py \
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py \
   robot_name:=sobit_home robot_id:=2 robot_coords_x:=0.0 robot_coords_y:=2.0 robot_coords_Y:=0.0
 ```
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+### Run on Isaac Sim
+
+Isaac Sim 6.1 can be used instead of Gazebo. It runs on the host and is started by hand; the container drives it through services.
+The host setup (Isaac install, assets, the `~/colcon_ws` link) is described in the [sobits_sim_worlds README](https://github.com/TeamSOBITS/sobits_sim_worlds#isaac-sim).
+
+1. On the host, start the runner and leave it running:
+   ```sh
+   $ ~/docker_containers/jazzy_sobit_home_2_moveit_ws/src/urdf2usd_ros/scripts/isaac_sim.sh
+   ```
+2. In the container, launch the robot. The launch loads the world, spawns the robot and starts the ROS stack:
+   ```sh
+   $ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=isaac world_model:=rcw2026_arena
+   ```
+
+Ctrl-C on the launch leaves Isaac running (and playing). Launching again reloads the world and respawns the robot (a deleted robot leaves its sensor writers and controller_manager behind in Isaac, so a fresh stage is the only clean respawn); `spawn_only:=true` skips the reload for a world opened by hand in the GUI.
+
+#### Launch Parameters
+
+[isaac_minimal.launch.py](sobit_home_bringup/launch/include/isaac_minimal.launch.py) takes the following Isaac-specific arguments, plus the module/sensor flags of gz_minimal. A sensor flag set to `false` also switches that sensor off inside Isaac (its graph is deactivated before the spawn, so nothing is rendered or published); a module flag only drops the ROS-side controller, the joints stay in the USD.
+
+| Argument | Default | Description |
+| --- | --- | --- |
+| `world_model` | `rcjo2026_arena` | World to load: a name from the Gazebo table above (resolved to `<asset_root>/usd/<name>.usda`), or an absolute path to a USD file. |
+| `world_closed` | `false` | Closed environment, as for Gazebo. |
+| `asset_root` | (empty) | Asset directory. Empty uses `SOBITS_SIM_ASSET_ROOT`, else the `export/` directory of sobits_sim_worlds. |
+| `robot_usd` | (empty) | Robot USD. Empty uses `<asset_root>/usd/robots/sobit_home/sobit_home.usd`. |
+| `spawn_only` | `false` | Do not load the world; use the one already open in the Isaac GUI. |
+| `wait_timeout` | `120` | Seconds to wait for the runner's services. |
+
+The robot's spawn position and `enable_viz` are the same as in the Gazebo table.
+
+`robot.launch.py` takes a `simulator` argument (`none`, `gz`, `isaac` or `mujoco`; empty derives it from `enable_gz`). With `isaac` it expects Isaac to be started externally, as above. `enable_gz:=true` still works and maps to `simulator:=gz`.
+
+**Known differences from the real robot**: the Gazebo list above applies, plus:
+
+- Compressed color images are H.264. Decode them with `isaac_compressed_image_decoder` from [IsaacSim-ros_workspaces](https://github.com/isaac-sim/IsaacSim-ros_workspaces).
+- The Quest app cannot decode H.264, so use the raw images there.
+- GPU PhysX needs `physxArticulation:sleepThreshold = 0` on articulations. The exported assets already set it (since v0.3.0, see `scripts/postprocess_usd.py` in sobits_sim_worlds); only custom USDs need it.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+### Run on MuJoCo
+
+MuJoCo runs inside the container through [mujoco_ros2_control](https://github.com/ros-controls/mujoco_ros2_control) (`ros-jazzy-mujoco-ros2-control`, installed by rosdep); the host needs nothing.
+One process hosts MuJoCo, its Simulate window and the `controller_manager`, and publishes `/clock`.
+
+```sh
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco world_model:=rcw2026_arena
+
+# Without the Simulate window
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco headless:=true
+```
+
+At launch, `sobits_sim_worlds.mujoco_scene` merges the world MJCF (`<asset_root>/mjcf/<world>[_closed]/`) and the robot MJCF (`<asset_root>/mjcf/robots/sobit_home/`) at the spawn pose into `scene_<robot_name>.xml` next to the world, which `robot.launch.py simulator:=mujoco mujoco_model:=<scene>` loads.
+
+#### Launch Parameters
+
+[mujoco_minimal.launch.py](sobit_home_bringup/launch/include/mujoco_minimal.launch.py) takes the arguments of gz_minimal (world, spawn pose, module/sensor flags, `enable_viz`), plus:
+
+| Argument | Default | Description |
+| --- | --- | --- |
+| `world_model` | `rcjo2026_arena` | World to load: a name from the Gazebo table above (resolved to `<asset_root>/mjcf/<name>/<name>.xml`), or an absolute path to an MJCF file. |
+| `asset_root` | (empty) | Asset directory. Empty uses `SOBITS_SIM_ASSET_ROOT`, else the `export/` directory of sobits_sim_worlds. |
+| `headless` | `false` | Run MuJoCo without the Simulate window. |
+
+The URDF switches to a single `MujocoSystem` `ros2_control` block (`enable_mujoco:=true`); its joints drive the MJCF actuators of the same name. The camera and lidar plugins take their topics, frames and rates from [mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml); a disabled camera is only rendered on request (`policy: polled`), `enable_lidar:=false` drops the lidar plugin.
+
+**Known differences from the real robot**: the Gazebo list above applies (topic names match), plus:
+
+- `head_camera/depth/image_raw` is `16UC1` millimetres (converted from MuJoCo's `32FC1` metres on `depth/image_float`, as above) and framed in `head_camera_color_optical_frame` (one MuJoCo camera renders color and depth); `head_camera/depth/camera_info` is relayed from the color one. `depth/points` comes from `depth_image_proc` as in Gazebo.
+- `*/image_raw/compressed` (JPEG) comes from the same `image_transport republish` nodes as Gazebo, `compressedDepth` from `sim_depth_to_mm`.
+- `mujoco/ground_truth` (`nav_msgs/Odometry`, frame `odom`): pose and twist of the base free joint straight from the physics, next to the wheel odometry.
+- The lidars are `mujoco.plugin.lidar` sensors (`ros-jazzy-mujoco-3d-lidar`, cast at their own `update_rate`, 0.25° like the UST-10LX, ±2.25 rad, 0.02-30 m) published by `Mujoco3dLidarPlugin`; misses are `-1`. The rays start inside the sensor housing, so the export hides the two Hokuyo meshes from MuJoCo renders (alpha 0); plain rangefinder sensors would be evaluated every physics step instead.
+- Cameras render through GLFW when a display exists (≈21 Hz for the three 640×480 colour+depth streams at 30 Hz configured) and through EGL without one (≈24 Hz); the renders, not the backend, set the rate.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -381,7 +471,7 @@ $ ros2 launch sobit_home_bringup gz_minimal.launch.py \
 
 | Package | Role | Main Entry Points |
 | --- | --- | --- |
-| `sobit_home_bringup` | Integrated startup for real robot and Gazebo | `launch/real_minimal.launch.py`, `launch/gz_minimal.launch.py`, `launch/robot.launch.py` |
+| `sobit_home_bringup` | Integrated startup for real robot and Gazebo | `launch/real_minimal.launch.py`, `launch/include/gz_minimal.launch.py`, `launch/robot.launch.py` |
 | `sobit_home_control` | Swerve base control and MoveIt whole-body bridge | `swerve_controller_node`, `moveit_whole_body_bridge_node` |
 | `sobit_home_library` | High-level action/service servers (joint, wheel, MoveIt) | `launch/action_server.launch.py`, `joint_action_server`, `wheel_action_server`, `moveit_action_server` |
 | `sobit_home_description` | URDF/Xacro model, RViz config, and base world file | `launch/display.launch.py`, `robots/sobit_home_robot.urdf.xacro` |

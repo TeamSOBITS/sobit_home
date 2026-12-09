@@ -1,5 +1,8 @@
 import importlib.util
 import os
+import string
+
+import yaml
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.conditions import IfCondition
@@ -42,6 +45,26 @@ _CONTROLLER_OWNER = {
 # Declared in moveit_controllers.yaml but no longer spawned by
 # sobit_home_control/config/controllers.yaml, so never advertise them.
 _CONTROLLERS_REMOVED = ('mobile_base_controller',)
+
+
+HAND_TYPES = ('sobit', 'yubi', 'none')
+
+
+def _apply_hand_types(trajectory_execution, hand_types, config_dir):
+    """Replace hand_<side>_position_controller (sobit, from moveit_controllers.yaml) with
+    config/hand/<type>_moveit_controllers.yaml, ${side} substituted; 'none' is pruned later."""
+    scm = trajectory_execution.get('moveit_simple_controller_manager')
+    if not scm:
+        return
+    for side, hand_type in hand_types.items():
+        name = f'hand_{side}_position_controller'
+        if hand_type == 'sobit' or name not in scm:
+            continue
+        path = os.path.join(config_dir, 'hand', f'{hand_type}_moveit_controllers.yaml')
+        if not os.path.exists(path):
+            continue
+        with open(path) as f:
+            scm[name] = yaml.safe_load(string.Template(f.read()).substitute(side=side))
 
 
 def _prune_disabled_controllers(trajectory_execution, module_mappings):
@@ -97,11 +120,18 @@ def _launch_setup(context, *args, **kwargs):
             'enable_body',
         )
     }
+    # End effector per arm, passed to both URDF and SRDF xacro.
+    hand_types = {
+        side: LaunchConfiguration(f'hand_{side}_type').perform(context).lower()
+        for side in ('left', 'right')
+    }
     # Forward enable_* flags so the SRDF matches the spawned URDF.
     srdf_mappings = dict(
         module_mappings,
         enable_teleop=LaunchConfiguration('enable_teleop').perform(context),
         head_cam_type=LaunchConfiguration('head_cam_type').perform(context),
+        hand_left_type=hand_types['left'],
+        hand_right_type=hand_types['right'],
     )
     # Without an explicit robot_description the builder expands the URDF with its
     # xacro defaults (every module on), so move_group would plan against a robot
@@ -132,6 +162,8 @@ def _launch_setup(context, *args, **kwargs):
         enable_gz=_py_bool(LaunchConfiguration('use_sim_time').perform(context)),
         enable_tf_prefix=_py_bool(LaunchConfiguration('enable_tf_prefix').perform(context)),
         head_cam_type=LaunchConfiguration('head_cam_type').perform(context),
+        hand_left_type=hand_types['left'],
+        hand_right_type=hand_types['right'],
     )
     # Planning params for MoveitServer. Defaults to this package's generic yaml;
     # override with the rc_doinglaundry path at launch for competition tuning.
@@ -175,7 +207,12 @@ def _launch_setup(context, *args, **kwargs):
 
     # Drop controllers whose module is disabled: MoveIt otherwise keeps trying to
     # connect to a FollowJointTrajectory action that no spawner ever created.
-    _prune_disabled_controllers(moveit_config.trajectory_execution, module_mappings)
+    _apply_hand_types(moveit_config.trajectory_execution, hand_types,
+                      os.path.join(pkg_share_moveit_config, 'config'))
+    # A side without end effector has no hand controller either.
+    controller_flags = dict(module_mappings, **{
+        f'enable_hand_{side}': 'false' for side, t in hand_types.items() if t == 'none'})
+    _prune_disabled_controllers(moveit_config.trajectory_execution, controller_flags)
 
     # Add frame_prefix so MoveIt maps URDF frames to TF frames
     config_dict = moveit_config.to_dict()
@@ -371,6 +408,17 @@ def generate_launch_description():
         default_value='orbbec',
         description='Head camera model (orbbec | realsense); selects its URDF/SRDF links, must match robot.launch.py')
 
+    # End effector per arm; selects URDF links, SRDF hand blocks and the hand controller.
+    declare_hand_type_cmds = [
+        DeclareLaunchArgument(
+            name=f'hand_{side}_type',
+            default_value='sobit',
+            choices=list(HAND_TYPES),
+            description=f'End effector on the {side} arm: sobit (three-finger hand) | yubi | none; '
+                        'must match robot.launch.py')
+        for side in ('left', 'right')
+    ]
+
     # Module switches for the SRDF xacro; names match robot.launch.py.
     declare_module_cmds = [
         DeclareLaunchArgument(
@@ -396,6 +444,7 @@ def generate_launch_description():
         declare_moveit_server_config_cmd,
         declare_enable_tf_prefix_cmd,
         declare_head_cam_type_cmd,
+        *declare_hand_type_cmds,
         declare_warehouse_backend_cmd,
         declare_warehouse_database_path_cmd,
         declare_warehouse_host_cmd,

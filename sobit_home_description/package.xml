@@ -16,6 +16,7 @@
   <exec_depend>rviz2</exec_depend>
   <exec_depend>orbbec_description</exec_depend>
   <exec_depend>realsense2_description</exec_depend>
+  <exec_depend>yubi_description</exec_depend>
   <!-- ros2_control hardware plugins named in urdf/controllers.urdf.xacro. -->
   <exec_depend>gz_ros2_control</exec_depend>
   <exec_depend>dynamixel_hardware</exec_depend>

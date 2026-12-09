@@ -6,12 +6,12 @@
      Board: 38x38mm -->
 <robot name="sobit_home"
        xmlns:xacro="http://ros.org/wiki/xacro">
-  <xacro:macro name="camera_hand" params="prefix parent *origin">
+  <xacro:macro name="camera_hand" params="prefix parent base_xyz base_rpy cam_xyz cam_rpy optical_xyz optical_rpy">
 
     <joint name="${prefix}_camera_base_joint" type="fixed">
       <parent link="${parent}" />
       <child link="${prefix}_camera_base_link" />
-      <xacro:insert_block name="origin" />
+      <origin xyz="${base_xyz}" rpy="${base_rpy}" />
     </joint>
 
     <link name="${prefix}_camera_base_link">
@@ -41,7 +41,7 @@
     <joint name="${prefix}_camera_joint" type="fixed">
       <parent link="${prefix}_camera_base_link" />
       <child link="${prefix}_camera_link" />
-      <origin xyz="0.07755813 0.02552260 -0.022120" rpy="${M_PI/4} -${M_PI/2} 0.0" />
+      <origin xyz="${cam_xyz}" rpy="${cam_rpy}" />
     </joint>
 
     <!-- Camera body link (visual/collision mesh to be added later) -->
@@ -73,7 +73,7 @@
       <parent link="${prefix}_camera_link" />
       <child link="${prefix}_camera_optical_frame" />
       <!-- <origin xyz="0.00285 0.0 0.0" rpy="0.0 0.0 0.0" /> -->
-      <origin xyz="0.0 0.0285 0.0" rpy="-${M_PI/2} 0.0 0.0" />
+      <origin xyz="${optical_xyz}" rpy="${optical_rpy}" />
     </joint>
 
     <link name="${prefix}_camera_optical_frame" />

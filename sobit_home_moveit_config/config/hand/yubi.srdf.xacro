@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- YUBI gripper: SRDF blocks for hand_<side>_type:=yubi (links: sobit_home_description/urdf/hand/yubi.urdf.xacro).
+     Pairs: collisions_updater, kept only if disabled in every run (5000000 trials each). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- hand_<side> end-effector group: the driven finger plus its mimic, and the gripper body -->
+    <xacro:macro name="yubi_hand_groups" params="side">
+        <group name="hand_${side}">
+            <link name="hand_${side}_end_effector_link"/>
+            <link name="hand_${side}_connector_link"/>
+            <link name="${side}_hand_root"/>
+            <link name="${side}_hand_cam_link"/>
+            <joint name="${side}_right_finger_joint"/>
+            <joint name="${side}_left_finger_joint"/>
+            <link name="${side}_right_finger_tip_link"/>
+            <link name="${side}_left_finger_tip_link"/>
+        </group>
+    </xacro:macro>
+
+    <!-- Finger joint: 0 = closed, 0.94 = fully open; the mimic finger follows -->
+    <xacro:macro name="yubi_hand_states" params="side">
+        <group_state name="${side}_hand_open" group="hand_${side}">
+            <joint name="${side}_right_finger_joint" value="0.94"/>
+        </group_state>
+        <group_state name="${side}_hand_close" group="hand_${side}">
+            <joint name="${side}_right_finger_joint" value="0"/>
+        </group_state>
+    </xacro:macro>
+
+    <!-- None: <side>_left_finger_joint is a URDF mimic, which MoveIt resolves itself -->
+    <xacro:macro name="yubi_hand_passive_joints" params="side">
+    </xacro:macro>
+
+    <!-- Gripper links vs. themselves and the base -->
+    <xacro:macro name="yubi_hand_collisions" params="side">
+        <!-- 10 pairs: Adjacent 4, Default 1, Never 5 -->
+        <xacro:if value="${side == 'left'}">
+            <disable_collisions link1="hand_left_connector_link" link2="left_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="hand_left_connector_link" link2="left_hand_root" reason="Adjacent"/>
+            <disable_collisions link1="hand_left_connector_link" link2="left_left_finger_link" reason="Never"/>
+            <disable_collisions link1="hand_left_connector_link" link2="left_right_finger_link" reason="Never"/>
+            <disable_collisions link1="left_hand_cam_link" link2="left_hand_root" reason="Adjacent"/>
+            <disable_collisions link1="left_hand_cam_link" link2="left_left_finger_link" reason="Never"/>
+            <disable_collisions link1="left_hand_cam_link" link2="left_right_finger_link" reason="Never"/>
+            <disable_collisions link1="left_hand_root" link2="left_left_finger_link" reason="Adjacent"/>
+            <disable_collisions link1="left_hand_root" link2="left_right_finger_link" reason="Adjacent"/>
+            <disable_collisions link1="left_left_finger_link" link2="left_right_finger_link" reason="Default"/>
+        </xacro:if>
+        <!-- 10 pairs: Adjacent 4, Default 1, Never 5 -->
+        <xacro:if value="${side == 'right'}">
+            <disable_collisions link1="hand_right_connector_link" link2="right_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="hand_right_connector_link" link2="right_hand_root" reason="Adjacent"/>
+            <disable_collisions link1="hand_right_connector_link" link2="right_left_finger_link" reason="Never"/>
+            <disable_collisions link1="hand_right_connector_link" link2="right_right_finger_link" reason="Never"/>
+            <disable_collisions link1="right_hand_cam_link" link2="right_hand_root" reason="Adjacent"/>
+            <disable_collisions link1="right_hand_cam_link" link2="right_left_finger_link" reason="Never"/>
+            <disable_collisions link1="right_hand_cam_link" link2="right_right_finger_link" reason="Never"/>
+            <disable_collisions link1="right_hand_root" link2="right_left_finger_link" reason="Adjacent"/>
+            <disable_collisions link1="right_hand_root" link2="right_right_finger_link" reason="Adjacent"/>
+            <disable_collisions link1="right_left_finger_link" link2="right_right_finger_link" reason="Default"/>
+        </xacro:if>
+    </xacro:macro>
+
+    <!-- Gripper of <side> vs. links of arm_<arm> -->
+    <xacro:macro name="yubi_hand_arm_collisions" params="side arm">
+        <!-- 35 pairs: Adjacent 1, Default 5, Never 29 -->
+        <xacro:if value="${side == 'left' and arm == 'left'}">
+            <disable_collisions link1="arm_left_elbow_link" link2="hand_left_connector_link" reason="Never"/>
+            <disable_collisions link1="arm_left_elbow_link" link2="left_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_left_elbow_link" link2="left_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_left_elbow_link" link2="left_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_elbow_link" link2="left_right_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="hand_left_connector_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="left_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="left_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="left_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="left_right_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="hand_left_connector_link" reason="Never"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="left_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="left_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="left_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="left_right_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_left_connector_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="left_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="left_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="left_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="left_right_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="hand_left_connector_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="left_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="left_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="left_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="left_right_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_connector_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="left_hand_cam_link" reason="Default"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="left_hand_root" reason="Default"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="left_left_finger_link" reason="Default"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="left_right_finger_link" reason="Default"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_connector_link" reason="Default"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="left_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="left_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="left_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="left_right_finger_link" reason="Never"/>
+        </xacro:if>
+        <!-- 35 pairs: Adjacent 1, Default 5, Never 29 -->
+        <xacro:if value="${side == 'right' and arm == 'right'}">
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_connector_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="right_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="right_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="right_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="right_right_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_connector_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="right_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="right_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="right_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="right_right_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="hand_right_connector_link" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="right_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="right_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="right_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="right_right_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_connector_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="right_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="right_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="right_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="right_right_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_connector_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="right_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="right_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="right_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="right_right_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_connector_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="right_hand_cam_link" reason="Default"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="right_hand_root" reason="Default"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="right_left_finger_link" reason="Default"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="right_right_finger_link" reason="Default"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_connector_link" reason="Default"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="right_hand_cam_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="right_hand_root" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="right_left_finger_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="right_right_finger_link" reason="Never"/>
+        </xacro:if>
+    </xacro:macro>
+
+    <!-- Gripper vs. body: no pairs, each one collided in some sampled state -->
+    <xacro:macro name="yubi_hand_body_collisions" params="side">
+    </xacro:macro>
+
+    <!-- Gripper vs. head: no pairs, each one collided in some sampled state (head camera has no collision geometry) -->
+    <xacro:macro name="yubi_hand_head_collisions" params="side">
+    </xacro:macro>
+
+    <!-- Left YUBI vs. right YUBI: no pairs, each one collided in some sampled state -->
+    <xacro:macro name="yubi_yubi_hands_collisions" params="">
+    </xacro:macro>
+
+    <!-- Left YUBI vs. right SOBIT hand: no pairs, each one collided in some sampled state -->
+    <xacro:macro name="yubi_sobit_hands_collisions" params="">
+    </xacro:macro>
+
+    <!-- Left SOBIT hand vs. right YUBI: no pairs, each one collided in some sampled state -->
+    <xacro:macro name="sobit_yubi_hands_collisions" params="">
+    </xacro:macro>
+
+</robot>

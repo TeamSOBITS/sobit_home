@@ -1,0 +1,36 @@
+# mujoco_ros2_control 0.1.2 plugins read their sensor settings here (mujoco_plugins.<label>.<sensor>.*),
+# not from the URDF <sensor> blocks. robot.launch.py prefixes the topics with /<robot_name>/.
+# depth_topic: the plugin renders 32FC1 metres, so robot.launch.py moves it to depth/image_float
+# (sim_depth_float_topic); sobits_sim_worlds' sim_depth_to_mm publishes head_camera's depth_topic in 16UC1
+# millimetres (0 outside the camera's range). The hand cameras are colour-only: their depth is not converted.
+/**:
+  ros__parameters:
+    mujoco_plugins:
+      cameras:
+        type: "mujoco_ros2_control_plugins/CameraPlugin"
+        camera_publish_rate: 30.0
+        head_camera:
+          frame_name: head_camera_color_optical_frame
+          info_topic: head_camera/color/camera_info
+          image_topic: head_camera/color/image_raw
+          depth_topic: head_camera/depth/image_raw
+        hand_left_camera:
+          frame_name: hand_left_camera_optical_frame
+          info_topic: hand_left_camera/color/camera_info
+          image_topic: hand_left_camera/color/image_raw
+          depth_topic: hand_left_camera/depth/image_raw
+        hand_right_camera:
+          frame_name: hand_right_camera_optical_frame
+          info_topic: hand_right_camera/color/camera_info
+          image_topic: hand_right_camera/color/image_raw
+          depth_topic: hand_right_camera/depth/image_raw
+      # MJCF mujoco.plugin.lidar sensors (ros-jazzy-mujoco-3d-lidar): rays, angles and rate live in the MJCF
+      # export; this only names the frames and topics. Misses are -1 in the LaserScan (upstream behaviour).
+      lidars:
+        type: "mujoco_ros2_control_plugins/Mujoco3dLidarPlugin"
+        lidar_front:
+          frame_name: lidar_front_laser
+          topic: lidar_front/scan
+        lidar_back:
+          frame_name: lidar_back_laser
+          topic: lidar_back/scan

@@ -259,19 +259,26 @@
     </joint>
 
     <link name="${prefix}_${position}_wrist_roll_link" >
-      <visual>
-        <origin xyz="0.0 0.0 0.0" rpy="0.0 ${y_sign * M_PI/2} ${y_sign * M_PI/2}" />
-        <geometry>
-          <mesh filename="file://$(find sobit_home_description)/meshes/arm/arm_wrist_roll.stl" scale="0.001 0.001 0.001" />
-        </geometry>
-        <material name="black" />
-      </visual>
-      <collision>
-        <origin xyz="0.00852612 ${y_sign * 0.07450 / 2} 0.0" rpy="0.0 ${y_sign * M_PI/2} ${y_sign * M_PI/2}" />
-        <geometry>
-          <box size="0.108 0.0826 0.0645" />
-        </geometry>
-      </collision>
+      <xacro:unless value="${(hand_left_type if position == 'left' else hand_right_type) == 'yubi'}">
+        <visual>
+          <origin xyz="0.0 0.0 0.0" rpy="0.0 ${y_sign * M_PI/2} ${y_sign * M_PI/2}" />
+          <geometry>
+            <mesh filename="file://$(find sobit_home_description)/meshes/arm/arm_wrist_roll.stl" scale="0.001 0.001 0.001" />
+          </geometry>
+          <material name="black" />
+        </visual>
+      </xacro:unless>
+      <!-- Mesh and box are the wrist disc and base of the SOBIT hand; a YUBI gripper bolts its own
+           flange on the servo horn instead, so the link is then a bare frame with the horn's inertia. -->
+      <xacro:property name="ee_type" value="${hand_left_type if position == 'left' else hand_right_type}" />
+      <xacro:unless value="${ee_type == 'yubi'}">
+        <collision>
+          <origin xyz="0.00852612 ${y_sign * 0.07450 / 2} 0.0" rpy="0.0 ${y_sign * M_PI/2} ${y_sign * M_PI/2}" />
+          <geometry>
+            <box size="0.108 0.0826 0.0645" />
+          </geometry>
+        </collision>
+      </xacro:unless>
       <inertial>
         <origin xyz="0.00852612 ${y_sign * 0.07450 / 2} 0.0" rpy="0.0 ${y_sign * M_PI/2} ${y_sign * M_PI/2}" />
         <mass value="0.008" />

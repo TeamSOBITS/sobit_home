@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- No end effector (hand_<side>_type:=none): no hand groups, only the wrist camera links stay.
+     Pairs: collisions_updater, kept only if disabled in every run (5000000 trials each). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Nothing to plan for without a hand -->
+    <xacro:macro name="none_hand_groups" params="side">
+    </xacro:macro>
+
+    <!-- Nothing to plan for without a hand -->
+    <xacro:macro name="none_hand_states" params="side">
+    </xacro:macro>
+
+    <!-- Nothing to plan for without a hand -->
+    <xacro:macro name="none_hand_passive_joints" params="side">
+    </xacro:macro>
+
+    <!-- Wrist camera links vs. themselves and the base -->
+    <xacro:macro name="none_hand_collisions" params="side">
+        <!-- 1 pairs: Adjacent 1 -->
+        <xacro:if value="${side == 'left'}">
+            <disable_collisions link1="hand_left_camera_base_link" link2="hand_left_camera_link" reason="Adjacent"/>
+        </xacro:if>
+        <!-- 1 pairs: Adjacent 1 -->
+        <xacro:if value="${side == 'right'}">
+            <disable_collisions link1="hand_right_camera_base_link" link2="hand_right_camera_link" reason="Adjacent"/>
+        </xacro:if>
+    </xacro:macro>
+
+    <!-- Wrist camera of <side> vs. links of arm_<arm> -->
+    <xacro:macro name="none_hand_arm_collisions" params="side arm">
+        <!-- 13 pairs: Adjacent 1, Never 12 -->
+        <xacro:if value="${side == 'left' and arm == 'left'}">
+            <disable_collisions link1="arm_left_elbow_link" link2="hand_left_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_left_elbow_link" link2="hand_left_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="hand_left_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_left_lower_flex_link" link2="hand_left_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_left_shoulder_tilt_link" link2="hand_left_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_left_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_flex_link" link2="hand_left_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="hand_left_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_left_upper_roll_link" link2="hand_left_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_camera_base_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_left_wrist_roll_link" link2="hand_left_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_left_wrist_tilt_link" link2="hand_left_camera_link" reason="Never"/>
+        </xacro:if>
+        <!-- 13 pairs: Adjacent 1, Never 12 -->
+        <xacro:if value="${side == 'right' and arm == 'right'}">
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_elbow_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_lower_flex_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_shoulder_tilt_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_flex_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_upper_roll_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_camera_base_link" reason="Adjacent"/>
+            <disable_collisions link1="arm_right_wrist_roll_link" link2="hand_right_camera_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_camera_base_link" reason="Never"/>
+            <disable_collisions link1="arm_right_wrist_tilt_link" link2="hand_right_camera_link" reason="Never"/>
+        </xacro:if>
+    </xacro:macro>
+
+    <!-- Wrist camera vs. body: no pairs, each one collided in some sampled state -->
+    <xacro:macro name="none_hand_body_collisions" params="side">
+    </xacro:macro>
+
+    <!-- Wrist camera vs. head: no pairs, each one collided in some sampled state -->
+    <xacro:macro name="none_hand_head_collisions" params="side">
+    </xacro:macro>
+
+    <!-- Left vs. right wrist camera: no pairs, each one collided in some sampled state -->
+    <xacro:macro name="none_none_hands_collisions" params="">
+    </xacro:macro>
+
+    <!-- Cross-side pairs with one bare wrist camera: not sampled, all left enabled -->
+    <xacro:macro name="none_sobit_hands_collisions" params="">
+    </xacro:macro>
+
+    <!-- Cross-side pairs with one bare wrist camera: not sampled, all left enabled -->
+    <xacro:macro name="sobit_none_hands_collisions" params="">
+    </xacro:macro>
+
+    <!-- Cross-side pairs with one bare wrist camera: not sampled, all left enabled -->
+    <xacro:macro name="none_yubi_hands_collisions" params="">
+    </xacro:macro>
+
+    <!-- Cross-side pairs with one bare wrist camera: not sampled, all left enabled -->
+    <xacro:macro name="yubi_none_hands_collisions" params="">
+    </xacro:macro>
+
+</robot>

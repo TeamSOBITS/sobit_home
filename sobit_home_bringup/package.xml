@@ -23,8 +23,18 @@
   <exec_depend>position_controllers</exec_depend>
 
   <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>mujoco_ros2_control</exec_depend>
+  <exec_depend>mujoco_ros2_control_plugins</exec_depend>
+  <exec_depend>mujoco_3d_lidar</exec_depend>
   <exec_depend>ros_gz_sim</exec_depend>
   <exec_depend>depth_image_proc</exec_depend>
+  <exec_depend>image_proc</exec_depend>
+  <exec_depend>yubi_description</exec_depend>
+  <exec_depend>topic_tools</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
   <exec_depend>image_transport</exec_depend>
   <exec_depend>compressed_depth_image_transport</exec_depend>
 
@@ -40,7 +50,7 @@
   <exec_depend>sobit_home_library</exec_depend>
   <exec_depend>sobit_home_moveit_config</exec_depend>
   <exec_depend>sobits_display</exec_depend>
-  <exec_depend>sobits_gazebo_worlds</exec_depend>
+  <exec_depend>sobits_sim_worlds</exec_depend>
   <!-- Viewers enable_viz picks from; each is optional at runtime. -->
   <exec_depend>sobits_viz_rviz</exec_depend>
   <exec_depend>sobits_viz_foxglove</exec_depend>
