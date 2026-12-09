@@ -125,7 +125,8 @@
       <gazebo reference="hand_left_camera_optical_frame">
         <xacro:unless value="${hand_left_type == 'yubi'}">
           <sensor name="hand_left_camera_color" type="camera">
-            <pose>0 0 0 ${M_PI/2} -${M_PI/2} ${M_PI}</pose>
+            <!-- optical frame (z forward, y down) to the gz camera (x forward, z up) -->
+            <pose>0 0 0 ${M_PI/2} -${M_PI/2} 0</pose>
 
             <gz_frame_id>hand_left_camera_optical_frame</gz_frame_id>
             <topic>${robot_name}/hand_left_camera/color</topic>
@@ -179,7 +180,8 @@
       <gazebo reference="hand_right_camera_optical_frame">
         <xacro:unless value="${hand_right_type == 'yubi'}">
           <sensor name="hand_right_camera_color" type="camera">
-            <pose>0 0 0 ${M_PI/2} -${M_PI/2} ${M_PI}</pose>
+            <!-- optical frame (z forward, y down) to the gz camera (x forward, z up) -->
+            <pose>0 0 0 ${M_PI/2} -${M_PI/2} 0</pose>
 
             <gz_frame_id>hand_right_camera_optical_frame</gz_frame_id>
             <topic>${robot_name}/hand_right_camera/color</topic>

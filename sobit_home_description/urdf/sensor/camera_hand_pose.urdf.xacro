@@ -4,20 +4,23 @@
 <robot name="sobit_home"
        xmlns:xacro="http://ros.org/wiki/xacro">
 
+  <!-- optical (both poses): ROS optical frame (z forward, x right, y down) of the real ELP image, in which the gripper
+       fingers enter from the bottom. Was rpy -pi/2 0 0, i.e. rolled 180 deg about the optical axis: Gazebo made up for it
+       with a yaw pi in its sensor pose, MuJoCo and Isaac (which follow the frame) rendered the image upside down. -->
   <!-- legacy: pose used by existing datasets -->
   <xacro:property name="hand_left_legacy_base_xyz"     value="0.03475112 0.0305 -0.017" />
   <xacro:property name="hand_left_legacy_base_rpy"     value="0.0 0.970255199812 0.0" />
   <xacro:property name="hand_left_legacy_cam_xyz"      value="0.07755813 0.02552260 -0.022120" />
   <xacro:property name="hand_left_legacy_cam_rpy"      value="${M_PI/4} -${M_PI/2} 0.0" />
   <xacro:property name="hand_left_legacy_optical_xyz"  value="0.0 0.0285 0.0" />
-  <xacro:property name="hand_left_legacy_optical_rpy"  value="-${M_PI/2} 0.0 0.0" />
+  <xacro:property name="hand_left_legacy_optical_rpy"  value="${M_PI/2} 0.0 ${M_PI}" />
 
   <xacro:property name="hand_right_legacy_base_xyz"    value="-0.00174888 -0.0305 -0.042" />
   <xacro:property name="hand_right_legacy_base_rpy"    value="${M_PI} 0.970255199812 0.0" />
   <xacro:property name="hand_right_legacy_cam_xyz"     value="0.07755813 0.02552260 -0.022120" />
   <xacro:property name="hand_right_legacy_cam_rpy"     value="${M_PI/4} -${M_PI/2} 0.0" />
   <xacro:property name="hand_right_legacy_optical_xyz" value="0.0 0.0285 0.0" />
-  <xacro:property name="hand_right_legacy_optical_rpy" value="-${M_PI/2} 0.0 0.0" />
+  <xacro:property name="hand_right_legacy_optical_rpy" value="${M_PI/2} 0.0 ${M_PI}" />
 
   <!-- fixed: from Onshape main_v2 (cam_module vs palm), mesh registration error below 0.7 mm.
        Legacy had the module pitched pi/2 - 0.600541 and the base x/z offsets mixed between hands. -->
@@ -26,13 +29,13 @@
   <xacro:property name="hand_left_fixed_cam_xyz"       value="0.0752593 0.0278260 -0.022120" />
   <xacro:property name="hand_left_fixed_cam_rpy"       value="${M_PI/4} -${M_PI/2} 0.0" />
   <xacro:property name="hand_left_fixed_optical_xyz"   value="0.0 0.0285 0.0" />
-  <xacro:property name="hand_left_fixed_optical_rpy"   value="-${M_PI/2} 0.0 0.0" />
+  <xacro:property name="hand_left_fixed_optical_rpy"   value="${M_PI/2} 0.0 ${M_PI}" />
 
   <xacro:property name="hand_right_fixed_base_xyz"     value="0.017 -0.0305 -0.03475112" />
   <xacro:property name="hand_right_fixed_base_rpy"     value="${M_PI} 0.600541126983 0.0" />
   <xacro:property name="hand_right_fixed_cam_xyz"      value="0.0752593 0.0278260 -0.022120" />
   <xacro:property name="hand_right_fixed_cam_rpy"      value="${M_PI/4} -${M_PI/2} 0.0" />
   <xacro:property name="hand_right_fixed_optical_xyz"  value="0.0 0.0285 0.0" />
-  <xacro:property name="hand_right_fixed_optical_rpy"  value="-${M_PI/2} 0.0 0.0" />
+  <xacro:property name="hand_right_fixed_optical_rpy"  value="${M_PI/2} 0.0 ${M_PI}" />
 
 </robot>
