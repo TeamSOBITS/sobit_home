@@ -419,7 +419,7 @@ Ctrl-C on the launch leaves Isaac running (and playing). Launching again reloads
 
 The robot's spawn position and `enable_viz` are the same as in the Gazebo table.
 
-`robot.launch.py` takes a `simulator` argument (`none`, `gz`, `isaac` or `mujoco`; default `gz`). With `isaac` it expects Isaac to be started externally, as above. The old `enable_gz` argument is gone: passing it stops the launch with a hint to use `simulator`.
+`robot.launch.py` takes a `simulator` argument (`none`, `gz`, `isaac` or `mujoco`; default `none`, the real robot, as on SOBIT PRO and SOBIT LIGHT). With `isaac` it expects Isaac to be started externally, as above. The old `enable_gz` argument is gone: passing it stops the launch with a hint to use `simulator`.
 
 **Known differences from the real robot**: the Gazebo list above applies, plus:
 

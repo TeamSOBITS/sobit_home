@@ -28,7 +28,7 @@ def generate_launch_description():
         get_package_share_directory("sobit_home_moveit_config"), "config")
 
     arg_robot_name       = DeclareLaunchArgument('robot_name',       default_value='sobit_home')
-    arg_use_sim_time     = DeclareLaunchArgument('use_sim_time',     default_value='true')
+    arg_use_sim_time     = DeclareLaunchArgument('use_sim_time',     default_value='false')
     arg_use_rviz         = DeclareLaunchArgument('enable_moveit_rviz', default_value='false')
     arg_enable_teleop    = DeclareLaunchArgument('enable_teleop',    default_value='false')
     arg_enable_moveit    = DeclareLaunchArgument('enable_moveit',    default_value='true')

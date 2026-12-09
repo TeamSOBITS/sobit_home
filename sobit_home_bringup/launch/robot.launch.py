@@ -94,7 +94,7 @@ def generate_launch_description():
     arg_robot_coords_Y = DeclareLaunchArgument('robot_coords_Y', default_value='0')
 
     arg_simulator                   = DeclareLaunchArgument(
-        'simulator', default_value='gz',
+        'simulator', default_value='none',
         description="none (real hardware) | gz | isaac (started externally) | mujoco")
     arg_mujoco_model                = DeclareLaunchArgument(
         'mujoco_model', default_value='',
