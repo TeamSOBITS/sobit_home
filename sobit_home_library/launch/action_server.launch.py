@@ -65,6 +65,7 @@ def generate_launch_description():
         DeclareLaunchArgument(name, default_value='sobit', choices=['sobit', 'yubi', 'none'])
         for name in ('hand_left_type', 'hand_right_type')
     ]
+    arg_yubi_model       = DeclareLaunchArgument('yubi_model', default_value='lab', choices=['lab', 'official'])
     # Forwarded untouched to move_group.launch.py.
     args_modules = [
         DeclareLaunchArgument(name, default_value='true')
@@ -89,6 +90,7 @@ def generate_launch_description():
         arg_head_cam_type,
         arg_hand_cam_pose,
         *args_hand_type,
+        arg_yubi_model,
         arg_pose_config,
         arg_right_hand_pose_config,
         arg_left_hand_pose_config,
@@ -116,7 +118,7 @@ def launch_setup(context, *args, **kwargs):
     head_cam_type    = LaunchConfiguration('head_cam_type').perform(context)
     hand_cam_pose    = LaunchConfiguration('hand_cam_pose').perform(context)
     hand_types = {name: LaunchConfiguration(name).perform(context)
-                  for name in ('hand_left_type', 'hand_right_type')}
+                  for name in ('hand_left_type', 'hand_right_type', 'yubi_model')}
 
     use_sim_time_bool = use_sim_time.lower() == 'true'
     enable_tf_prefix_bool = enable_tf_prefix.lower() in ('true', '1', 'yes')

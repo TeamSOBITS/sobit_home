@@ -11,6 +11,7 @@ urdf:
     head_cam_type: orbbec   # realsense | orbbec
     hand_left_type: sobit   # sobit | yubi | none (end effector per arm)
     hand_right_type: sobit
+    yubi_model: lab         # lab | official (YUBI build when a hand is yubi)
 
 base_frame: base_footprint
 odom_frame: odom

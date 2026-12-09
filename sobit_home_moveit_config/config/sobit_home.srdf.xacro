@@ -22,6 +22,8 @@
     <!-- End effector per arm (sobit | yubi | none); must match the URDF args of the same name. -->
     <xacro:arg name="hand_left_type"     default="sobit"/>
     <xacro:arg name="hand_right_type"    default="sobit"/>
+    <!-- YUBI build (lab | official), as the URDF arg; sets the finger open state and the gripper collision pairs -->
+    <xacro:arg name="yubi_model"         default="lab"/>
 
     <!-- Per-type hand blocks: each file defines the <type>_hand_* macros called below. -->
     <xacro:include filename="hand/sobit.srdf.xacro"/>

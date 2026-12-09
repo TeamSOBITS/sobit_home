@@ -8,6 +8,7 @@ from launch.actions import DeclareLaunchArgument
 ROBOT_NAME = 'sobit_home'
 ENABLE_TF_PREFIX = 'false'
 HAND_TYPES = ['sobit', 'yubi', 'none']
+YUBI_MODELS = ['lab', 'official']
 
 
 def module_arguments(sim):
@@ -26,6 +27,9 @@ def module_arguments(sim):
                               description='Left end effector: sobit | yubi | none'),
         DeclareLaunchArgument('hand_right_type', default_value='sobit', choices=HAND_TYPES,
                               description='Right end effector: sobit | yubi | none'),
+        DeclareLaunchArgument('yubi_model', default_value='lab', choices=YUBI_MODELS,
+                              description='YUBI build for hand_*_type:=yubi: lab (YUBI4SOBIT_HOME) | official '
+                                          '(AIRoA yubi-real2sim); same link and joint names'),
         DeclareLaunchArgument('enable_head', default_value='true', description='Module: pan-tilt head (+ head camera)'),
         DeclareLaunchArgument('enable_head_cam_color', default_value='true',
                               description='Sensor: head camera color stream'),

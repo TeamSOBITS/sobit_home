@@ -8,6 +8,9 @@ from sobits_sim_worlds import sim_launch as sl
 def _robot_usd(context, root):
     """End effectors are variants of one robot USD; a selection layer picks them and their controllers."""
     hands = [sl.arg(context, f'hand_{side}_type') for side in ('left', 'right')]
+    # the official YUBI build is its own end-effector variant (yubi_official) of the same export
+    if sl.arg(context, 'yubi_model') == 'official':
+        hands = ['yubi_official' if h == 'yubi' else h for h in hands]
     usd = sl.robot_asset(context, root, 'usd')
     if hands == ['sobit', 'sobit']:
         return usd

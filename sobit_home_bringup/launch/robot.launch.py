@@ -82,6 +82,9 @@ def generate_launch_description():
         description='Left end effector: sobit (three-finger hand) | yubi (YUBI gripper) | none')
     arg_hand_right_type             = DeclareLaunchArgument(
         'hand_right_type', default_value='sobit', choices=['sobit', 'yubi', 'none'])
+    arg_yubi_model                  = DeclareLaunchArgument(
+        'yubi_model', default_value='lab', choices=['lab', 'official'],
+        description='YUBI build for hand_*_type:=yubi: lab (YUBI4SOBIT_HOME) | official (AIRoA yubi-real2sim)')
     arg_hand_cam_pose               = DeclareLaunchArgument(
         'hand_cam_pose', default_value='legacy', choices=['legacy', 'fixed'],
         description='Hand camera pose: legacy (pose used by existing datasets) or fixed (CAD-corrected)')
@@ -154,6 +157,7 @@ def generate_launch_description():
         arg_enable_hand_right_cam_color,
         arg_hand_left_type,
         arg_hand_right_type,
+        arg_yubi_model,
         arg_hand_cam_pose,
         arg_hand_cam_res,
         arg_head_cam_type,
@@ -213,6 +217,7 @@ def launch_gz(context, *args, **kwargs):
     hand_cam_pose               = LaunchConfiguration('hand_cam_pose').perform(context)
     hand_left_type              = LaunchConfiguration('hand_left_type').perform(context)
     hand_right_type             = LaunchConfiguration('hand_right_type').perform(context)
+    yubi_model                  = LaunchConfiguration('yubi_model').perform(context)
     hand_cam_res                = LaunchConfiguration('hand_cam_res').perform(context)
     head_cam_type               = LaunchConfiguration('head_cam_type').perform(context).lower()
     head_cam_config_file        = LaunchConfiguration('head_cam_config_file').perform(context)
@@ -357,6 +362,7 @@ def launch_gz(context, *args, **kwargs):
             'hand_cam_pose': hand_cam_pose,
             'hand_left_type': hand_left_type,
             'hand_right_type': hand_right_type,
+            'yubi_model': yubi_model,
             'hand_cam_res': hand_cam_res,
             'enable_rm_motors': 'True' if enable_rm_motors else 'False',
             'enable_dxl_pro': 'True' if enable_dxl_pro else 'False',
@@ -701,6 +707,7 @@ def launch_gz(context, *args, **kwargs):
             'hand_cam_pose'          : hand_cam_pose,
             'hand_left_type'         : hand_left_type,
             'hand_right_type'        : hand_right_type,
+            'yubi_model'             : yubi_model,
             # Module switches -> SRDF xacro args.
             'enable_mobile_base'     : 'true' if enable_mobile_base else 'false',
             'enable_arm_left'        : 'true' if enable_arm_left else 'false',

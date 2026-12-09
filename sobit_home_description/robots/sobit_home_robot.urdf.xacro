@@ -19,8 +19,15 @@
   <xacro:arg name="hand_right_type" default="sobit" />
   <xacro:property name="hand_left_type"  value="$(arg hand_left_type)" />
   <xacro:property name="hand_right_type" value="$(arg hand_right_type)" />
+  <!-- YUBI build for hand_*_type:=yubi: lab (Onshape YUBI4SOBIT_HOME) | official (AIRoA yubi-real2sim MJCF);
+       both define yubi_end_effector with the same link and joint names -->
+  <xacro:arg name="yubi_model" default="lab" />
+  <xacro:property name="yubi_model" value="$(arg yubi_model)" />
+  <xacro:unless value="${yubi_model in ('lab', 'official')}">
+    ${xacro.fatal("yubi_model must be 'lab' or 'official'")}
+  </xacro:unless>
   <xacro:if value="${'yubi' in (hand_left_type, hand_right_type)}">
-    <xacro:include filename="$(find sobit_home_description)/urdf/hand/yubi.urdf.xacro" />
+    <xacro:include filename="$(find sobit_home_description)/urdf/hand/yubi${'_official' if yubi_model == 'official' else ''}.urdf.xacro" />
   </xacro:if>
   <xacro:include filename="$(find sobit_home_description)/urdf/head/head.urdf.xacro" />
 

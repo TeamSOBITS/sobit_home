@@ -17,6 +17,8 @@
   <!-- Finger collision: convex parts (pad and attachment cut into 7 mm slabs, gear, flap), written by
        tools/yubi_meshes_from_onshape.py; 0.14 mm mean off the pad grip surface in PhysX -->
   <xacro:property name="yubi_finger_collision_parts" value="32" />
+  <!-- Finger open limit of this build, read by controllers.urdf.xacro (ros2_control command range) -->
+  <xacro:property name="yubi_finger_open" value="${finger_upper_limit}" />
   <!-- flange_sobit_home: PLA disc on the wrist servo horn (arm_*_wrist_roll_link origin = horn face) -->
   <xacro:property name="yubi_flange_thickness" value="0.0113" />
   <xacro:property name="yubi_flange_radius"    value="0.0315" />

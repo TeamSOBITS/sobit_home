@@ -126,12 +126,14 @@ def _launch_setup(context, *args, **kwargs):
         for side in ('left', 'right')
     }
     # Forward enable_* flags so the SRDF matches the spawned URDF.
+    yubi_model = LaunchConfiguration('yubi_model').perform(context).lower()
     srdf_mappings = dict(
         module_mappings,
         enable_teleop=LaunchConfiguration('enable_teleop').perform(context),
         head_cam_type=LaunchConfiguration('head_cam_type').perform(context),
         hand_left_type=hand_types['left'],
         hand_right_type=hand_types['right'],
+        yubi_model=yubi_model,
     )
     # Without an explicit robot_description the builder expands the URDF with its
     # xacro defaults (every module on), so move_group would plan against a robot
@@ -165,6 +167,7 @@ def _launch_setup(context, *args, **kwargs):
         hand_cam_pose=LaunchConfiguration('hand_cam_pose').perform(context),
         hand_left_type=hand_types['left'],
         hand_right_type=hand_types['right'],
+        yubi_model=yubi_model,
     )
     # Planning params for MoveitServer. Defaults to this package's generic yaml;
     # override with the rc_doinglaundry path at launch for competition tuning.
@@ -425,6 +428,11 @@ def generate_launch_description():
                         'must match robot.launch.py')
         for side in ('left', 'right')
     ]
+    declare_yubi_model_cmd = DeclareLaunchArgument(
+        name='yubi_model',
+        default_value='lab',
+        choices=['lab', 'official'],
+        description='YUBI build for hand_*_type:=yubi (lab | official); must match robot.launch.py')
 
     # Module switches for the SRDF xacro; names match robot.launch.py.
     declare_module_cmds = [
@@ -453,6 +461,7 @@ def generate_launch_description():
         declare_head_cam_type_cmd,
         declare_hand_cam_pose_cmd,
         *declare_hand_type_cmds,
+        declare_yubi_model_cmd,
         declare_warehouse_backend_cmd,
         declare_warehouse_database_path_cmd,
         declare_warehouse_host_cmd,
