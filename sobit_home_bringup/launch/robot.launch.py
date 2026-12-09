@@ -118,10 +118,10 @@ def generate_launch_description():
     arg_enable_hand_left_cam_color  = DeclareLaunchArgument('enable_hand_left_cam_color', default_value='true')
     arg_enable_hand_right_cam_color = DeclareLaunchArgument('enable_hand_right_cam_color', default_value='true')
     arg_hand_left_type              = DeclareLaunchArgument(
-        'hand_left_type', default_value='sobit', choices=['sobit', 'yubi', 'none'],
+        'hand_left_type', default_value='en02_op', choices=['en02_op', 'yubi', 'none'],
         description='Left end effector: sobit (three-finger hand) | yubi (YUBI gripper) | none')
     arg_hand_right_type             = DeclareLaunchArgument(
-        'hand_right_type', default_value='sobit', choices=['sobit', 'yubi', 'none'])
+        'hand_right_type', default_value='en02_op', choices=['en02_op', 'yubi', 'none'])
     arg_yubi_model                  = DeclareLaunchArgument(
         'yubi_model', default_value='lab', choices=['lab', 'official'],
         description='YUBI build for hand_*_type:=yubi: lab (YUBI4SOBIT_HOME) | official (AIRoA yubi-real2sim)')

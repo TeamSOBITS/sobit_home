@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- SOBIT three-finger hand: SRDF blocks for hand_<side>_type:=sobit.
+<!-- EN02-OP three-finger hand: SRDF blocks for hand_<side>_type:=en02_op.
      Same macro set as every other config/hand/<type>.srdf.xacro; see sobit_home.srdf.xacro. -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
     <!-- Finger chains and the hand_<side> end-effector group -->
-    <xacro:macro name="sobit_hand_groups" params="side">
+    <xacro:macro name="en02_op_hand_groups" params="side">
         <group name="hand_${side}_finger_c">
             <link name="hand_${side}_finger_c_ip_link"/>
             <joint name="hand_${side}_finger_c_mcp_joint"/>
@@ -29,7 +29,7 @@
     </xacro:macro>
 
     <!-- Named finger poses (values differ per side) -->
-    <xacro:macro name="sobit_hand_states" params="side">
+    <xacro:macro name="en02_op_hand_states" params="side">
         <xacro:if value="${side == 'left'}">
             <group_state name="left_hand_2finger_open" group="hand_left">
                 <joint name="hand_left_finger_c_ip_joint" value="-0.5235"/>
@@ -109,12 +109,12 @@
     </xacro:macro>
 
     <!-- finger_r_mcp has no actuator -->
-    <xacro:macro name="sobit_hand_passive_joints" params="side">
+    <xacro:macro name="en02_op_hand_passive_joints" params="side">
         <passive_joint name="hand_${side}_finger_r_mcp_joint"/>
     </xacro:macro>
 
     <!-- Hand links (incl. wrist camera) vs. themselves and the base -->
-    <xacro:macro name="sobit_hand_collisions" params="side">
+    <xacro:macro name="en02_op_hand_collisions" params="side">
         <xacro:if value="${side == 'left'}">
             <disable_collisions link1="hand_left_camera_base_link" link2="hand_left_camera_link" reason="Adjacent"/>
             <disable_collisions link1="hand_left_camera_base_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
@@ -192,7 +192,7 @@
     </xacro:macro>
 
     <!-- Hand of <side> vs. links of arm_<arm> -->
-    <xacro:macro name="sobit_hand_arm_collisions" params="side arm">
+    <xacro:macro name="en02_op_hand_arm_collisions" params="side arm">
         <xacro:if value="${side == 'left' and arm == 'left'}">
             <disable_collisions link1="arm_left_elbow_link" link2="hand_left_finger_c_ip_link" reason="Never"/>
             <disable_collisions link1="arm_left_elbow_link" link2="hand_left_finger_c_mcp_link" reason="Never"/>
@@ -324,11 +324,11 @@
     </xacro:macro>
 
     <!-- No SOBIT-hand vs. body pairs -->
-    <xacro:macro name="sobit_hand_body_collisions" params="side">
+    <xacro:macro name="en02_op_hand_body_collisions" params="side">
     </xacro:macro>
 
     <!-- Hand vs. head; HEAD_CAM is the global from sobit_home.srdf.xacro -->
-    <xacro:macro name="sobit_hand_head_collisions" params="side">
+    <xacro:macro name="en02_op_hand_head_collisions" params="side">
         <xacro:if value="${side == 'right'}">
             <xacro:if value="${HEAD_CAM == 'orbbec'}">
                 <disable_collisions link1="hand_right_finger_l_dip_link" link2="head_camera_color_frame" reason="Never"/>
@@ -344,7 +344,7 @@
     </xacro:macro>
 
     <!-- Left SOBIT hand vs. right SOBIT hand -->
-    <xacro:macro name="sobit_sobit_hands_collisions" params="">
+    <xacro:macro name="en02_op_en02_op_hands_collisions" params="">
         <disable_collisions link1="hand_left_camera_base_link" link2="hand_right_finger_l_pip_link" reason="Never"/>
         <disable_collisions link1="hand_left_camera_link" link2="hand_right_camera_base_link" reason="User"/>
         <disable_collisions link1="hand_left_camera_link" link2="hand_right_camera_link" reason="User"/>

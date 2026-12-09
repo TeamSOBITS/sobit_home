@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- EN02-OP three-finger hand as an exchangeable end effector. Geometry, joints and ros2_control joints
+     come from en02_op_description; this file only adds the SOBIT HOME side (wrist mount). -->
+<robot name="sobit_home"
+       xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find en02_op_description)/urdf/en02_op.ros2_control.xacro" />
+  <xacro:include filename="$(find en02_op_description)/urdf/en02_op.gazebo.xacro" />
+
+  <!-- Hand root (hand_<side>_cmc_link) on arm_<side>_wrist_roll_link -->
+  <xacro:macro name="en02_op_end_effector" params="position parent">
+    <xacro:property name="y_sign" value="${1.0 if position == 'left' else -1.0}" />
+    <xacro:en02_op_hand prefix="hand_${position}" side="${position}" parent="${parent}"
+                        effort_ratio="${finger_effort_ratio}">
+      <origin xyz="0.0 ${y_sign * 0.025375} 0.0" rpy="0.0 ${M_PI/2} 0.0" />
+    </xacro:en02_op_hand>
+  </xacro:macro>
+</robot>

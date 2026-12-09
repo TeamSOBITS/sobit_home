@@ -7,7 +7,7 @@ from launch.actions import DeclareLaunchArgument
 
 ROBOT_NAME = 'sobit_home'
 ENABLE_TF_PREFIX = 'false'
-HAND_TYPES = ['sobit', 'yubi', 'none']
+HAND_TYPES = ['en02_op', 'yubi', 'none']
 YUBI_MODELS = ['lab', 'official']
 
 
@@ -23,10 +23,10 @@ def module_arguments(sim):
                               description='Module: right arm (+ right hand camera)'),
         DeclareLaunchArgument('enable_hand_left', default_value='true', description='Module: left hand'),
         DeclareLaunchArgument('enable_hand_right', default_value='true', description='Module: right hand'),
-        DeclareLaunchArgument('hand_left_type', default_value='sobit', choices=HAND_TYPES,
-                              description='Left end effector: sobit | yubi | none'),
-        DeclareLaunchArgument('hand_right_type', default_value='sobit', choices=HAND_TYPES,
-                              description='Right end effector: sobit | yubi | none'),
+        DeclareLaunchArgument('hand_left_type', default_value='en02_op', choices=HAND_TYPES,
+                              description='Left end effector: en02_op | yubi | none'),
+        DeclareLaunchArgument('hand_right_type', default_value='en02_op', choices=HAND_TYPES,
+                              description='Right end effector: en02_op | yubi | none'),
         DeclareLaunchArgument('fix_base', default_value='false', choices=['true', 'false'],
                               description='Isaac only: weld the base to the world (robot spawned at the '
                                           'origin), for manipulation tests against fixed-base references'),

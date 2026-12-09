@@ -13,10 +13,10 @@
   <xacro:include filename="$(find sobit_home_description)/urdf/body/body.urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/wheel/wheel.urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/arm/arm.urdf.xacro" />
-  <xacro:include filename="$(find sobit_home_description)/urdf/hand/hand.urdf.xacro" />
-  <!-- End effector per arm: sobit (three-finger hand) | yubi (YUBI gripper) | none -->
-  <xacro:arg name="hand_left_type"  default="sobit" />
-  <xacro:arg name="hand_right_type" default="sobit" />
+  <xacro:include filename="$(find sobit_home_description)/urdf/hand/en02_op.urdf.xacro" />
+  <!-- End effector per arm: en02_op (EN02-OP three-finger hand, en02_op_description) | yubi (YUBI gripper) | none -->
+  <xacro:arg name="hand_left_type"  default="en02_op" />
+  <xacro:arg name="hand_right_type" default="en02_op" />
   <xacro:property name="hand_left_type"  value="$(arg hand_left_type)" />
   <xacro:property name="hand_right_type" value="$(arg hand_right_type)" />
   <!-- YUBI build for hand_*_type:=yubi: lab (Onshape YUBI4SOBIT_HOME) | official (AIRoA yubi-real2sim MJCF);
@@ -79,12 +79,12 @@
   <xacro:property name="gz_on" value="${'$(arg simulator)' == 'gz'}" />
   <!-- Any simulator: no real hardware params, sync hardware -->
   <xacro:property name="sim_on" value="${gz_on or mujoco_on}" />
-  <xacro:unless value="${hand_left_type in ('sobit', 'yubi', 'none') and hand_right_type in ('sobit', 'yubi', 'none')}">
-    ${xacro.fatal("hand_left_type / hand_right_type must be 'sobit', 'yubi' or 'none'")}
+  <xacro:unless value="${hand_left_type in ('en02_op', 'yubi', 'none') and hand_right_type in ('en02_op', 'yubi', 'none')}">
+    ${xacro.fatal("hand_left_type / hand_right_type must be 'en02_op', 'yubi' or 'none'")}
   </xacro:unless>
-  <!-- The SOBIT hand needs its arm type and enable flag; other types replace it. -->
-  <xacro:property name="sobit_hand_left"  value="${hand_left_type == 'sobit' and $(arg enable_hand_left)}" />
-  <xacro:property name="sobit_hand_right" value="${hand_right_type == 'sobit' and $(arg enable_hand_right)}" />
+  <!-- The EN02-OP hand also follows its enable flag; other types replace it. -->
+  <xacro:property name="en02_op_left"  value="${hand_left_type == 'en02_op' and $(arg enable_hand_left)}" />
+  <xacro:property name="en02_op_right" value="${hand_right_type == 'en02_op' and $(arg enable_hand_right)}" />
 
   <!-- DXL Ports -->
   <xacro:arg name="dxl_x_lower_body_port"  default="/dev/ttyUSB1" />
@@ -181,15 +181,15 @@
     <link name="arm_right_wrist_roll_link" />
   </xacro:unless>
 
-  <xacro:if value="${sobit_hand_left}">
-    <xacro:hand  prefix_hand="hand" position="left" prefix_finger="finger" parent="arm_left_wrist_roll_link" />
+  <xacro:if value="${en02_op_left}">
+    <xacro:en02_op_end_effector position="left" parent="arm_left_wrist_roll_link" />
   </xacro:if>
   <xacro:if value="${hand_left_type == 'yubi'}">
     <xacro:yubi_end_effector position="left" parent="arm_left_wrist_roll_link" />
   </xacro:if>
 
-  <xacro:if value="${sobit_hand_right}">
-    <xacro:hand  prefix_hand="hand" position="right" prefix_finger="finger" parent="arm_right_wrist_roll_link" />
+  <xacro:if value="${en02_op_right}">
+    <xacro:en02_op_end_effector position="right" parent="arm_right_wrist_roll_link" />
   </xacro:if>
   <xacro:if value="${hand_right_type == 'yubi'}">
     <xacro:yubi_end_effector position="right" parent="arm_right_wrist_roll_link" />

@@ -64,7 +64,7 @@ def generate_launch_description():
     arg_head_cam_type    = DeclareLaunchArgument('head_cam_type',    default_value='orbbec')
     # End effector per arm, forwarded to the URDF and to move_group.launch.py
     args_hand_type = [
-        DeclareLaunchArgument(name, default_value='sobit', choices=['sobit', 'yubi', 'none'])
+        DeclareLaunchArgument(name, default_value='en02_op', choices=['en02_op', 'yubi', 'none'])
         for name in ('hand_left_type', 'hand_right_type')
     ]
     arg_yubi_model       = DeclareLaunchArgument('yubi_model', default_value='lab', choices=['lab', 'official'])

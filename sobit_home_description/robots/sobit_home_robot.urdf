@@ -1544,7 +1544,7 @@
     <visual>
       <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/hand_base.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/hand_base.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1567,7 +1567,7 @@
     <visual>
       <origin rpy="-1.570796326795 1.9896753472736668 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/switching_gear.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/switching_gear.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1589,7 +1589,7 @@
     <visual>
       <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/middle_pharanx.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/middle_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1618,7 +1618,7 @@
     <visual>
       <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/distal_pharanx.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/distal_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1650,7 +1650,7 @@
     <visual>
       <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/switching_gear_m.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/switching_gear_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1672,7 +1672,7 @@
     <visual>
       <origin rpy="-1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/middle_pharanx_m.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/middle_pharanx_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1701,7 +1701,7 @@
     <visual>
       <origin rpy="-1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/distal_pharanx_m.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/distal_pharanx_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1731,7 +1731,7 @@
     <visual>
       <origin rpy="-1.570796326795 0.0 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/thumb_middle_pharanx.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/thumb_middle_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1760,7 +1760,7 @@
     <visual>
       <origin rpy="-1.570796326795 0.0 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/thumb_distal_pharanx.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/thumb_distal_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1861,7 +1861,7 @@
     <visual>
       <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/hand_base.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/hand_base.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1884,7 +1884,7 @@
     <visual>
       <origin rpy="1.570796326795 -1.9896753472736668 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/switching_gear.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/switching_gear.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1906,7 +1906,7 @@
     <visual>
       <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/middle_pharanx.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/middle_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1935,7 +1935,7 @@
     <visual>
       <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/distal_pharanx.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/distal_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1967,7 +1967,7 @@
     <visual>
       <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/switching_gear_m.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/switching_gear_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -1989,7 +1989,7 @@
     <visual>
       <origin rpy="1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/middle_pharanx_m.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/middle_pharanx_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -2018,7 +2018,7 @@
     <visual>
       <origin rpy="1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/distal_pharanx_m.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/distal_pharanx_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -2048,7 +2048,7 @@
     <visual>
       <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/thumb_middle_pharanx.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/thumb_middle_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
@@ -2077,7 +2077,7 @@
     <visual>
       <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="package://sobit_home_description/meshes/hand/thumb_distal_pharanx.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="package://en02_op_description/meshes/thumb_distal_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>

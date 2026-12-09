@@ -167,11 +167,11 @@
     </xacro:macro>
 
     <!-- Left YUBI vs. right SOBIT hand (lab and official): no pairs, each one collided in some sampled state -->
-    <xacro:macro name="yubi_sobit_hands_collisions" params="">
+    <xacro:macro name="yubi_en02_op_hands_collisions" params="">
     </xacro:macro>
 
     <!-- Left SOBIT hand vs. right YUBI (lab and official): no pairs, each one collided in some sampled state -->
-    <xacro:macro name="sobit_yubi_hands_collisions" params="">
+    <xacro:macro name="en02_op_yubi_hands_collisions" params="">
     </xacro:macro>
 
 </robot>

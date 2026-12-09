@@ -19,14 +19,14 @@
     <xacro:arg name="enable_head"        default="true"/>
     <xacro:arg name="enable_body"        default="true"/>
     <xacro:arg name="head_cam_type"      default="realsense"/>
-    <!-- End effector per arm (sobit | yubi | none); must match the URDF args of the same name. -->
-    <xacro:arg name="hand_left_type"     default="sobit"/>
-    <xacro:arg name="hand_right_type"    default="sobit"/>
+    <!-- End effector per arm (en02_op | yubi | none); must match the URDF args of the same name. -->
+    <xacro:arg name="hand_left_type"     default="en02_op"/>
+    <xacro:arg name="hand_right_type"    default="en02_op"/>
     <!-- YUBI build (lab | official), as the URDF arg; sets the finger open state and the gripper collision pairs -->
     <xacro:arg name="yubi_model"         default="lab"/>
 
     <!-- Per-type hand blocks: each file defines the <type>_hand_* macros called below. -->
-    <xacro:include filename="hand/sobit.srdf.xacro"/>
+    <xacro:include filename="hand/en02_op.srdf.xacro"/>
     <xacro:include filename="hand/yubi.srdf.xacro"/>
     <xacro:include filename="hand/none.srdf.xacro"/>
 
@@ -37,8 +37,8 @@
     <xacro:property name="ARM_R"  value="${'$(arg enable_arm_right)'.lower() == 'true'}"/>
     <xacro:property name="HAND_L_TYPE" value="${'$(arg hand_left_type)'.lower()}"/>
     <xacro:property name="HAND_R_TYPE" value="${'$(arg hand_right_type)'.lower()}"/>
-    <xacro:unless value="${HAND_L_TYPE in ('sobit', 'yubi', 'none') and HAND_R_TYPE in ('sobit', 'yubi', 'none')}">
-        ${xacro.fatal("hand_left_type / hand_right_type must be 'sobit', 'yubi' or 'none'")}
+    <xacro:unless value="${HAND_L_TYPE in ('en02_op', 'yubi', 'none') and HAND_R_TYPE in ('en02_op', 'yubi', 'none')}">
+        ${xacro.fatal("hand_left_type / hand_right_type must be 'en02_op', 'yubi' or 'none'")}
     </xacro:unless>
     <!-- A hand is only meaningful when its arm is present: groups, states, end effectors. -->
     <xacro:property name="HAND_L" value="${'$(arg enable_hand_left)'.lower()  == 'true' and ARM_L and HAND_L_TYPE != 'none'}"/>

@@ -47,18 +47,18 @@ _CONTROLLER_OWNER = {
 _CONTROLLERS_REMOVED = ('mobile_base_controller',)
 
 
-HAND_TYPES = ('sobit', 'yubi', 'none')
+HAND_TYPES = ('en02_op', 'yubi', 'none')
 
 
 def _apply_hand_types(trajectory_execution, hand_types, config_dir):
-    """Replace hand_<side>_position_controller (sobit, from moveit_controllers.yaml) with
+    """Replace hand_<side>_position_controller (en02_op, from moveit_controllers.yaml) with
     config/hand/<type>_moveit_controllers.yaml, ${side} substituted; 'none' is pruned later."""
     scm = trajectory_execution.get('moveit_simple_controller_manager')
     if not scm:
         return
     for side, hand_type in hand_types.items():
         name = f'hand_{side}_position_controller'
-        if hand_type == 'sobit' or name not in scm:
+        if hand_type == 'en02_op' or name not in scm:
             continue
         path = os.path.join(config_dir, 'hand', f'{hand_type}_moveit_controllers.yaml')
         if not os.path.exists(path):
@@ -415,9 +415,9 @@ def generate_launch_description():
     declare_hand_type_cmds = [
         DeclareLaunchArgument(
             name=f'hand_{side}_type',
-            default_value='sobit',
+            default_value='en02_op',
             choices=list(HAND_TYPES),
-            description=f'End effector on the {side} arm: sobit (three-finger hand) | yubi | none; '
+            description=f'End effector on the {side} arm: en02_op (EN02-OP three-finger hand) | yubi | none; '
                         'must match robot.launch.py')
         for side in ('left', 'right')
     ]

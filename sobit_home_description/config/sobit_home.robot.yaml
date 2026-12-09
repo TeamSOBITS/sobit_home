@@ -10,8 +10,8 @@ urdf:
   args:
     simulator: gz           # the simulators' URDF (the xacro default none is the real robot's)
     head_cam_type: orbbec   # realsense | orbbec
-    hand_left_type: sobit   # sobit | yubi | none (end effector per arm)
-    hand_right_type: sobit
+    hand_left_type: en02_op   # en02_op | yubi | none (end effector per arm)
+    hand_right_type: en02_op
     yubi_model: lab         # lab | official (YUBI build when a hand is yubi)
 
 base_frame: base_footprint
@@ -54,7 +54,7 @@ groups:
 
   - name: hand_left
     controller: hand_left_position_controller
-    requires: {hand_left_type: sobit}
+    requires: {hand_left_type: en02_op}
     uncommanded_joints: [hand_left_finger_r_mcp_joint]
     joints:
       - hand_left_finger_l_mcp_joint
@@ -67,7 +67,7 @@ groups:
 
   - name: hand_right
     controller: hand_right_position_controller
-    requires: {hand_right_type: sobit}
+    requires: {hand_right_type: en02_op}
     uncommanded_joints: [hand_right_finger_r_mcp_joint]
     joints:
       - hand_right_finger_l_mcp_joint

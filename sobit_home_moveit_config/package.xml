@@ -32,6 +32,7 @@
   <exec_depend>rviz2</exec_depend>
   <exec_depend>sobit_home_control</exec_depend>
   <exec_depend>sobit_home_description</exec_depend>
+  <exec_depend>en02_op_description</exec_depend>
   <exec_depend>sobit_home_kinematics_plugin</exec_depend>
   <exec_depend>sobit_home_library</exec_depend>
   <!-- Warehouse backends, selected by warehouse_backend at launch. Only the

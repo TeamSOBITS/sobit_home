@@ -76,11 +76,11 @@
     </xacro:macro>
 
     <!-- Cross-side pairs with one bare wrist camera: not sampled, all left enabled -->
-    <xacro:macro name="none_sobit_hands_collisions" params="">
+    <xacro:macro name="none_en02_op_hands_collisions" params="">
     </xacro:macro>
 
     <!-- Cross-side pairs with one bare wrist camera: not sampled, all left enabled -->
-    <xacro:macro name="sobit_none_hands_collisions" params="">
+    <xacro:macro name="en02_op_none_hands_collisions" params="">
     </xacro:macro>
 
     <!-- Cross-side pairs with one bare wrist camera: not sampled, all left enabled -->
