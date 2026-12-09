@@ -765,12 +765,13 @@
   </xacro:macro>
 
 
-  <!-- YUBI gripper in simulation: one driven finger, the other follows (mimic). Real hardware: not wired yet. -->
+  <!-- YUBI gripper in simulation: one driven finger, the other follows (mimic). Real hardware: not wired yet.
+       Command max: open limit of the selected build (yubi_finger_open of yubi*.urdf.xacro). -->
   <xacro:macro name="yubi_sim_controllers" params="side">
     <joint name="${side}_right_finger_joint">
       <command_interface name="position">
         <param name="min">0.0</param>
-        <param name="max">0.94</param>
+        <param name="max">${yubi_finger_open}</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>

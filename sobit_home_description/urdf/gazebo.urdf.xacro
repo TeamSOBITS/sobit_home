@@ -10,7 +10,8 @@
        robot.launch.py republishes the image with sobit_home_bringup's camera_info_from_file.py meanwhile. -->
   <xacro:macro name="yubi_hand_camera" params="robot_name side">
     <sensor name="hand_${side}_camera_color" type="wideanglecamera">
-      <pose>0 0 0 ${M_PI/2} -${M_PI/2} ${M_PI}</pose>
+      <!-- Optical frame (z forward, y down) to the gz camera (x forward, z up); no yaw, unlike the SOBIT hand -->
+      <pose>0 0 0 ${M_PI/2} -${M_PI/2} 0</pose>
 
       <gz_frame_id>hand_${side}_camera_optical_frame</gz_frame_id>
       <topic>${robot_name}/hand_${side}_camera/color</topic>

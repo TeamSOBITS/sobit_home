@@ -8,6 +8,7 @@ from launch.actions import DeclareLaunchArgument
 ROBOT_NAME = 'sobit_home'
 ENABLE_TF_PREFIX = 'false'
 HAND_TYPES = ['sobit', 'yubi', 'none']
+YUBI_MODELS = ['lab', 'official']
 
 
 def module_arguments(sim):
@@ -26,6 +27,12 @@ def module_arguments(sim):
                               description='Left end effector: sobit | yubi | none'),
         DeclareLaunchArgument('hand_right_type', default_value='sobit', choices=HAND_TYPES,
                               description='Right end effector: sobit | yubi | none'),
+        DeclareLaunchArgument('fix_base', default_value='false', choices=['true', 'false'],
+                              description='Isaac only: weld the base to the world (robot spawned at the '
+                                          'origin), for manipulation tests against fixed-base references'),
+        DeclareLaunchArgument('yubi_model', default_value='lab', choices=YUBI_MODELS,
+                              description='YUBI build for hand_*_type:=yubi: lab (YUBI4SOBIT_HOME) | official '
+                                          '(AIRoA yubi-real2sim); same link and joint names'),
         DeclareLaunchArgument('enable_head', default_value='true', description='Module: pan-tilt head (+ head camera)'),
         DeclareLaunchArgument('enable_head_cam_color', default_value='true',
                               description='Sensor: head camera color stream'),
@@ -44,6 +51,10 @@ def module_arguments(sim):
         DeclareLaunchArgument('enable_moveit_rviz', default_value='false',
                               description="MoveIt's own planning-scene RViz"),
     ]
+    if sim == 'mujoco':
+        args.append(DeclareLaunchArgument(
+            'mujoco_plugins_config', default_value='',
+            description="mujoco_ros2_control plugins YAML ('' = sobit_home_bringup/config/mujoco_plugins.yaml)"))
     if real:
         args += [
             DeclareLaunchArgument('enable_rm_motors', default_value='true', description='Real: RoboMaster motors'),

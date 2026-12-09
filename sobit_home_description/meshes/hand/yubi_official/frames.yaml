@@ -1,0 +1,96 @@
+# Written by tools/yubi_official_meshes_from_mjcf.py; frames in metres / rad, see its docstring.
+source: AIRoA yubi-real2sim robosuite_env/assets/yubi_{right,left}.xml (see README.md)
+materials:
+  black: [0.0, 0.0, 0.0, 1.0]
+  lilac: [0.769, 0.702, 0.82, 1.0]
+  white: [1.0, 1.0, 1.0, 1.0]
+  blue: [0.824, 0.824, 1.0, 1.0]
+  orange: [0.98, 0.745, 0.278, 1.0]
+  yellow: [1.0, 1.0, 0.0, 1.0]
+  red: [0.502, 0.0, 0.0, 1.0]
+right:
+  hand_root:
+    visuals: [black, blue, lilac, orange, white, yellow]
+    collisions: 16
+    xyz: [0.0, 0.0, 0.0]
+    inertial:
+      mass: 0.531157
+      com: [-0.008961, -0.001054, -0.010039]
+      inertia: [0.001022, -5.187e-06, -3.809e-05, 0.001206, -1.462e-05, 0.001139]
+  hand_cam:
+    visuals: [black]
+    collisions: 4
+    xyz: [-0.003, 0.0, 0.0393]
+    inertial:
+      mass: 0.022506
+      com: [-0.018206, 0.000144, -0.003766]
+      inertia: [4.287e-06, 3.91e-09, -3.815e-07, 3.945e-06, 8.937e-08, 2.06e-06]
+    camera_rpy: [0.0, 0.17462, 0.0]
+    camera_xyz: [-0.009848, 0.0, 0.001737]
+  right_finger:
+    visuals: [black, lilac, red]
+    collisions: 10
+    xyz: [-0.0165, -0.015, -0.0005]
+    inertial:
+      mass: 0.03
+      com: [0.01, 0.0, 0.0]
+      inertia: [1.0e-05, 0.0, 0.0, 1.0e-05, 0.0, 1.0e-05]
+    axis: [0.0, 0.0, -1.0]
+    range: [0.0, 0.7854]
+    tip: [0.10515, 0.0065, 0.0]
+  left_finger:
+    visuals: [black, lilac, red]
+    collisions: 10
+    xyz: [-0.0165, 0.015, -0.0005]
+    inertial:
+      mass: 0.03
+      com: [0.01, 0.0, 0.0]
+      inertia: [1.0e-05, 0.0, 0.0, 1.0e-05, 0.0, 1.0e-05]
+    axis: [0.0, 0.0, 1.0]
+    range: [0.0, 0.7854]
+    tip: [0.10515, -0.0065, 0.0]
+  eef: [0.0524, 0.0, -0.0015]
+  camera_parts: [geometry11, geometry25, geometry26, geometry42]
+left:
+  hand_root:
+    visuals: [black, blue, lilac, orange, white, yellow]
+    collisions: 16
+    xyz: [0.0, 0.0, 0.0]
+    inertial:
+      mass: 0.531157
+      com: [-0.008961, -0.001054, -0.010039]
+      inertia: [0.001022, -5.187e-06, -3.809e-05, 0.001206, -1.462e-05, 0.001139]
+  hand_cam:
+    visuals: [black]
+    collisions: 4
+    xyz: [-0.00302, 0.0, 0.03975]
+    inertial:
+      mass: 0.022506
+      com: [-0.018186, 0.000144, -0.004216]
+      inertia: [4.287e-06, 3.91e-09, -3.815e-07, 3.945e-06, 8.937e-08, 2.06e-06]
+    camera_rpy: [0.0, 0.17462, 0.0]
+    camera_xyz: [-0.009848, 0.0, 0.001737]
+  right_finger:
+    visuals: [black, lilac, red]
+    collisions: 10
+    xyz: [-0.0165, -0.015, -0.0005]
+    inertial:
+      mass: 0.03
+      com: [0.01, 0.0, 0.0]
+      inertia: [1.0e-05, 0.0, 0.0, 1.0e-05, 0.0, 1.0e-05]
+    axis: [0.0, 0.0, -1.0]
+    range: [0.0, 0.7854]
+    tip: [0.10515, 0.0065, 0.0]
+  left_finger:
+    visuals: [black, lilac, red]
+    collisions: 10
+    xyz: [-0.0165, 0.015, -0.0005]
+    inertial:
+      mass: 0.03
+      com: [0.01, 0.0, 0.0]
+      inertia: [1.0e-05, 0.0, 0.0, 1.0e-05, 0.0, 1.0e-05]
+    axis: [0.0, 0.0, 1.0]
+    range: [0.0, 0.7854]
+    tip: [0.10515, -0.0065, 0.0]
+  eef: [0.0524, 0.0, -0.0015]
+  camera_parts: [geometry11, geometry25, geometry26, geometry42]

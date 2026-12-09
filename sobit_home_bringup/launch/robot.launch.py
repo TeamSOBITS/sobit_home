@@ -77,6 +77,9 @@ def generate_launch_description():
     arg_mujoco_model                = DeclareLaunchArgument(
         'mujoco_model', default_value='',
         description='simulator:=mujoco only: absolute path of the MJCF scene (world + robot)')
+    arg_mujoco_plugins_config       = DeclareLaunchArgument(
+        'mujoco_plugins_config', default_value='',
+        description="simulator:=mujoco only: plugins YAML ('' = this package's config/mujoco_plugins.yaml)")
     arg_mujoco_headless             = DeclareLaunchArgument(
         'mujoco_headless', default_value='false',
         description='simulator:=mujoco only: run without the Simulate window')
@@ -97,6 +100,9 @@ def generate_launch_description():
         description='Left end effector: sobit (three-finger hand) | yubi (YUBI gripper) | none')
     arg_hand_right_type             = DeclareLaunchArgument(
         'hand_right_type', default_value='sobit', choices=['sobit', 'yubi', 'none'])
+    arg_yubi_model                  = DeclareLaunchArgument(
+        'yubi_model', default_value='lab', choices=['lab', 'official'],
+        description='YUBI build for hand_*_type:=yubi: lab (YUBI4SOBIT_HOME) | official (AIRoA yubi-real2sim)')
     # Head camera model. Selects the URDF camera (camera_head_<type>.urdf.xacro), the driver
     # node and the default config file, so swapping cameras is a one-argument change.
     arg_head_cam_type               = DeclareLaunchArgument(
@@ -148,6 +154,7 @@ def generate_launch_description():
         arg_simulator,
         arg_mujoco_model,
         arg_mujoco_headless,
+        arg_mujoco_plugins_config,
         arg_enable_display,
         arg_enable_mobile_base,
         arg_enable_arm_left,
@@ -162,6 +169,7 @@ def generate_launch_description():
         arg_enable_hand_right_cam_color,
         arg_hand_left_type,
         arg_hand_right_type,
+        arg_yubi_model,
         arg_head_cam_type,
         arg_head_cam_config_file,
         arg_enable_teleop,
@@ -218,6 +226,7 @@ def launch_gz(context, *args, **kwargs):
     enable_hand_right_cam_color = _bool(LaunchConfiguration('enable_hand_right_cam_color').perform(context))
     hand_left_type              = LaunchConfiguration('hand_left_type').perform(context)
     hand_right_type             = LaunchConfiguration('hand_right_type').perform(context)
+    yubi_model                  = LaunchConfiguration('yubi_model').perform(context)
     head_cam_type               = LaunchConfiguration('head_cam_type').perform(context).lower()
     head_cam_config_file        = LaunchConfiguration('head_cam_config_file').perform(context)
     enable_display              = _bool(LaunchConfiguration('enable_display').perform(context))
@@ -336,7 +345,8 @@ def launch_gz(context, *args, **kwargs):
     ]
     merge_scan_config = os.path.join(get_package_share_directory(bringup_package), "config", "laser_scan_merger.yaml")
     swerve_config = os.path.join(get_package_share_directory(bringup_package), "config", "swerve_config.yaml")
-    mujoco_plugins_config = os.path.join(get_package_share_directory(bringup_package), "config", "mujoco_plugins.yaml")
+    mujoco_plugins_config = (LaunchConfiguration('mujoco_plugins_config').perform(context)
+                             or os.path.join(get_package_share_directory(bringup_package), "config", "mujoco_plugins.yaml"))
     hand_left_cam_config  = os.path.join(get_package_share_directory(bringup_package), "config", "hand_left_cam.yaml")
     hand_right_cam_config = os.path.join(get_package_share_directory(bringup_package), "config", "hand_right_cam.yaml")
 
@@ -360,6 +370,7 @@ def launch_gz(context, *args, **kwargs):
             'enable_hand_right_cam_color' : 'True' if enable_hand_right_cam_color else 'False',
             'hand_left_type': hand_left_type,
             'hand_right_type': hand_right_type,
+            'yubi_model': yubi_model,
             'enable_rm_motors': 'True' if enable_rm_motors else 'False',
             'enable_dxl_pro': 'True' if enable_dxl_pro else 'False',
             'enable_tf_prefix': 'True' if enable_tf_prefix else 'False',
@@ -576,6 +587,11 @@ def launch_gz(context, *args, **kwargs):
         )
         controllers.append(arm_right_position_controller)
 
+    # YUBI: one driven finger per hand instead of the SOBIT hand joints of controllers.yaml.
+    # Not for Isaac: its controller file is generated from the descriptor (urdf2usd_ros).
+    yubi_controller_params = [] if simulator == 'isaac' else ['--param-file', os.path.join(
+        get_package_share_directory('sobit_home_control'), 'config', 'controllers_yubi.yaml')]
+
     if enable_hand_left and hand_left_type != 'none':
         hand_left_position_controller = Node(
             package='controller_manager',
@@ -584,7 +600,8 @@ def launch_gz(context, *args, **kwargs):
             namespace=robot_name,
             arguments=[
                 'hand_left_position_controller',
-                '-c', 'controller_manager', '--activate', *spawner_timeout
+                '-c', 'controller_manager', '--activate', *spawner_timeout,
+                *(yubi_controller_params if hand_left_type == 'yubi' else []),
                 ],
         )
         controllers.append(hand_left_position_controller)
@@ -597,7 +614,8 @@ def launch_gz(context, *args, **kwargs):
             namespace=robot_name,
             arguments=[
                 'hand_right_position_controller',
-                '-c', 'controller_manager', '--activate', *spawner_timeout
+                '-c', 'controller_manager', '--activate', *spawner_timeout,
+                *(yubi_controller_params if hand_right_type == 'yubi' else []),
                 ],
         )
         controllers.append(hand_right_position_controller)
@@ -695,6 +713,7 @@ def launch_gz(context, *args, **kwargs):
             'head_cam_type'          : head_cam_type,
             'hand_left_type'         : hand_left_type,
             'hand_right_type'        : hand_right_type,
+            'yubi_model'             : yubi_model,
             # Module switches -> SRDF xacro args.
             'enable_mobile_base'     : 'true' if enable_mobile_base else 'false',
             'enable_arm_left'        : 'true' if enable_arm_left else 'false',
