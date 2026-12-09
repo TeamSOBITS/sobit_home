@@ -157,7 +157,7 @@ def _launch_setup(context, *args, **kwargs):
         return 'True' if value.lower() in ('true', '1', 'yes') else 'False'
 
     # enable_gz picks the ros2_control hardware plugin; it tracks use_sim_time,
-    # which robot.launch.py already derives from enable_gz.
+    # which robot.launch.py derives from its simulator argument.
     urdf_mappings = {k: _py_bool(v) for k, v in module_mappings.items()}
     urdf_mappings.update(
         robot_name=LaunchConfiguration('robot_name').perform(context),

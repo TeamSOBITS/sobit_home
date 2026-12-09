@@ -93,12 +93,9 @@ def generate_launch_description():
     arg_robot_coords_z = DeclareLaunchArgument('robot_coords_z', default_value='0')
     arg_robot_coords_Y = DeclareLaunchArgument('robot_coords_Y', default_value='0')
 
-    arg_enable_gz                   = DeclareLaunchArgument(
-        'enable_gz', default_value='true',
-        description='Gazebo (true) or real hardware (false). Superseded by simulator when that is set.')
     arg_simulator                   = DeclareLaunchArgument(
-        'simulator', default_value='',
-        description="'' (derive from enable_gz) | none (real hardware) | gz | isaac (started externally) | mujoco")
+        'simulator', default_value='gz',
+        description="none (real hardware) | gz | isaac (started externally) | mujoco")
     arg_mujoco_model                = DeclareLaunchArgument(
         'mujoco_model', default_value='',
         description='simulator:=mujoco only: absolute path of the MJCF scene (world + robot)')
@@ -178,7 +175,6 @@ def generate_launch_description():
         arg_robot_coords_y,
         arg_robot_coords_z,
         arg_robot_coords_Y,
-        arg_enable_gz,
         arg_simulator,
         arg_mujoco_model,
         arg_mujoco_headless,
@@ -261,7 +257,6 @@ def launch_gz(context, *args, **kwargs):
     head_cam_config_file        = LaunchConfiguration('head_cam_config_file').perform(context)
     enable_display              = _bool(LaunchConfiguration('enable_display').perform(context))
     enable_teleop               = _bool(LaunchConfiguration('enable_teleop').perform(context))
-    enable_gz                   = _bool(LaunchConfiguration('enable_gz').perform(context))
     simulator                   = LaunchConfiguration('simulator').perform(context).strip().lower()
     mujoco_model                = LaunchConfiguration('mujoco_model').perform(context)
     mujoco_headless             = _bool(LaunchConfiguration('mujoco_headless').perform(context))
@@ -278,9 +273,12 @@ def launch_gz(context, *args, **kwargs):
     if head_cam_type not in ('orbbec', 'realsense'):
         print(f"Unknown head_cam_type '{head_cam_type}'. Use 'orbbec' or 'realsense'.")
         exit(1)
-    if not simulator:
-        simulator = 'gz' if enable_gz else 'none'
-    elif simulator not in ('none', 'gz', 'isaac', 'mujoco'):
+    # enable_gz was a second way to pick Gazebo or real hardware; an unknown launch argument is silently ignored,
+    # so fail instead of starting something the caller did not ask for
+    if 'enable_gz' in context.launch_configurations:
+        print("enable_gz was removed: use simulator:=none (real hardware), gz, isaac or mujoco.")
+        exit(1)
+    if simulator not in ('none', 'gz', 'isaac', 'mujoco'):
         print(f"Unknown simulator '{simulator}'. Use 'none', 'gz', 'isaac' or 'mujoco'.")
         exit(1)
     if simulator == 'mujoco' and not os.path.isfile(mujoco_model):
