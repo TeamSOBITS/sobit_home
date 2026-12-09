@@ -454,7 +454,7 @@ At launch, `sobits_sim_worlds.mujoco_scene` merges the world MJCF (`<asset_root>
 | `asset_root` | (empty) | Asset directory. Empty uses `SOBITS_SIM_ASSET_ROOT`, else the `export/` directory of sobits_sim_worlds. |
 | `headless` | `false` | Run MuJoCo without the Simulate window. |
 
-The URDF switches to a single `MujocoSystem` `ros2_control` block (`enable_mujoco:=true`); its joints drive the MJCF actuators of the same name. The camera and lidar plugins take their topics, frames and rates from [mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml); a disabled camera is only rendered on request (`policy: polled`), `enable_lidar:=false` drops the lidar plugin.
+The URDF switches to a single `MujocoSystem` `ros2_control` block (`simulator:=mujoco`); its joints drive the MJCF actuators of the same name. The camera and lidar plugins take their topics, frames and rates from [mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml); a disabled camera is only rendered on request (`policy: polled`), `enable_lidar:=false` drops the lidar plugin.
 
 **Known differences from the real robot**: the Gazebo list above applies (topic names match), plus:
 

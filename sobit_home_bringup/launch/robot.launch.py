@@ -380,8 +380,7 @@ def launch_gz(context, *args, **kwargs):
 
     xacro_mappings = {
             'robot_name': robot_name,
-            'enable_gz' : 'True' if enable_gz else 'False',
-            'enable_mujoco': 'True' if simulator == 'mujoco' else 'False',
+            'simulator' : simulator,
             'mujoco_model': mujoco_model,
             'mujoco_headless': 'true' if mujoco_headless else 'false',
             'enable_mobile_base': 'True' if enable_mobile_base else 'False',
@@ -738,6 +737,7 @@ def launch_gz(context, *args, **kwargs):
         launch_arguments={
             'robot_name'             : robot_name,
             'use_sim_time'           : 'true' if is_sim else 'false',
+            'simulator'              : simulator,
             'enable_teleop'          : 'true' if enable_teleop else 'false',
             'enable_moveit'          : 'true' if enable_moveit else 'false',
             'enable_moveit_rviz'     : 'true' if enable_moveit_rviz else 'false',

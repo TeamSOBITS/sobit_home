@@ -29,6 +29,9 @@ def generate_launch_description():
 
     arg_robot_name       = DeclareLaunchArgument('robot_name',       default_value='sobit_home')
     arg_use_sim_time     = DeclareLaunchArgument('use_sim_time',     default_value='false')
+    # robot.launch.py's simulator: the URDF's ros2_control hardware (none = the real robot)
+    arg_simulator        = DeclareLaunchArgument('simulator',        default_value='none',
+                                                 choices=['none', 'gz', 'isaac', 'mujoco'])
     arg_use_rviz         = DeclareLaunchArgument('enable_moveit_rviz', default_value='false')
     arg_enable_teleop    = DeclareLaunchArgument('enable_teleop',    default_value='false')
     arg_enable_moveit    = DeclareLaunchArgument('enable_moveit',    default_value='true')
@@ -74,6 +77,7 @@ def generate_launch_description():
     return LaunchDescription([
         arg_robot_name,
         arg_use_sim_time,
+        arg_simulator,
         arg_use_rviz,
         arg_enable_teleop,
         arg_enable_moveit,
@@ -136,7 +140,7 @@ def launch_setup(context, *args, **kwargs):
         for name in MODULE_ARGS
     }
     urdf_mappings['robot_name'] = robot_name
-    urdf_mappings['enable_gz'] = 'True' if use_sim_time_bool else 'False'
+    urdf_mappings['simulator'] = LaunchConfiguration('simulator').perform(context)
     urdf_mappings['enable_tf_prefix'] = 'True' if enable_tf_prefix_bool else 'False'
     urdf_mappings['head_cam_type'] = head_cam_type
     urdf_mappings.update(hand_types)
@@ -194,6 +198,7 @@ def launch_setup(context, *args, **kwargs):
         launch_arguments={
             'robot_name':   robot_name,
             'use_sim_time': use_sim_time,
+            'simulator':    LaunchConfiguration('simulator').perform(context),
             'use_rviz':     use_rviz,
             'enable_teleop':   enable_teleop,
             'enable_tf_prefix': enable_tf_prefix,

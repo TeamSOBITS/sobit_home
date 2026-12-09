@@ -11,7 +11,6 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('use_gui',                    default_value='true'),
         DeclareLaunchArgument('robot_namespace',            default_value='sobit_home'),
-        DeclareLaunchArgument('enable_gz',                  default_value='true'),
         DeclareLaunchArgument('enable_mobile_base',         default_value='true'),
         DeclareLaunchArgument('enable_body',                default_value='true'),
         DeclareLaunchArgument('enable_arm_left',            default_value='true'),
@@ -35,7 +34,6 @@ def _bool_str(val):
 def launch_setup(context, *args, **kwargs):
     use_gui          = LaunchConfiguration('use_gui').perform(context)
     robot_namespace  = LaunchConfiguration('robot_namespace').perform(context)
-    enable_gz        = _bool_str(LaunchConfiguration('enable_gz').perform(context))
     enable_mobile_base = _bool_str(LaunchConfiguration('enable_mobile_base').perform(context))
     enable_body      = _bool_str(LaunchConfiguration('enable_body').perform(context))
     enable_arm_left  = _bool_str(LaunchConfiguration('enable_arm_left').perform(context))
@@ -61,7 +59,6 @@ def launch_setup(context, *args, **kwargs):
 
     xacro_arguments = {
         'robot_name': robot_namespace,
-        'enable_gz': enable_gz,
         'enable_mobile_base': enable_mobile_base,
         'enable_body': enable_body,
         'enable_arm_left': enable_arm_left,

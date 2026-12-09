@@ -8,6 +8,7 @@ urdf:
   xacro: robots/sobit_home_robot.urdf.xacro
   urdf: robots/sobit_home_robot.urdf
   args:
+    simulator: gz           # the simulators' URDF (the xacro default none is the real robot's)
     head_cam_type: orbbec   # realsense | orbbec
     hand_left_type: sobit   # sobit | yubi | none (end effector per arm)
     hand_right_type: sobit

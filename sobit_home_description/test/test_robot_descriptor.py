@@ -32,7 +32,7 @@ def _render(head_cam_type):
     try:
         import xacro
         return xacro.process_file(
-            str(XACRO), mappings={'head_cam_type': head_cam_type}).toxml()
+            str(XACRO), mappings={'simulator': 'gz', 'head_cam_type': head_cam_type}).toxml()
     except Exception as exc:  # no xacro / no ament package index
         text = CHECKED_IN_URDF.read_text()
         if ('head_camera_IMU_frame' in text) == (head_cam_type == 'orbbec'):
