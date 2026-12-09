@@ -7,7 +7,8 @@
 
   <!-- Lab build of the gripper (Onshape assembly YUBI4SOBIT_HOME): meshes, frames and masses come from
        tools/yubi_meshes_from_onshape.py and the Onshape BOM, not from the public yubi-hw assembly. -->
-  <xacro:property name="yubi_mesh_dir" value="package://sobit_home_description/meshes/hand/yubi" />
+  <!-- file:// like the other links: Gazebo cannot resolve package:// meshes of this package -->
+  <xacro:property name="yubi_mesh_dir" value="file://$(find sobit_home_description)/meshes/hand/yubi" />
   <!-- BOM masses [kg]: palm = case, plates, servo, shafts; camera = bracket + ELP module (25 g, vendor);
        finger = metal attachment, t30 pad, flap, gear -->
   <xacro:property name="palm_mass"   value="0.229" />
