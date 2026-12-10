@@ -2,6 +2,8 @@
 """Meshes of the lab's YUBI gripper (Onshape assembly YUBI4SOBIT_HOME) for the URDF.
 
 usage: yubi_meshes_from_onshape.py <parts dir> <out dir>
+<out dir>: the gripper meshes go to yubi_description/meshes/lab, flange_sobit_home.STL to
+  sobit_home_description/meshes/hand/yubi (move it there after the run).
 <parts dir>: part STLs in mm + occurrences.json (path, file, 4x4 transform in m, hidden) of the assembly.
 needs: trimesh, numpy
 

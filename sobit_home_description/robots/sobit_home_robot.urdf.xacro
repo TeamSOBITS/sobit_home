@@ -27,7 +27,7 @@
     ${xacro.fatal("yubi_model must be 'lab' or 'official'")}
   </xacro:unless>
   <xacro:if value="${'yubi' in (hand_left_type, hand_right_type)}">
-    <xacro:include filename="$(find sobit_home_description)/urdf/hand/yubi${'_official' if yubi_model == 'official' else ''}.urdf.xacro" />
+    <xacro:include filename="$(find sobit_home_description)/urdf/hand/yubi.urdf.xacro" />
   </xacro:if>
   <xacro:include filename="$(find sobit_home_description)/urdf/head/head.urdf.xacro" />
 

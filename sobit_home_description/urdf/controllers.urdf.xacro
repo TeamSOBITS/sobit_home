@@ -103,13 +103,13 @@
         </hardware>
 
         <xacro:if value="${sim_on and hand_left_type == 'yubi'}">
-          <xacro:yubi_sim_controllers side="left"/>
+          <xacro:yubi_ros2_control_joints side="left"/>
         </xacro:if>
         <xacro:if value="${en02_op_left}">
           <xacro:en02_op_ros2_control_joints prefix="hand_left"  side="left"  sim="${sim_on}" dxl_id_base="50"/>
         </xacro:if>
         <xacro:if value="${sim_on and hand_right_type == 'yubi'}">
-          <xacro:yubi_sim_controllers side="right"/>
+          <xacro:yubi_ros2_control_joints side="right"/>
         </xacro:if>
         <xacro:if value="${en02_op_right}">
           <xacro:en02_op_ros2_control_joints prefix="hand_right" side="right" sim="${sim_on}" dxl_id_base="60"/>
@@ -264,13 +264,13 @@
         <xacro:dxl_arm_right_controllers     prefix="arm_right"/>
       </xacro:if>
       <xacro:if value="${sim_on and hand_left_type == 'yubi'}">
-          <xacro:yubi_sim_controllers side="left"/>
+          <xacro:yubi_ros2_control_joints side="left"/>
         </xacro:if>
         <xacro:if value="${en02_op_left}">
         <xacro:en02_op_ros2_control_joints prefix="hand_left"  side="left"  sim="${sim_on}" dxl_id_base="50"/>
       </xacro:if>
       <xacro:if value="${sim_on and hand_right_type == 'yubi'}">
-          <xacro:yubi_sim_controllers side="right"/>
+          <xacro:yubi_ros2_control_joints side="right"/>
         </xacro:if>
         <xacro:if value="${en02_op_right}">
         <xacro:en02_op_ros2_control_joints prefix="hand_right" side="right" sim="${sim_on}" dxl_id_base="60"/>
@@ -756,30 +756,6 @@
         <param name="min">-${M_PI}</param>
         <param name="max">${M_PI}</param>
       </command_interface>
-      <state_interface name="position">
-        <param name="initial_value">0.0</param>
-      </state_interface>
-      <state_interface name="velocity"/>
-      <state_interface name="effort"/>
-    </joint>
-  </xacro:macro>
-
-
-  <!-- YUBI gripper in simulation: one driven finger, the other follows (mimic). Real hardware: not wired yet.
-       Command max: open limit of the selected build (yubi_finger_open of yubi*.urdf.xacro). -->
-  <xacro:macro name="yubi_sim_controllers" params="side">
-    <joint name="${side}_right_finger_joint">
-      <command_interface name="position">
-        <param name="min">0.0</param>
-        <param name="max">${yubi_finger_open}</param>
-      </command_interface>
-      <state_interface name="position">
-        <param name="initial_value">0.0</param>
-      </state_interface>
-      <state_interface name="velocity"/>
-      <state_interface name="effort"/>
-    </joint>
-    <joint name="${side}_left_finger_joint">
       <state_interface name="position">
         <param name="initial_value">0.0</param>
       </state_interface>
