@@ -432,17 +432,19 @@ The robot's spawn position and `enable_viz` are the same as in the Gazebo table.
 
 ### Run on MuJoCo
 
-MuJoCo runs inside the container through [mujoco_ros2_control](https://github.com/ros-controls/mujoco_ros2_control) (`ros-jazzy-mujoco-ros2-control`, installed by rosdep); the host needs nothing.
-One process hosts MuJoCo, its Simulate window and the `controller_manager`, and publishes `/clock`.
+MuJoCo runs inside the container through the SOBITS fork of [mujoco_ros2_control](https://github.com/ros-controls/mujoco_ros2_control) (branch `feat/runtime-spawn`, built from source: the `ros-jazzy-mujoco-ros2-control` release has no `mujoco_sim_server`); the host needs nothing.
+World first, robot later: `mujoco_sim_server` (sobits_sim_worlds `sim_world.launch.py`) loads the world, steps the physics, publishes `/clock` and serves `simulation_interfaces` under `/mujoco_sim_server`; `robot.launch.py simulator:=mujoco` spawns the robot MJCF into it, runs its own `controller_manager` and deletes the robot again when it stops. There is no Simulate window: watch through the robot's cameras or a viewer (`enable_viz`).
 
 ```sh
+# World and robot together
 $ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco world_model:=rcw2026_arena
 
-# Without the Simulate window
-$ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco headless:=true
+# World first, the robot later (it can be stopped and started again in the same world)
+$ ros2 launch sobits_sim_worlds sim_world.launch.py simulator:=mujoco world:=rcw2026_arena
+$ ros2 launch sobit_home_bringup robot.launch.py simulator:=mujoco mujoco_robot:=<asset_root>/mjcf/robots/sobit_home/sobit_home.xml
 ```
 
-At launch, `sobits_sim_worlds.mujoco_scene` merges the world MJCF (`<asset_root>/mjcf/<world>[_closed]/`) and the robot MJCF (`<asset_root>/mjcf/robots/sobit_home/`) at the spawn pose into `scene_<robot_name>.xml` next to the world, which `robot.launch.py simulator:=mujoco mujoco_model:=<scene>` loads.
+`sim_minimal` starts `sim_world.launch.py` with the world (`<asset_root>/mjcf/<world>[_closed]/`) and `robot.launch.py` with the robot MJCF (`<asset_root>/mjcf/robots/sobit_home/sobit_home.xml`) at the spawn pose.
 
 #### Launch Parameters
 
@@ -452,17 +454,16 @@ At launch, `sobits_sim_worlds.mujoco_scene` merges the world MJCF (`<asset_root>
 | --- | --- | --- |
 | `world_model` | `rcjo2026_arena` | World to load: a name from the Gazebo table above (resolved to `<asset_root>/mjcf/<name>/<name>.xml`), or an absolute path to an MJCF file. |
 | `asset_root` | (empty) | Asset directory. Empty uses `SOBITS_SIM_ASSET_ROOT`, else the `export/` directory of sobits_sim_worlds. |
-| `headless` | `false` | Run MuJoCo without the Simulate window. |
 
-The URDF switches to a single `MujocoSystem` `ros2_control` block (`simulator:=mujoco`); its joints drive the MJCF actuators of the same name. The camera and lidar plugins take their topics, frames and rates from [mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml); a disabled camera is only rendered on request (`policy: polled`), `enable_lidar:=false` drops the lidar plugin.
+The URDF switches to a single `MujocoSystem` `ros2_control` block with `MujocoRemoteSystem` (`simulator:=mujoco`), which exchanges joint states and position / velocity commands with the spawned robot in the server; its joints drive the MJCF actuators of the same name. Before the spawn, the camera and lidar topics and frames of [mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml) are set on the server; a disabled camera is only rendered on request (`policy: polled`). The server publishes the lidars whatever `enable_lidar` says and renders every camera at the world's `camera_rate` (`sim_world.launch.py`).
 
 **Known differences from the real robot**: the Gazebo list above applies (topic names match), plus:
 
 - `head_camera/depth/image_raw` is `16UC1` millimetres (converted from MuJoCo's `32FC1` metres on `depth/image_float`, as above) and framed in `head_camera_color_optical_frame` (one MuJoCo camera renders color and depth); `head_camera/depth/camera_info` is relayed from the color one. `depth/points` comes from `depth_image_proc` as in Gazebo.
 - `*/image_raw/compressed` (JPEG) comes from the same `image_transport republish` nodes as Gazebo, `compressedDepth` from `sim_depth_to_mm`.
-- `mujoco/ground_truth` (`nav_msgs/Odometry`, frame `odom`): pose and twist of the base free joint straight from the physics, next to the wheel odometry.
+- `mujoco/ground_truth` (`nav_msgs/Odometry`, frame `world`, child the free base body `plate_middle_link`): its pose and twist (in the child frame) straight from the physics, next to the wheel odometry.
 - The lidars are `mujoco.plugin.lidar` sensors (`ros-jazzy-mujoco-3d-lidar`, cast at their own `update_rate`, 0.25° like the UST-10LX, ±2.25 rad, 0.02-30 m) published by `Mujoco3dLidarPlugin`; misses are `-1`. The rays start inside the sensor housing, so the export hides the two Hokuyo meshes from MuJoCo renders (alpha 0); plain rangefinder sensors would be evaluated every physics step instead.
-- Cameras render through GLFW when a display exists (≈21 Hz for the three 640×480 colour+depth streams at 30 Hz configured) and through EGL without one (≈24 Hz); the renders, not the backend, set the rate.
+- `mujoco_sim_server` renders the cameras (EGL without a display); the renders set the rate, and they pause briefly whenever an entity is spawned into or deleted from the world.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
