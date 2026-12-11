@@ -406,7 +406,7 @@ Ctrl-C on the launch leaves Isaac running (and playing). Launching again reloads
 
 #### Launch Parameters
 
-[isaac_minimal.launch.py](sobit_home_bringup/launch/include/isaac_minimal.launch.py) takes the following Isaac-specific arguments, plus the module/sensor flags of the Gazebo launch. A sensor flag set to `false` also switches that sensor off inside Isaac (its graph is deactivated before the spawn, so nothing is rendered or published); a module flag only drops the ROS-side controller, the joints stay in the USD.
+[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py) `simulator:=isaac` takes the following Isaac-specific arguments, plus the module/sensor flags of the Gazebo launch. A sensor flag set to `false` also switches that sensor off inside Isaac (its graph is deactivated before the spawn, so nothing is rendered or published); a module flag only drops the ROS-side controller, the joints stay in the USD.
 
 | Argument | Default | Description |
 | --- | --- | --- |
@@ -448,7 +448,7 @@ $ ros2 launch sobit_home_bringup robot.launch.py simulator:=mujoco mujoco_robot:
 
 #### Launch Parameters
 
-[mujoco_minimal.launch.py](sobit_home_bringup/launch/include/mujoco_minimal.launch.py) takes the arguments of the Gazebo launch (world, spawn pose, module/sensor flags, `enable_viz`), plus:
+[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py) `simulator:=mujoco` takes the arguments of the Gazebo launch (world, spawn pose, module/sensor flags, `enable_viz`), plus:
 
 | Argument | Default | Description |
 | --- | --- | --- |
