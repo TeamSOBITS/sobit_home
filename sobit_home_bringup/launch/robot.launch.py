@@ -48,8 +48,8 @@ def _bool(val):
 def sim_depth_float_topic(raw_topic):
     """Where a simulator publishes its 32FC1 depth (metres): depth/image_raw -> depth/image_float. sobits_sim_worlds'
     sim_depth_to_mm republishes it as 16UC1 millimetres on the descriptor's raw topic, the encoding of the real
-    drivers (and the descriptor's). The hand cameras have no depth in the descriptor (colour-only ELP): MuJoCo's
-    depth of theirs lands on the float topic and nothing converts it."""
+    drivers (and the descriptor's). The hand cameras have no depth in the descriptor (colour-only ELP), so MuJoCo
+    renders none for them (mujoco_robot cameras_on)."""
     return raw_topic.replace('_raw', '_float')
 
 
@@ -468,12 +468,12 @@ def launch_gz(context, *args, **kwargs):
             robot_name, mujoco_robot, (robot_coords_x, robot_coords_y, robot_coords_z, robot_coords_Y),
             mujoco_plugins_config,
             {
-                'head_camera':       enable_head_cam_color or enable_head_cam_depth,
-                'hand_left_camera':  enable_hand_left_cam_color,
-                'hand_right_camera': enable_hand_right_cam_color,
+                'head_camera':       (enable_head_cam_color, enable_head_cam_depth),
+                'hand_left_camera':  (enable_hand_left_cam_color, False),   # colour-only ELP
+                'hand_right_camera': (enable_hand_right_cam_color, False),
             },
             robot_name + '/' if enable_tf_prefix else '',
-            sim_depth_float_topic)
+            sim_depth_float_topic, lidars_on=enable_lidar)
 
     if (simulator == 'none' and enable_lidar):
         urg_node = IncludeLaunchDescription(
