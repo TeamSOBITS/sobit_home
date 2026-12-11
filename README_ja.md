@@ -302,7 +302,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 
 #### 起動引数
 
-[gz_minimal.launch.py](sobit_home_bringup/launch/include/gz_minimal.launch.py)は次の引数（`name:=value`）を受け取ります．
+[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py)は`simulator:=gz`のとき次の引数（`name:=value`）を受け取ります．
 
 | 引数 | デフォルト | 説明 |
 | --- | --- | --- |
@@ -372,7 +372,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 
 | パッケージ | 役割 | 主なエントリポイント |
 | --- | --- | --- |
-| `sobit_home_bringup` | 実機/シミュレータ起動を統合したbringup | `launch/real_minimal.launch.py`, `launch/include/gz_minimal.launch.py`, `launch/robot.launch.py` |
+| `sobit_home_bringup` | 実機/シミュレータ起動を統合したbringup | `launch/real_minimal.launch.py`, `launch/sim_minimal.launch.py`, `launch/robot.launch.py` |
 | `sobit_home_control` | スワーブ移動制御とMoveIt全身追従ブリッジ | `swerve_controller_node`, `moveit_whole_body_bridge_node` |
 | `sobit_home_library` | 関節/移動/MoveItの高レベルAction・Service群 | `launch/action_server.launch.py`, `joint_action_server`, `wheel_action_server`, `moveit_action_server` |
 | `sobit_home_description` | URDF/Xacroモデル，RViz設定，基本ワールド | `launch/display.launch.py`, `robots/sobit_home_robot.urdf.xacro` |

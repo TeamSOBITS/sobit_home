@@ -318,7 +318,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 
 #### Launch Parameters
 
-[gz_minimal.launch.py](sobit_home_bringup/launch/include/gz_minimal.launch.py) takes the following arguments (`name:=value`).
+[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py) with `simulator:=gz` takes the following arguments (`name:=value`).
 
 | Argument | Default | Description |
 | --- | --- | --- |
@@ -406,7 +406,7 @@ Ctrl-C on the launch leaves Isaac running (and playing). Launching again reloads
 
 #### Launch Parameters
 
-[isaac_minimal.launch.py](sobit_home_bringup/launch/include/isaac_minimal.launch.py) takes the following Isaac-specific arguments, plus the module/sensor flags of gz_minimal. A sensor flag set to `false` also switches that sensor off inside Isaac (its graph is deactivated before the spawn, so nothing is rendered or published); a module flag only drops the ROS-side controller, the joints stay in the USD.
+[isaac_minimal.launch.py](sobit_home_bringup/launch/include/isaac_minimal.launch.py) takes the following Isaac-specific arguments, plus the module/sensor flags of the Gazebo launch. A sensor flag set to `false` also switches that sensor off inside Isaac (its graph is deactivated before the spawn, so nothing is rendered or published); a module flag only drops the ROS-side controller, the joints stay in the USD.
 
 | Argument | Default | Description |
 | --- | --- | --- |
@@ -448,7 +448,7 @@ $ ros2 launch sobit_home_bringup robot.launch.py simulator:=mujoco mujoco_robot:
 
 #### Launch Parameters
 
-[mujoco_minimal.launch.py](sobit_home_bringup/launch/include/mujoco_minimal.launch.py) takes the arguments of gz_minimal (world, spawn pose, module/sensor flags, `enable_viz`), plus:
+[mujoco_minimal.launch.py](sobit_home_bringup/launch/include/mujoco_minimal.launch.py) takes the arguments of the Gazebo launch (world, spawn pose, module/sensor flags, `enable_viz`), plus:
 
 | Argument | Default | Description |
 | --- | --- | --- |
@@ -474,7 +474,7 @@ The URDF switches to a single `MujocoSystem` `ros2_control` block with `MujocoRe
 
 | Package | Role | Main Entry Points |
 | --- | --- | --- |
-| `sobit_home_bringup` | Integrated startup for real robot and Gazebo | `launch/real_minimal.launch.py`, `launch/include/gz_minimal.launch.py`, `launch/robot.launch.py` |
+| `sobit_home_bringup` | Integrated startup for real robot and Gazebo | `launch/real_minimal.launch.py`, `launch/sim_minimal.launch.py`, `launch/robot.launch.py` |
 | `sobit_home_control` | Swerve base control and MoveIt whole-body bridge | `swerve_controller_node`, `moveit_whole_body_bridge_node` |
 | `sobit_home_library` | High-level action/service servers (joint, wheel, MoveIt) | `launch/action_server.launch.py`, `joint_action_server`, `wheel_action_server`, `moveit_action_server` |
 | `sobit_home_description` | URDF/Xacro model, RViz config, and base world file | `launch/display.launch.py`, `robots/sobit_home_robot.urdf.xacro` |
