@@ -226,6 +226,9 @@ def launch_gz(context, *args, **kwargs):
     enable_hand_right_cam_color = _bool(LaunchConfiguration('enable_hand_right_cam_color').perform(context))
     hand_left_type              = LaunchConfiguration('hand_left_type').perform(context)
     hand_right_type             = LaunchConfiguration('hand_right_type').perform(context)
+    # The wrist camera is part of the end effector: no hand, no camera
+    enable_hand_left_cam_color  = enable_hand_left_cam_color and hand_left_type != 'none'
+    enable_hand_right_cam_color = enable_hand_right_cam_color and hand_right_type != 'none'
     yubi_model                  = LaunchConfiguration('yubi_model').perform(context)
     head_cam_type               = LaunchConfiguration('head_cam_type').perform(context).lower()
     head_cam_config_file        = LaunchConfiguration('head_cam_config_file').perform(context)

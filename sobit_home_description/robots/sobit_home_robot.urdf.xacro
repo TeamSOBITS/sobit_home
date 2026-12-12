@@ -37,8 +37,6 @@
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_head_$(arg head_cam_type).urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/mic.urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/lidar.urdf.xacro" />
-  <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_hand_pose.urdf.xacro" />
-  <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_hand.urdf.xacro" />
   <!-- <xacro:include filename="$(find sobit_home_description)/urdf/sensor/realsense_d405.urdf.xacro" /> -->
 
   <xacro:include filename="$(find urg_node)/urdf/hokuyo_ust.urdf.xacro" />
@@ -137,16 +135,6 @@
 
   <xacro:if value="${ $(arg enable_arm_left) }">
     <xacro:arm   prefix="arm"   position="left"  parent="body_lift_link" />
-    <xacro:unless value="${hand_left_type == 'yubi'}">
-    <xacro:camera_hand prefix="hand_left" parent="arm_left_wrist_roll_link"
-      base_xyz="${hand_left_base_xyz}"
-      base_rpy="${hand_left_base_rpy}"
-      cam_xyz="${hand_left_cam_xyz}"
-      cam_rpy="${hand_left_cam_rpy}"
-      optical_xyz="${hand_left_optical_xyz}"
-      optical_rpy="${hand_left_optical_rpy}"
-    />
-    </xacro:unless>
   </xacro:if>
   <xacro:unless value="${ $(arg enable_arm_left) }">
     <joint name="arm_left_wrist_roll_joint" type="fixed" >
@@ -159,16 +147,6 @@
 
   <xacro:if value="${ $(arg enable_arm_right) }">
     <xacro:arm   prefix="arm"   position="right" parent="body_lift_link" />
-    <xacro:unless value="${hand_right_type == 'yubi'}">
-    <xacro:camera_hand prefix="hand_right" parent="arm_right_wrist_roll_link"
-      base_xyz="${hand_right_base_xyz}"
-      base_rpy="${hand_right_base_rpy}"
-      cam_xyz="${hand_right_cam_xyz}"
-      cam_rpy="${hand_right_cam_rpy}"
-      optical_xyz="${hand_right_optical_xyz}"
-      optical_rpy="${hand_right_optical_rpy}"
-    />
-    </xacro:unless>
   </xacro:if>
   <xacro:unless value="${ $(arg enable_arm_right) }">
     <joint name="arm_right_wrist_roll_joint" type="fixed" >

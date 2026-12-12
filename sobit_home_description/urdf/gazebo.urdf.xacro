@@ -42,10 +42,6 @@
   </xacro:macro>
 
   <xacro:macro name="gazebo_sensors" params="robot_name head_cam_type:=realsense enable_head_cam_color:=True enable_head_cam_depth:=True enable_hand_left_cam_color:=True enable_hand_right_cam_color:=True">
-    <!-- Wrist camera image of the real calibration, 640x480 at HFOV 106 deg. The 640x400, 126 deg image the
-         tomato_trash 200ep data was recorded with (pre-0227b46) is kept on the branch jazzy/backup/hand-cam-legacy. -->
-    <xacro:property name="hand_cam_hfov"   value="1.85097" />
-    <xacro:property name="hand_cam_height" value="480" />
 
     <!-- Head camera horizontal FOV [rad]: Gemini 336L 1.64061 (pre-swap value); D415 69 deg color, 65 deg depth -->
     <xacro:property name="head_cam_color_hfov" value="${1.64061 if head_cam_type == 'orbbec' else 1.2113}" />
@@ -121,114 +117,28 @@
       </gazebo>
     </xacro:if>
 
-    <!-- Sensor - Wrist Left Camera (ELP-USBGS1200P01-H120, Color) -->
-    <!-- AR0234 Global Shutter; simulated in the calibrated 640x480 @ 30fps mode (HFOV ~106 deg) -->
+    <!-- Sensor - Wrist cameras: the end effector brings its own (EN02-OP: en02_op_description
+         en02_op.gazebo.xacro; YUBI: yubi_hand_camera above); none has no wrist camera. The 640x400, 126 deg
+         EN02-OP image of the tomato_trash 200ep data (pre-0227b46) is on the branch jazzy/backup/hand-cam-legacy. -->
     <xacro:if value="${enable_hand_left_cam_color}">
-      <gazebo reference="hand_left_camera_optical_frame">
-        <xacro:unless value="${hand_left_type == 'yubi'}">
-          <sensor name="hand_left_camera_color" type="camera">
-            <!-- optical frame (z forward, y down) to the gz camera (x forward, z up) -->
-            <pose>0 0 0 ${M_PI/2} -${M_PI/2} 0</pose>
-
-            <gz_frame_id>hand_left_camera_optical_frame</gz_frame_id>
-            <topic>${robot_name}/hand_left_camera/color</topic>
-
-            <always_on>1</always_on>
-            <visualize>false</visualize>
-            <update_rate>30</update_rate>
-
-            <camera name="hand_left_camera_color">
-              <!-- Real 640x480 calibration: mean fx 240.91 px (hand_*_cam_info.yaml) -> HFOV 106.1 deg -->
-              <horizontal_fov>${hand_cam_hfov}</horizontal_fov>
-              <image>
-                <width>640</width>
-                <height>${hand_cam_height}</height>
-                <format>RGB_INT8</format>
-              </image>
-              <!-- Calibrated K (hand_left_cam_info.yaml) off: gz renders blocky noise with a custom <lens> -->
-              <!-- <lens>
-                <intrinsics>
-                  <fx>242.22058</fx>
-                  <fy>243.31355</fy>
-                  <cx>322.72581</cx>
-                  <cy>216.81771</cy>
-                  <s>0</s>
-                </intrinsics>
-                <projection>
-                  <p_fx>242.22058</p_fx>
-                  <p_fy>243.31355</p_fy>
-                  <p_cx>322.72581</p_cx>
-                  <p_cy>216.81771</p_cy>
-                  <tx>0</tx>
-                  <ty>0</ty>
-                </projection>
-              </lens> -->
-              <clip>
-                <near>0.01</near>
-                <!-- <far>10</far> -->
-              </clip>
-            </camera>
-          </sensor>
-        </xacro:unless>
-        <xacro:if value="${hand_left_type == 'yubi'}">
+      <xacro:if value="${hand_left_type == 'en02_op'}">
+        <xacro:en02_op_camera_gazebo prefix="hand_left" topic="${robot_name}/hand_left_camera/color" />
+      </xacro:if>
+      <xacro:if value="${hand_left_type == 'yubi'}">
+        <gazebo reference="hand_left_camera_optical_frame">
           <xacro:yubi_hand_camera robot_name="${robot_name}" side="left" />
-        </xacro:if>
-      </gazebo>
+        </gazebo>
+      </xacro:if>
     </xacro:if>
-
-    <!-- Sensor - Wrist Right Camera (ELP-USBGS1200P01-H120, Color) -->
-    <!-- AR0234 Global Shutter; simulated in the calibrated 640x480 @ 30fps mode (HFOV ~106 deg) -->
     <xacro:if value="${enable_hand_right_cam_color}">
-      <gazebo reference="hand_right_camera_optical_frame">
-        <xacro:unless value="${hand_right_type == 'yubi'}">
-          <sensor name="hand_right_camera_color" type="camera">
-            <!-- optical frame (z forward, y down) to the gz camera (x forward, z up) -->
-            <pose>0 0 0 ${M_PI/2} -${M_PI/2} 0</pose>
-
-            <gz_frame_id>hand_right_camera_optical_frame</gz_frame_id>
-            <topic>${robot_name}/hand_right_camera/color</topic>
-
-            <always_on>1</always_on>
-            <visualize>false</visualize>
-            <update_rate>30</update_rate>
-
-            <camera name="hand_right_camera_color">
-              <!-- Real 640x480 calibration: mean fx 240.91 px (hand_*_cam_info.yaml) -> HFOV 106.1 deg -->
-              <horizontal_fov>${hand_cam_hfov}</horizontal_fov>
-              <image>
-                <width>640</width>
-                <height>${hand_cam_height}</height>
-                <format>RGB_INT8</format>
-              </image>
-              <!-- Calibrated K (hand_right_cam_info.yaml) off: gz renders blocky noise with a custom <lens> -->
-              <!-- <lens>
-                <intrinsics>
-                  <fx>239.59393</fx>
-                  <fy>239.9392</fy>
-                  <cx>298.30787</cx>
-                  <cy>250.48436</cy>
-                  <s>0</s>
-                </intrinsics>
-                <projection>
-                  <p_fx>239.59393</p_fx>
-                  <p_fy>239.9392</p_fy>
-                  <p_cx>298.30787</p_cx>
-                  <p_cy>250.48436</p_cy>
-                  <tx>0</tx>
-                  <ty>0</ty>
-                </projection>
-              </lens> -->
-              <clip>
-                <near>0.01</near>
-                <!-- <far>10</far> -->
-              </clip>
-            </camera>
-          </sensor>
-        </xacro:unless>
-        <xacro:if value="${hand_right_type == 'yubi'}">
+      <xacro:if value="${hand_right_type == 'en02_op'}">
+        <xacro:en02_op_camera_gazebo prefix="hand_right" topic="${robot_name}/hand_right_camera/color" />
+      </xacro:if>
+      <xacro:if value="${hand_right_type == 'yubi'}">
+        <gazebo reference="hand_right_camera_optical_frame">
           <xacro:yubi_hand_camera robot_name="${robot_name}" side="right" />
-        </xacro:if>
-      </gazebo>
+        </gazebo>
+      </xacro:if>
     </xacro:if>
 
     <!-- EN02-OP finger contact friction (en02_op_description/urdf/en02_op.gazebo.xacro) -->
