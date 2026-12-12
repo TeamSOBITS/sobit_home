@@ -77,11 +77,9 @@ def isaac_robot_usd(context, root):
         hands = ['yubi_official' if h == 'yubi' else h for h in hands]
     usd = sl.robot_asset(context, root, 'usd')
     # fix_base: a selection layer with the base welded to the world, made per combination by
-    # sobits_sim_worlds export/_staging_fixed_base/make_fixed_base_selection.py
+    # urdf2usd_ros export_end_effectors.py (make_fixed_base_selection.py)
     fixed = '_fixed' if sl.is_true(sl.arg(context, 'fix_base')) else ''
-    # USD exports up to 2026-12 name the EN02-OP hand 'sobit'; drop this once re-exported
-    hands = ['sobit' if h == 'en02_op' else h for h in hands]
-    if hands == ['sobit', 'sobit'] and not fixed:
+    if hands == ['en02_op', 'en02_op'] and not fixed:
         return usd
     name = sl.arg(context, 'robot_name')
     return os.path.join(os.path.dirname(usd) + '_ee', name, 'select', f"{name}_{'_'.join(hands)}{fixed}.usda")
