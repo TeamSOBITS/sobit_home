@@ -415,7 +415,7 @@
     <collision>
       <origin rpy="1.570796326795 0.0 3.14159265359" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <cylinder length="0.035" radius="0.075"/>
+        <sphere radius="0.075"/>
       </geometry>
     </collision>
     <inertial>
@@ -443,7 +443,7 @@
     <collision>
       <origin rpy="1.570796326795 0.0 3.14159265359" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <cylinder length="0.035" radius="0.075"/>
+        <sphere radius="0.075"/>
       </geometry>
     </collision>
     <inertial>
@@ -471,7 +471,7 @@
     <collision>
       <origin rpy="1.570796326795 0.0 3.14159265359" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <cylinder length="0.035" radius="0.075"/>
+        <sphere radius="0.075"/>
       </geometry>
     </collision>
     <inertial>
@@ -499,7 +499,7 @@
     <collision>
       <origin rpy="1.570796326795 0.0 3.14159265359" xyz="0.0 0.0 0.0"/>
       <geometry>
-        <cylinder length="0.035" radius="0.075"/>
+        <sphere radius="0.075"/>
       </geometry>
     </collision>
     <inertial>
