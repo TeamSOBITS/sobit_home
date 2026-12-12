@@ -895,7 +895,8 @@
     <child link="arm_left_upper_roll_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0510 0.1 0.0"/>
     <axis xyz="1.0 0.0 0.0"/>
-    <limit effort="1060.0" lower="-1.570796326795" upper="1.570796326795" velocity="3.14"/>
+    <!-- two XM540-W270 drive this joint together: twice the stall torque -->
+    <limit effort="2120.0" lower="-1.570796326795" upper="1.570796326795" velocity="3.14"/>
   </joint>
   <link name="arm_left_upper_roll_link">
     <visual>
@@ -923,7 +924,8 @@
     <child link="arm_left_upper_flex_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.0510 0.1135 0.0"/>
     <axis xyz="0.0 -1.0 0.0"/>
-    <limit effort="1060.0" lower="-3.14159265359" upper="0" velocity="3.14"/>
+    <!-- two XM540-W270 drive this joint together: twice the stall torque -->
+    <limit effort="2120.0" lower="-3.14159265359" upper="0" velocity="3.14"/>
   </joint>
   <link name="arm_left_upper_flex_link">
     <visual>
@@ -951,7 +953,8 @@
     <child link="arm_left_elbow_link"/>
     <axis xyz="0.0 0.0 -1.0"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.05495 0.281 0.0510"/>
-    <limit effort="1060.0" lower="0.0" upper="2.792526803191111" velocity="3.14"/>
+    <!-- two XM540-W270 drive this joint together: twice the stall torque -->
+    <limit effort="2120.0" lower="0.0" upper="2.792526803191111" velocity="3.14"/>
   </joint>
   <link name="arm_left_elbow_link">
     <visual>
@@ -1180,7 +1183,8 @@
     <child link="arm_right_upper_roll_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0510 -0.1 0.0"/>
     <axis xyz="-1.0 0.0 0.0"/>
-    <limit effort="1060.0" lower="-1.570796326795" upper="1.570796326795" velocity="3.14"/>
+    <!-- two XM540-W270 drive this joint together: twice the stall torque -->
+    <limit effort="2120.0" lower="-1.570796326795" upper="1.570796326795" velocity="3.14"/>
   </joint>
   <link name="arm_right_upper_roll_link">
     <visual>
@@ -1208,7 +1212,8 @@
     <child link="arm_right_upper_flex_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.0510 -0.1135 0.0"/>
     <axis xyz="0.0 -1.0 0.0"/>
-    <limit effort="1060.0" lower="-3.14159265359" upper="0" velocity="3.14"/>
+    <!-- two XM540-W270 drive this joint together: twice the stall torque -->
+    <limit effort="2120.0" lower="-3.14159265359" upper="0" velocity="3.14"/>
   </joint>
   <link name="arm_right_upper_flex_link">
     <visual>
@@ -1236,7 +1241,8 @@
     <child link="arm_right_elbow_link"/>
     <axis xyz="0.0 0.0 1.0"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.05495 -0.281 0.0510"/>
-    <limit effort="1060.0" lower="0.0" upper="2.792526803191111" velocity="3.14"/>
+    <!-- two XM540-W270 drive this joint together: twice the stall torque -->
+    <limit effort="2120.0" lower="0.0" upper="2.792526803191111" velocity="3.14"/>
   </joint>
   <link name="arm_right_elbow_link">
     <visual>

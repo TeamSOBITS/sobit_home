@@ -80,7 +80,8 @@
       <child link="${prefix}_${position}_upper_roll_link" />
         <origin xyz="0.0510 ${y_sign * 0.100} 0.0" rpy="0.0 0.0 0.0" />
       <axis xyz="${y_sign} 0.0 0.0" />
-      <limit lower="${-M_PI/2}" upper="${M_PI/2}" effort="${10.6 * effort_ratio}" velocity="3.14" />
+      <!-- two XM540-W270 drive this joint together: twice the stall torque -->
+      <limit lower="${-M_PI/2}" upper="${M_PI/2}" effort="${2 * 10.6 * effort_ratio}" velocity="3.14" />
     </joint>
 
     <link name="${prefix}_${position}_upper_roll_link" >
@@ -118,7 +119,8 @@
       <child link="${prefix}_${position}_upper_flex_link" />
       <origin xyz="-0.0510 ${y_sign * 0.1135} 0.0" rpy="0.0 0.0 0.0" />
       <axis xyz="0.0 -1.0 0.0" />
-      <limit lower="${-M_PI}" upper="0" effort="${10.6 * effort_ratio}" velocity="3.14" />
+      <!-- two XM540-W270 drive this joint together: twice the stall torque -->
+      <limit lower="${-M_PI}" upper="0" effort="${2 * 10.6 * effort_ratio}" velocity="3.14" />
     </joint>
 
     <link name="${prefix}_${position}_upper_flex_link" >
@@ -156,7 +158,8 @@
       <child link="${prefix}_${position}_elbow_link" />
       <axis xyz="0.0 0.0 ${y_sign * -1}" />
       <origin xyz="0.05495 ${y_sign * (0.28865-0.00765)} 0.0510" rpy="0.0 0.0 0.0" />
-      <limit lower="0.0" upper="${8/9 * M_PI}" effort="${10.6 * effort_ratio}" velocity="3.14" />
+      <!-- two XM540-W270 drive this joint together: twice the stall torque -->
+      <limit lower="0.0" upper="${8/9 * M_PI}" effort="${2 * 10.6 * effort_ratio}" velocity="3.14" />
     </joint>
 
     <link name="${prefix}_${position}_elbow_link" >
