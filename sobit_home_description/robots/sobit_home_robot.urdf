@@ -1123,7 +1123,7 @@
   <joint name="hand_left_camera_base_joint" type="fixed">
     <parent link="arm_left_wrist_roll_link"/>
     <child link="hand_left_camera_base_link"/>
-    <origin rpy="0.0 0.970255199812 0.0" xyz="0.03475112 0.0305 -0.017"/>
+    <origin rpy="0.0 0.600541126983 0.0" xyz="0.042 0.0305 0.00174888"/>
   </joint>
   <link name="hand_left_camera_base_link">
     <visual>
@@ -1151,7 +1151,7 @@
   <joint name="hand_left_camera_joint" type="fixed">
     <parent link="hand_left_camera_base_link"/>
     <child link="hand_left_camera_link"/>
-    <origin rpy="0.7853981633975 -1.570796326795 0.0" xyz="0.07755813 0.02552260 -0.022120"/>
+    <origin rpy="0.7853981633975 -1.570796326795 0.0" xyz="0.0752593 0.0278260 -0.022120"/>
   </joint>
   <!-- Camera body link (visual/collision mesh to be added later) -->
   <link name="hand_left_camera_link">
@@ -1181,7 +1181,7 @@
     <parent link="hand_left_camera_link"/>
     <child link="hand_left_camera_optical_frame"/>
     <!-- <origin xyz="0.00285 0.0 0.0" rpy="0.0 0.0 0.0" /> -->
-    <origin rpy="-1.570796326795 0.0 0.0" xyz="0.0 0.0285 0.0"/>
+    <origin rpy="1.570796326795 0.0 3.14159265359" xyz="0.0 0.0285 0.0"/>
   </joint>
   <link name="hand_left_camera_optical_frame"/>
   <joint name="arm_right_base_joint" type="fixed">
@@ -1472,7 +1472,7 @@
   <joint name="hand_right_camera_base_joint" type="fixed">
     <parent link="arm_right_wrist_roll_link"/>
     <child link="hand_right_camera_base_link"/>
-    <origin rpy="3.14159265359 0.970255199812 0.0" xyz="-0.00174888 -0.0305 -0.042"/>
+    <origin rpy="3.14159265359 0.600541126983 0.0" xyz="0.017 -0.0305 -0.03475112"/>
   </joint>
   <link name="hand_right_camera_base_link">
     <visual>
@@ -1500,7 +1500,7 @@
   <joint name="hand_right_camera_joint" type="fixed">
     <parent link="hand_right_camera_base_link"/>
     <child link="hand_right_camera_link"/>
-    <origin rpy="0.7853981633975 -1.570796326795 0.0" xyz="0.07755813 0.02552260 -0.022120"/>
+    <origin rpy="0.7853981633975 -1.570796326795 0.0" xyz="0.0752593 0.0278260 -0.022120"/>
   </joint>
   <!-- Camera body link (visual/collision mesh to be added later) -->
   <link name="hand_right_camera_link">
@@ -1530,26 +1530,24 @@
     <parent link="hand_right_camera_link"/>
     <child link="hand_right_camera_optical_frame"/>
     <!-- <origin xyz="0.00285 0.0 0.0" rpy="0.0 0.0 0.0" /> -->
-    <origin rpy="-1.570796326795 0.0 0.0" xyz="0.0 0.0285 0.0"/>
+    <origin rpy="1.570796326795 0.0 3.14159265359" xyz="0.0 0.0285 0.0"/>
   </joint>
   <link name="hand_right_camera_optical_frame"/>
-  <!-- hand_base -->
   <joint name="hand_left_cmc_joint" type="fixed">
     <parent link="arm_left_wrist_roll_link"/>
     <child link="hand_left_cmc_link"/>
-    <!-- <origin xyz="0.0 ${y_sign * 0.025375} 0.0" rpy="0.0 0.0 0.0" /> -->
     <origin rpy="0.0 1.570796326795 0.0" xyz="0.0 0.025375 0.0"/>
   </joint>
   <link name="hand_left_cmc_link">
     <visual>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/hand_base.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <inertial>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.00852612 0.008875 0.0"/>
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.00852612 0.008875 0.0"/>
       <!-- <mass value="0.1814929213426" /> -->
       <mass value="0.181"/>
       <inertia ixx="0.00016566040083333333" ixy="0.0" ixz="0.0" iyy="0.00023868243749999995" iyz="0.0" izz="0.00027884196333333335"/>
@@ -1561,18 +1559,18 @@
     <child link="hand_left_finger_l_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.002855 0.018025 0.024532"/>
     <axis xyz="0.0 1.0 0.0 "/>
-    <limit effort="0.52" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.5707963267948966" upper="1.5707963267948966" velocity="11.031179004"/>
   </joint>
   <link name="hand_left_finger_l_mcp_link">
     <visual>
-      <origin rpy="-1.570796326795 1.9896753472736668 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 1.9896753472735356 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/switching_gear.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <inertial>
-      <origin rpy="-1.570796326795 1.9896753472736668 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 1.9896753472735356 0.0" xyz="0.0 0.0 0.0"/>
       <!-- <mass value="0.022421331012" /> -->
       <mass value="0.0224"/>
       <inertia ixx="2.050161866666667e-05" ixy="0.0" ixz="0.0" iyy="2.9538599999999995e-05" iyz="0.0" izz="3.4508618666666666e-05"/>
@@ -1583,25 +1581,25 @@
     <child link="hand_left_finger_l_pip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.02125 0.019006 0.040125"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="0.52" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-0.5235987755982988" upper="1.5707963267948966" velocity="11.031179004"/>
   </joint>
   <link name="hand_left_finger_l_pip_link">
     <visual>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/middle_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.01445 0.030375 0.0"/>
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.01445 0.030375 0.0"/>
       <geometry>
         <box size="0.022 0.031 0.030"/>
       </geometry>
     </collision>
     <inertial>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.01445 0.030375 0.0"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} ${y_sign * M_PI/2} 0.0" /> -->
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.01445 0.030375 0.0"/>
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} ${y_sign * pi/2} 0.0" /> -->
       <!-- <mass value="0.036103135757000006" /> -->
       <mass value="0.0361"/>
       <inertia ixx="5.598508333333333e-06" ixy="0.0" ixz="0.0" iyy="4.347041666666666e-06" iyz="0.0" izz="4.347041666666666e-06"/>
@@ -1612,25 +1610,25 @@
     <child link="hand_left_finger_l_dip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 0.05 0.0"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="0.52" lower="-2.0943951023931953" upper="0.5235987755983333" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-2.0943951023931953" upper="0.5235987755982988" velocity="11.031179004"/>
   </joint>
   <link name="hand_left_finger_l_dip_link">
     <visual>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/distal_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.01445 0.032375 -0.001"/>
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.01445 0.032375 -0.001"/>
       <geometry>
         <box size="0.022 0.031 0.035"/>
       </geometry>
     </collision>
     <inertial>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.01445 0.032375 -0.001"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} ${y_sign * M_PI/2} 0.0" /> -->
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.01445 0.032375 -0.001"/>
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} ${y_sign * pi/2} 0.0" /> -->
       <!-- <mass value="0.0371972081495" /> -->
       <mass value="0.0372"/>
       <inertia ixx="6.776599999999999e-06" ixy="0.0" ixz="0.0" iyy="5.297899999999999e-06" iyz="0.0" izz="4.479499999999999e-06"/>
@@ -1643,19 +1641,19 @@
     <child link="hand_left_finger_r_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.002855 0.020025 -0.024532"/>
     <axis xyz="0.0 -1.0 0.0 "/>
-    <limit effort="0.52" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.5707963267948966" upper="1.5707963267948966" velocity="11.031179004"/>
     <mimic joint="hand_left_finger_l_mcp_joint" multiplier="1.0"/>
   </joint>
   <link name="hand_left_finger_r_mcp_link">
     <visual>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/switching_gear_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <inertial>
-      <origin rpy="-1.570796326795 1.9896753472736668 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 1.9896753472735356 0.0" xyz="0.0 0.0 0.0"/>
       <!-- <mass value="0.0216864236256" /> -->
       <mass value="0.0217"/>
       <inertia ixx="1.9860943083333333e-05" ixy="0.0" ixz="0.0" iyy="2.8615518749999994e-05" iyz="0.0" izz="3.343022433333333e-05"/>
@@ -1666,25 +1664,25 @@
     <child link="hand_left_finger_r_pip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.02125 0.01675 -0.040125"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="0.52" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.5707963267948966" upper="0.5235987755982988" velocity="11.031179004"/>
   </joint>
   <link name="hand_left_finger_r_pip_link">
     <visual>
-      <origin rpy="-1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/middle_pharanx_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.01445 0.030375 0.0"/>
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.01445 0.030375 0.0"/>
       <geometry>
         <box size="0.022 0.031 0.030"/>
       </geometry>
     </collision>
     <inertial>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.01445 0.030375 0.0"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} ${-y_sign * M_PI/2} 0.0" /> -->
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.01445 0.030375 0.0"/>
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} ${-y_sign * pi/2} 0.0" /> -->
       <!-- <mass value="0.0361032786215" /> -->
       <mass value="0.0361"/>
       <inertia ixx="5.598508333333333e-06" ixy="0.0" ixz="0.0" iyy="4.163533333333333e-06" iyz="0.0" izz="4.347041666666666e-06"/>
@@ -1695,25 +1693,25 @@
     <child link="hand_left_finger_r_dip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 0.05 0.0"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="0.52" lower="-0.5235987755983333" upper="2.0943951023931953" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-0.5235987755982988" upper="2.0943951023931953" velocity="11.031179004"/>
   </joint>
   <link name="hand_left_finger_r_dip_link">
     <visual>
-      <origin rpy="-1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/distal_pharanx_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.01445 0.032375 0.001"/>
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.01445 0.032375 0.001"/>
       <geometry>
         <box size="0.022 0.031 0.035"/>
       </geometry>
     </collision>
     <inertial>
-      <origin rpy="-1.570796326795 1.570796326795 0.0" xyz="0.01445 0.032375 0.001"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} ${-y_sign * M_PI/2} 0.0" /> -->
+      <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.01445 0.032375 0.001"/>
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} ${-y_sign * pi/2} 0.0" /> -->
       <!-- <mass value="0.0371997477059" /> -->
       <mass value="0.0372"/>
       <inertia ixx="6.776599999999999e-06" ixy="0.0" ixz="0.0" iyy="5.297899999999999e-06" iyz="0.0" izz="4.479499999999999e-06"/>
@@ -1725,11 +1723,11 @@
     <child link="hand_left_finger_c_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.036751 0.036625 0.01455 "/>
     <axis xyz="0.0 0.0 1.0 "/>
-    <limit effort="0.52" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031"/>
+    <limit effort="0.52" lower="-1.5707963267948966" upper="0.5235987755982988" velocity="11.031"/>
   </joint>
   <link name="hand_left_finger_c_mcp_link">
     <visual>
-      <origin rpy="-1.570796326795 0.0 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 0.0 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/thumb_middle_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
@@ -1743,7 +1741,7 @@
     </collision>
     <inertial>
       <origin rpy="0.0 0.0 0.0" xyz="-0.001 0.032375 -0.01445"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} 0.0 0.0" /> -->
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} 0.0 0.0" /> -->
       <!-- <mass value="0.0377428526807" /> -->
       <mass value="0.0377"/>
       <inertia ixx="6.650908333333333e-06" ixy="0.0" ixz="0.0" iyy="5.152333333333332e-06" iyz="0.0" izz="4.5397083333333324e-06"/>
@@ -1754,30 +1752,48 @@
     <child link="hand_left_finger_c_ip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 0.05 0.0"/>
     <axis xyz="0.0 0.0 1.0 "/>
-    <limit effort="0.52" lower="-0.5235987755983333" upper="2.0943951023931953" velocity="11.031"/>
+    <limit effort="0.52" lower="-0.5235987755982988" upper="2.0943951023931953" velocity="11.031"/>
   </joint>
   <link name="hand_left_finger_c_ip_link">
     <visual>
-      <origin rpy="-1.570796326795 0.0 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="-1.5707963267948966 0.0 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/thumb_distal_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <collision>
-      <origin rrpy="-1.570796326795 1.570796326795 0.0" xyz="-0.001 0.034375 -0.01445"/>
+      <origin rpy="0.0 0.0 0.0" xyz="-0.001 0.034375 -0.01445"/>
       <geometry>
         <box size="0.022 0.031 0.0334"/>
       </geometry>
     </collision>
     <inertial>
-      <origin rrpy="-1.570796326795 1.570796326795 0.0" xyz="-0.001 0.034375 -0.01445"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} 0.0 0.0" /> -->
+      <origin rpy="0.0 0.0 0.0" xyz="-0.001 0.034375 -0.01445"/>
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} 0.0 0.0" /> -->
       <!-- <mass value="0.017059696584599996" /> -->
       <mass value="0.0171"/>
       <inertia ixx="2.959098e-06" ixy="0.0" ixz="0.0" iyy="2.279373e-06" iyz="0.0" izz="2.059125e-06"/>
     </inertial>
   </link>
+  <joint name="hand_left_finger_l_tip_joint" type="fixed">
+    <parent link="hand_left_finger_l_dip_link"/>
+    <child link="hand_left_finger_l_tip_link"/>
+    <origin rpy="0.0 0.0 0.0" xyz="0.01445 0.05 -0.001"/>
+  </joint>
+  <link name="hand_left_finger_l_tip_link"/>
+  <joint name="hand_left_finger_r_tip_joint" type="fixed">
+    <parent link="hand_left_finger_r_dip_link"/>
+    <child link="hand_left_finger_r_tip_link"/>
+    <origin rpy="0.0 0.0 0.0" xyz="0.01445 0.05 0.001"/>
+  </joint>
+  <link name="hand_left_finger_r_tip_link"/>
+  <joint name="hand_left_finger_c_tip_joint" type="fixed">
+    <parent link="hand_left_finger_c_ip_link"/>
+    <child link="hand_left_finger_c_tip_link"/>
+    <origin rpy="0.0 0.0 0.0" xyz="-0.001 0.05 -0.01445"/>
+  </joint>
+  <link name="hand_left_finger_c_tip_link"/>
   <transmission name="hand_left_finger_l_mcp_joint_transmission">
     <type>transmission_interface/SimpleTransmission</type>
     <joint name="hand_left_finger_l_mcp_joint">
@@ -1850,23 +1866,21 @@
       <mechanicalReduction>1</mechanicalReduction>
     </actuator>
   </transmission>
-  <!-- hand_base -->
   <joint name="hand_right_cmc_joint" type="fixed">
     <parent link="arm_right_wrist_roll_link"/>
     <child link="hand_right_cmc_link"/>
-    <!-- <origin xyz="0.0 ${y_sign * 0.025375} 0.0" rpy="0.0 0.0 0.0" /> -->
     <origin rpy="0.0 1.570796326795 0.0" xyz="0.0 -0.025375 0.0"/>
   </joint>
   <link name="hand_right_cmc_link">
     <visual>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/hand_base.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <inertial>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.00852612 -0.008875 0.0"/>
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.00852612 -0.008875 0.0"/>
       <!-- <mass value="0.1814929213426" /> -->
       <mass value="0.181"/>
       <inertia ixx="0.00016566040083333333" ixy="0.0" ixz="0.0" iyy="0.00023868243749999995" iyz="0.0" izz="0.00027884196333333335"/>
@@ -1878,18 +1892,18 @@
     <child link="hand_right_finger_l_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.002855 -0.018025 -0.024532"/>
     <axis xyz="0.0 1.0 0.0 "/>
-    <limit effort="0.52" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.5707963267948966" upper="1.5707963267948966" velocity="11.031179004"/>
   </joint>
   <link name="hand_right_finger_l_mcp_link">
     <visual>
-      <origin rpy="1.570796326795 -1.9896753472736668 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 -1.9896753472735356 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/switching_gear.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <inertial>
-      <origin rpy="1.570796326795 -1.9896753472736668 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 -1.9896753472735356 0.0" xyz="0.0 0.0 0.0"/>
       <!-- <mass value="0.022421331012" /> -->
       <mass value="0.0224"/>
       <inertia ixx="2.050161866666667e-05" ixy="0.0" ixz="0.0" iyy="2.9538599999999995e-05" iyz="0.0" izz="3.4508618666666666e-05"/>
@@ -1900,25 +1914,25 @@
     <child link="hand_right_finger_l_pip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.02125 -0.019006 -0.040125"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="0.52" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-0.5235987755982988" upper="1.5707963267948966" velocity="11.031179004"/>
   </joint>
   <link name="hand_right_finger_l_pip_link">
     <visual>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/middle_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.01445 -0.030375 0.0"/>
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.01445 -0.030375 0.0"/>
       <geometry>
         <box size="0.022 0.031 0.030"/>
       </geometry>
     </collision>
     <inertial>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.01445 -0.030375 0.0"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} ${y_sign * M_PI/2} 0.0" /> -->
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.01445 -0.030375 0.0"/>
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} ${y_sign * pi/2} 0.0" /> -->
       <!-- <mass value="0.036103135757000006" /> -->
       <mass value="0.0361"/>
       <inertia ixx="5.598508333333333e-06" ixy="0.0" ixz="0.0" iyy="4.347041666666666e-06" iyz="0.0" izz="4.347041666666666e-06"/>
@@ -1929,25 +1943,25 @@
     <child link="hand_right_finger_l_dip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 -0.05 0.0"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="0.52" lower="-2.0943951023931953" upper="0.5235987755983333" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-2.0943951023931953" upper="0.5235987755982988" velocity="11.031179004"/>
   </joint>
   <link name="hand_right_finger_l_dip_link">
     <visual>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/distal_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.01445 -0.032375 0.001"/>
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.01445 -0.032375 0.001"/>
       <geometry>
         <box size="0.022 0.031 0.035"/>
       </geometry>
     </collision>
     <inertial>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.01445 -0.032375 0.001"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} ${y_sign * M_PI/2} 0.0" /> -->
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.01445 -0.032375 0.001"/>
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} ${y_sign * pi/2} 0.0" /> -->
       <!-- <mass value="0.0371972081495" /> -->
       <mass value="0.0372"/>
       <inertia ixx="6.776599999999999e-06" ixy="0.0" ixz="0.0" iyy="5.297899999999999e-06" iyz="0.0" izz="4.479499999999999e-06"/>
@@ -1960,19 +1974,19 @@
     <child link="hand_right_finger_r_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.002855 -0.020025 0.024532"/>
     <axis xyz="0.0 -1.0 0.0 "/>
-    <limit effort="0.52" lower="-1.570796326795" upper="1.570796326795" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.5707963267948966" upper="1.5707963267948966" velocity="11.031179004"/>
     <mimic joint="hand_right_finger_l_mcp_joint" multiplier="1.0"/>
   </joint>
   <link name="hand_right_finger_r_mcp_link">
     <visual>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/switching_gear_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <inertial>
-      <origin rpy="1.570796326795 -1.9896753472736668 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 -1.9896753472735356 0.0" xyz="0.0 0.0 0.0"/>
       <!-- <mass value="0.0216864236256" /> -->
       <mass value="0.0217"/>
       <inertia ixx="1.9860943083333333e-05" ixy="0.0" ixz="0.0" iyy="2.8615518749999994e-05" iyz="0.0" izz="3.343022433333333e-05"/>
@@ -1983,25 +1997,25 @@
     <child link="hand_right_finger_r_pip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="-0.02125 -0.01675 0.040125"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="0.52" lower="-1.570796326795" upper="0.5235987755983333" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-1.5707963267948966" upper="0.5235987755982988" velocity="11.031179004"/>
   </joint>
   <link name="hand_right_finger_r_pip_link">
     <visual>
-      <origin rpy="1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/middle_pharanx_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.01445 -0.030375 0.0"/>
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.01445 -0.030375 0.0"/>
       <geometry>
         <box size="0.022 0.031 0.030"/>
       </geometry>
     </collision>
     <inertial>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.01445 -0.030375 0.0"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} ${-y_sign * M_PI/2} 0.0" /> -->
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.01445 -0.030375 0.0"/>
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} ${-y_sign * pi/2} 0.0" /> -->
       <!-- <mass value="0.0361032786215" /> -->
       <mass value="0.0361"/>
       <inertia ixx="5.598508333333333e-06" ixy="0.0" ixz="0.0" iyy="4.163533333333333e-06" iyz="0.0" izz="4.347041666666666e-06"/>
@@ -2012,25 +2026,25 @@
     <child link="hand_right_finger_r_dip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 -0.05 0.0"/>
     <axis xyz="1.0 0.0 0.0 "/>
-    <limit effort="0.52" lower="-0.5235987755983333" upper="2.0943951023931953" velocity="11.031179004"/>
+    <limit effort="0.52" lower="-0.5235987755982988" upper="2.0943951023931953" velocity="11.031179004"/>
   </joint>
   <link name="hand_right_finger_r_dip_link">
     <visual>
-      <origin rpy="1.570796326795 1.570796326795 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/distal_pharanx_m.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.01445 -0.032375 -0.001"/>
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.01445 -0.032375 -0.001"/>
       <geometry>
         <box size="0.022 0.031 0.035"/>
       </geometry>
     </collision>
     <inertial>
-      <origin rpy="1.570796326795 -1.570796326795 0.0" xyz="0.01445 -0.032375 -0.001"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} ${-y_sign * M_PI/2} 0.0" /> -->
+      <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.01445 -0.032375 -0.001"/>
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} ${-y_sign * pi/2} 0.0" /> -->
       <!-- <mass value="0.0371997477059" /> -->
       <mass value="0.0372"/>
       <inertia ixx="6.776599999999999e-06" ixy="0.0" ixz="0.0" iyy="5.297899999999999e-06" iyz="0.0" izz="4.479499999999999e-06"/>
@@ -2042,11 +2056,11 @@
     <child link="hand_right_finger_c_mcp_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.036751 -0.036625 -0.01455 "/>
     <axis xyz="0.0 0.0 1.0 "/>
-    <limit effort="0.52" lower="-0.5235987755983333" upper="1.570796326795" velocity="11.031"/>
+    <limit effort="0.52" lower="-0.5235987755982988" upper="1.5707963267948966" velocity="11.031"/>
   </joint>
   <link name="hand_right_finger_c_mcp_link">
     <visual>
-      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 0.0 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/thumb_middle_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
@@ -2060,7 +2074,7 @@
     </collision>
     <inertial>
       <origin rpy="0.0 0.0 0.0" xyz="-0.001 -0.032375 0.01445"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} 0.0 0.0" /> -->
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} 0.0 0.0" /> -->
       <!-- <mass value="0.0377428526807" /> -->
       <mass value="0.0377"/>
       <inertia ixx="6.650908333333333e-06" ixy="0.0" ixz="0.0" iyy="5.152333333333332e-06" iyz="0.0" izz="4.5397083333333324e-06"/>
@@ -2071,30 +2085,48 @@
     <child link="hand_right_finger_c_ip_link"/>
     <origin rpy="0.0 0.0 0.0" xyz="0.0 -0.05 0.0"/>
     <axis xyz="0.0 0.0 1.0 "/>
-    <limit effort="0.52" lower="-2.0943951023931953" upper="0.5235987755983333" velocity="11.031"/>
+    <limit effort="0.52" lower="-2.0943951023931953" upper="0.5235987755982988" velocity="11.031"/>
   </joint>
   <link name="hand_right_finger_c_ip_link">
     <visual>
-      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="1.5707963267948966 0.0 0.0" xyz="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="package://en02_op_description/meshes/thumb_distal_pharanx.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="black"/>
     </visual>
     <collision>
-      <origin rrpy="1.570796326795 -1.570796326795 0.0" xyz="-0.001 -0.034375 0.01445"/>
+      <origin rpy="0.0 0.0 0.0" xyz="-0.001 -0.034375 0.01445"/>
       <geometry>
         <box size="0.022 0.031 0.0334"/>
       </geometry>
     </collision>
     <inertial>
-      <origin rrpy="1.570796326795 -1.570796326795 0.0" xyz="-0.001 -0.034375 0.01445"/>
-      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * M_PI/2} 0.0 0.0" /> -->
+      <origin rpy="0.0 0.0 0.0" xyz="-0.001 -0.034375 0.01445"/>
+      <!-- <origin xyz="0.0 0.0 0.0" rpy="${-y_sign * pi/2} 0.0 0.0" /> -->
       <!-- <mass value="0.017059696584599996" /> -->
       <mass value="0.0171"/>
       <inertia ixx="2.959098e-06" ixy="0.0" ixz="0.0" iyy="2.279373e-06" iyz="0.0" izz="2.059125e-06"/>
     </inertial>
   </link>
+  <joint name="hand_right_finger_l_tip_joint" type="fixed">
+    <parent link="hand_right_finger_l_dip_link"/>
+    <child link="hand_right_finger_l_tip_link"/>
+    <origin rpy="0.0 0.0 0.0" xyz="0.01445 -0.05 0.001"/>
+  </joint>
+  <link name="hand_right_finger_l_tip_link"/>
+  <joint name="hand_right_finger_r_tip_joint" type="fixed">
+    <parent link="hand_right_finger_r_dip_link"/>
+    <child link="hand_right_finger_r_tip_link"/>
+    <origin rpy="0.0 0.0 0.0" xyz="0.01445 -0.05 -0.001"/>
+  </joint>
+  <link name="hand_right_finger_r_tip_link"/>
+  <joint name="hand_right_finger_c_tip_joint" type="fixed">
+    <parent link="hand_right_finger_c_ip_link"/>
+    <child link="hand_right_finger_c_tip_link"/>
+    <origin rpy="0.0 0.0 0.0" xyz="-0.001 -0.05 0.01445"/>
+  </joint>
+  <link name="hand_right_finger_c_tip_link"/>
   <transmission name="hand_right_finger_l_mcp_joint_transmission">
     <type>transmission_interface/SimpleTransmission</type>
     <joint name="hand_right_finger_l_mcp_joint">
@@ -2811,8 +2843,8 @@
     </hardware>
     <joint name="hand_left_finger_l_mcp_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
-        <param name="max">1.570796326795</param>
+        <param name="min">-1.5707963267948966</param>
+        <param name="max">1.5707963267948966</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2829,8 +2861,8 @@
     </joint>
     <joint name="hand_left_finger_l_pip_joint">
       <command_interface name="position">
-        <param name="min">-0.5235987755983333</param>
-        <param name="max">1.570796326795</param>
+        <param name="min">-0.5235987755982988</param>
+        <param name="max">1.5707963267948966</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2841,7 +2873,7 @@
     <joint name="hand_left_finger_l_dip_joint">
       <command_interface name="position">
         <param name="min">-2.0943951023931953</param>
-        <param name="max">0.5235987755983333</param>
+        <param name="max">0.5235987755982988</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2851,8 +2883,8 @@
     </joint>
     <joint name="hand_left_finger_c_mcp_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
-        <param name="max">0.5235987755983333</param>
+        <param name="min">-1.5707963267948966</param>
+        <param name="max">0.5235987755982988</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2862,7 +2894,7 @@
     </joint>
     <joint name="hand_left_finger_c_ip_joint">
       <command_interface name="position">
-        <param name="min">-0.5235987755983333</param>
+        <param name="min">-0.5235987755982988</param>
         <param name="max">2.0943951023931953</param>
       </command_interface>
       <state_interface name="position">
@@ -2873,8 +2905,8 @@
     </joint>
     <joint name="hand_left_finger_r_pip_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
-        <param name="max">0.5235987755983333</param>
+        <param name="min">-1.5707963267948966</param>
+        <param name="max">0.5235987755982988</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2884,7 +2916,7 @@
     </joint>
     <joint name="hand_left_finger_r_dip_joint">
       <command_interface name="position">
-        <param name="min">-0.5235987755983333</param>
+        <param name="min">-0.5235987755982988</param>
         <param name="max">2.0943951023931953</param>
       </command_interface>
       <state_interface name="position">
@@ -2895,8 +2927,8 @@
     </joint>
     <joint name="hand_right_finger_l_mcp_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
-        <param name="max">1.570796326795</param>
+        <param name="min">-1.5707963267948966</param>
+        <param name="max">1.5707963267948966</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2913,8 +2945,8 @@
     </joint>
     <joint name="hand_right_finger_l_pip_joint">
       <command_interface name="position">
-        <param name="min">-0.5235987755983333</param>
-        <param name="max">1.570796326795</param>
+        <param name="min">-0.5235987755982988</param>
+        <param name="max">1.5707963267948966</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2925,7 +2957,7 @@
     <joint name="hand_right_finger_l_dip_joint">
       <command_interface name="position">
         <param name="min">-2.0943951023931953</param>
-        <param name="max">0.5235987755983333</param>
+        <param name="max">0.5235987755982988</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2935,8 +2967,8 @@
     </joint>
     <joint name="hand_right_finger_c_mcp_joint">
       <command_interface name="position">
-        <param name="min">-0.5235987755983333</param>
-        <param name="max">1.570796326795</param>
+        <param name="min">-0.5235987755982988</param>
+        <param name="max">1.5707963267948966</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2947,7 +2979,7 @@
     <joint name="hand_right_finger_c_ip_joint">
       <command_interface name="position">
         <param name="min">-2.0943951023931953</param>
-        <param name="max">0.5235987755983333</param>
+        <param name="max">0.5235987755982988</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2957,8 +2989,8 @@
     </joint>
     <joint name="hand_right_finger_r_pip_joint">
       <command_interface name="position">
-        <param name="min">-1.570796326795</param>
-        <param name="max">0.5235987755983333</param>
+        <param name="min">-1.5707963267948966</param>
+        <param name="max">0.5235987755982988</param>
       </command_interface>
       <state_interface name="position">
         <param name="initial_value">0.0</param>
@@ -2968,7 +3000,7 @@
     </joint>
     <joint name="hand_right_finger_r_dip_joint">
       <command_interface name="position">
-        <param name="min">-0.5235987755983333</param>
+        <param name="min">-0.5235987755982988</param>
         <param name="max">2.0943951023931953</param>
       </command_interface>
       <state_interface name="position">
@@ -3017,9 +3049,12 @@
       <param name="motor_id">1</param>
       <param name="motor_type">m3508</param>
       <param name="invert_rotation">true</param>
-      <param name="velocity_kp">0.75</param>
-      <param name="velocity_ki">1.0</param>
-      <param name="velocity_kd">0.001</param>
+      <param name="velocity_kp">0.5</param>
+      <param name="velocity_ki">3.0</param>
+      <param name="velocity_kd">0.0</param>
+      <param name="velocity_i_decay_tau">0.15</param>
+      <param name="velocity_lpf_hz">0.0</param>
+      <param name="max_current">10.0</param>
       <command_interface name="velocity">
         <param name="min">-10</param>
         <param name="max">10</param>
@@ -3033,9 +3068,12 @@
       <param name="motor_id">2</param>
       <param name="motor_type">m3508</param>
       <param name="invert_rotation">false</param>
-      <param name="velocity_kp">0.75</param>
-      <param name="velocity_ki">1.0</param>
-      <param name="velocity_kd">0.001</param>
+      <param name="velocity_kp">0.5</param>
+      <param name="velocity_ki">3.0</param>
+      <param name="velocity_kd">0.0</param>
+      <param name="velocity_i_decay_tau">0.15</param>
+      <param name="velocity_lpf_hz">0.0</param>
+      <param name="max_current">10.0</param>
       <command_interface name="velocity">
         <param name="min">-10</param>
         <param name="max">10</param>
@@ -3049,9 +3087,12 @@
       <param name="motor_id">3</param>
       <param name="motor_type">m3508</param>
       <param name="invert_rotation">true</param>
-      <param name="velocity_kp">0.75</param>
-      <param name="velocity_ki">1.0</param>
-      <param name="velocity_kd">0.001</param>
+      <param name="velocity_kp">0.5</param>
+      <param name="velocity_ki">3.0</param>
+      <param name="velocity_kd">0.0</param>
+      <param name="velocity_i_decay_tau">0.15</param>
+      <param name="velocity_lpf_hz">0.0</param>
+      <param name="max_current">10.0</param>
       <command_interface name="velocity">
         <param name="min">-10</param>
         <param name="max">10</param>
@@ -3065,9 +3106,12 @@
       <param name="motor_id">4</param>
       <param name="motor_type">m3508</param>
       <param name="invert_rotation">false</param>
-      <param name="velocity_kp">0.75</param>
-      <param name="velocity_ki">1.0</param>
-      <param name="velocity_kd">0.001</param>
+      <param name="velocity_kp">0.5</param>
+      <param name="velocity_ki">3.0</param>
+      <param name="velocity_kd">0.0</param>
+      <param name="velocity_i_decay_tau">0.15</param>
+      <param name="velocity_lpf_hz">0.0</param>
+      <param name="max_current">10.0</param>
       <command_interface name="velocity">
         <param name="min">-10</param>
         <param name="max">10</param>
@@ -3163,7 +3207,8 @@
   </gazebo>
   <gazebo reference="hand_left_camera_optical_frame">
     <sensor name="hand_left_camera_color" type="camera">
-      <pose>0 0 0 1.570796326795 -1.570796326795 3.14159265359</pose>
+      <!-- optical frame (z forward, y down) to the gz camera (x forward, z up) -->
+      <pose>0 0 0 1.570796326795 -1.570796326795 0</pose>
       <gz_frame_id>hand_left_camera_optical_frame</gz_frame_id>
       <topic>sobit_home/hand_left_camera/color</topic>
       <always_on>1</always_on>
@@ -3179,22 +3224,22 @@
         </image>
         <!-- Calibrated K (hand_left_cam_info.yaml) off: gz renders blocky noise with a custom <lens> -->
         <!-- <lens>
-              <intrinsics>
-                <fx>242.22058</fx>
-                <fy>243.31355</fy>
-                <cx>322.72581</cx>
-                <cy>216.81771</cy>
-                <s>0</s>
-              </intrinsics>
-              <projection>
-                <p_fx>242.22058</p_fx>
-                <p_fy>243.31355</p_fy>
-                <p_cx>322.72581</p_cx>
-                <p_cy>216.81771</p_cy>
-                <tx>0</tx>
-                <ty>0</ty>
-              </projection>
-            </lens> -->
+                <intrinsics>
+                  <fx>242.22058</fx>
+                  <fy>243.31355</fy>
+                  <cx>322.72581</cx>
+                  <cy>216.81771</cy>
+                  <s>0</s>
+                </intrinsics>
+                <projection>
+                  <p_fx>242.22058</p_fx>
+                  <p_fy>243.31355</p_fy>
+                  <p_cx>322.72581</p_cx>
+                  <p_cy>216.81771</p_cy>
+                  <tx>0</tx>
+                  <ty>0</ty>
+                </projection>
+              </lens> -->
         <clip>
           <near>0.01</near>
           <!-- <far>10</far> -->
@@ -3204,7 +3249,8 @@
   </gazebo>
   <gazebo reference="hand_right_camera_optical_frame">
     <sensor name="hand_right_camera_color" type="camera">
-      <pose>0 0 0 1.570796326795 -1.570796326795 3.14159265359</pose>
+      <!-- optical frame (z forward, y down) to the gz camera (x forward, z up) -->
+      <pose>0 0 0 1.570796326795 -1.570796326795 0</pose>
       <gz_frame_id>hand_right_camera_optical_frame</gz_frame_id>
       <topic>sobit_home/hand_right_camera/color</topic>
       <always_on>1</always_on>
@@ -3220,22 +3266,22 @@
         </image>
         <!-- Calibrated K (hand_right_cam_info.yaml) off: gz renders blocky noise with a custom <lens> -->
         <!-- <lens>
-              <intrinsics>
-                <fx>239.59393</fx>
-                <fy>239.9392</fy>
-                <cx>298.30787</cx>
-                <cy>250.48436</cy>
-                <s>0</s>
-              </intrinsics>
-              <projection>
-                <p_fx>239.59393</p_fx>
-                <p_fy>239.9392</p_fy>
-                <p_cx>298.30787</p_cx>
-                <p_cy>250.48436</p_cy>
-                <tx>0</tx>
-                <ty>0</ty>
-              </projection>
-            </lens> -->
+                <intrinsics>
+                  <fx>239.59393</fx>
+                  <fy>239.9392</fy>
+                  <cx>298.30787</cx>
+                  <cy>250.48436</cy>
+                  <s>0</s>
+                </intrinsics>
+                <projection>
+                  <p_fx>239.59393</p_fx>
+                  <p_fy>239.9392</p_fy>
+                  <p_cx>298.30787</p_cx>
+                  <p_cy>250.48436</p_cy>
+                  <tx>0</tx>
+                  <ty>0</ty>
+                </projection>
+              </lens> -->
         <clip>
           <near>0.01</near>
           <!-- <far>10</far> -->
