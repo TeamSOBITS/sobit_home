@@ -31,9 +31,6 @@ def module_arguments(sim):
                               description='Left end effector: en02_op | yubi | none'),
         DeclareLaunchArgument('hand_right_type', default_value='en02_op', choices=HAND_TYPES,
                               description='Right end effector: en02_op | yubi | none'),
-        DeclareLaunchArgument('fix_base', default_value='false', choices=['true', 'false'],
-                              description='Isaac only: weld the base to the world (robot spawned at the '
-                                          'origin), for manipulation tests against fixed-base references'),
         DeclareLaunchArgument('yubi_model', default_value='lab', choices=YUBI_MODELS,
                               description='YUBI build for hand_*_type:=yubi: lab (YUBI4SOBIT_HOME) | official '
                                           '(AIRoA yubi-real2sim); same link and joint names'),
@@ -76,13 +73,10 @@ def isaac_robot_usd(context, root):
     if sl.arg(context, 'yubi_model') == 'official':
         hands = ['yubi_official' if h == 'yubi' else h for h in hands]
     usd = sl.robot_asset(context, root, 'usd')
-    # fix_base: a selection layer with the base welded to the world, made per combination by
-    # urdf2usd_ros export_end_effectors.py (make_fixed_base_selection.py)
-    fixed = '_fixed' if sl.is_true(sl.arg(context, 'fix_base')) else ''
-    if hands == ['en02_op', 'en02_op'] and not fixed:
+    if hands == ['en02_op', 'en02_op']:
         return usd
     name = sl.arg(context, 'robot_name')
-    return os.path.join(os.path.dirname(usd) + '_ee', name, 'select', f"{name}_{'_'.join(hands)}{fixed}.usda")
+    return os.path.join(os.path.dirname(usd) + '_ee', name, 'select', f"{name}_{'_'.join(hands)}.usda")
 
 
 def isaac_graphs_off(context):
