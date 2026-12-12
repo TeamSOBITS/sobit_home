@@ -5,6 +5,7 @@
        xmlns:xacro="http://ros.org/wiki/xacro">
   <xacro:include filename="$(find yubi_description)/urdf/yubi_${yubi_model}.macro.xacro" />
   <xacro:include filename="$(find yubi_description)/urdf/yubi.ros2_control.xacro" />
+  <xacro:include filename="$(find yubi_description)/urdf/yubi_frames.xacro" />
 
   <!-- flange_sobit_home: PLA disc on the wrist servo horn (arm_*_wrist_roll_link origin = horn face);
        made with the lab gripper meshes by tools/yubi_meshes_from_onshape.py -->
@@ -18,11 +19,9 @@
   <xacro:property name="yubi_root_z"           value="-0.0014" />
   <!-- Roll of the gripper about the roll axis at wrist_roll = 0 (camera side toward +x of the wrist link) -->
   <xacro:property name="yubi_mount_roll"       value="0.0" />
-  <xacro:property name="yubi_cam_optical_rpy"  value="${-M_PI/2} 0.0 ${-M_PI/2}" />
 
   <xacro:macro name="yubi_end_effector" params="position parent">
     <xacro:property name="y_sign" value="${1.0 if position == 'left' else -1.0}" />
-    <xacro:property name="f" value="${yubi_frames[position]}" />
 
     <joint name="hand_${position}_connector_joint" type="fixed">
       <parent link="${parent}" />
@@ -65,26 +64,7 @@
       <origin xyz="${yubi_root_x} 0.0 ${yubi_root_z}" rpy="${yubi_mount_roll} 0.0 0.0" />
     </joint>
 
-    <!-- Same frame names as the EN02-OP wrist camera, so topics and configs stay valid -->
-    <joint name="hand_${position}_camera_joint" type="fixed">
-      <parent link="${position}_hand_cam_link" />
-      <child link="hand_${position}_camera_link" />
-      <origin xyz="${f['cam_xyz']}" rpy="${f['cam_rpy']}" />
-    </joint>
-    <link name="hand_${position}_camera_link" />
-
-    <joint name="hand_${position}_camera_optical_joint" type="fixed">
-      <parent link="hand_${position}_camera_link" />
-      <child link="hand_${position}_camera_optical_frame" />
-      <origin xyz="0.0 0.0 0.0" rpy="${yubi_cam_optical_rpy}" />
-    </joint>
-    <link name="hand_${position}_camera_optical_frame" />
-
-    <joint name="hand_${position}_end_effector_joint" type="fixed">
-      <parent link="${position}_hand_root" />
-      <child link="hand_${position}_end_effector_link" />
-      <origin xyz="${f['tcp_xyz']}" rpy="0.0 0.0 0.0" />
-    </joint>
-    <link name="hand_${position}_end_effector_link" />
+    <!-- wrist camera and TCP frames (same names as with the EN02-OP) -->
+    <xacro:yubi_frames_links side="${position}" />
   </xacro:macro>
 </robot>
