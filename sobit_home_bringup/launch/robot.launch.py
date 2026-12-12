@@ -1209,12 +1209,22 @@ def launch_gz(context, *args, **kwargs):
                 on_start=[control_node],
             )
         )
-        delayed_joint_state_broadcaster_real = RegisterEventHandler(
-            event_handler=OnProcessStart(
-                target_action=control_node,
-                on_start=[joint_state_broadcaster],
+        if simulator == 'mujoco':
+            # the hardware connects only once the robot is spawned: spawners started earlier fail to configure
+            hardware_ready = sim_launch.wait_hardware_active(robot_name)
+            delayed_joint_state_broadcaster_real = GroupAction([
+                RegisterEventHandler(OnProcessStart(target_action=control_node, on_start=[hardware_ready])),
+                RegisterEventHandler(OnProcessExit(
+                    target_action=hardware_ready,
+                    on_exit=lambda event, _: [joint_state_broadcaster] if event.returncode == 0 else [])),
+            ])
+        else:
+            delayed_joint_state_broadcaster_real = RegisterEventHandler(
+                event_handler=OnProcessStart(
+                    target_action=control_node,
+                    on_start=[joint_state_broadcaster],
+                )
             )
-        )
         delayed_controllers_real = RegisterEventHandler(
             event_handler=OnProcessExit(
                 target_action=joint_state_broadcaster,

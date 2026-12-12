@@ -3,8 +3,6 @@
 The arguments common to all robots (robot_name, world_model, spawn pose, enable_viz, ...) come from
 sobits_sim_worlds.sim_launch.common_arguments; sim is gz | isaac | mujoco | real.
 """
-import os
-
 from launch.actions import DeclareLaunchArgument
 
 from sobits_sim_worlds import sim_launch as sl
@@ -64,19 +62,14 @@ def module_arguments(sim):
     return args
 
 
-# ---------------------------------------------------------------- Isaac Sim (sobits_sim_worlds.sim_launch)
+# ---------------------------------------------------------------- simulators (sobits_sim_worlds.sim_launch)
 
-def isaac_robot_usd(context, root):
-    """End effectors are variants of one robot USD; a selection layer picks them and their controllers."""
-    hands = [sl.arg(context, f'hand_{side}_type') for side in ('left', 'right')]
-    # the official YUBI build is its own end-effector variant (yubi_official) of the same export
-    if sl.arg(context, 'yubi_model') == 'official':
-        hands = ['yubi_official' if h == 'yubi' else h for h in hands]
-    usd = sl.robot_asset(context, root, 'usd')
-    if hands == ['en02_op', 'en02_op']:
-        return usd
-    name = sl.arg(context, 'robot_name')
-    return os.path.join(os.path.dirname(usd) + '_ee', name, 'select', f"{name}_{'_'.join(hands)}.usda")
+def end_effectors(context):
+    """Hands composed onto the hand-less export at launch (Isaac and MuJoCo); the official YUBI build is its own
+    end-effector type (yubi_official)."""
+    official = sl.arg(context, 'yubi_model') == 'official'
+    types = {f'hand_{side}': sl.arg(context, f'hand_{side}_type') for side in ('left', 'right')}
+    return {m: ('yubi_official' if t == 'yubi' and official else t) for m, t in types.items()}
 
 
 def isaac_graphs_off(context):
