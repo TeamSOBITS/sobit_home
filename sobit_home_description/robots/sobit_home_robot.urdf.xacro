@@ -171,7 +171,7 @@
     <xacro:yubi_end_effector position="right" parent="arm_right_wrist_roll_link" />
   </xacro:if>
 
-  <!-- EE frames: wrist_roll_link exists (real or stub) for every arm/hand combination. -->
+  <!-- EE frame of an arm without a hand (MoveIt's arm groups end there); hands bring their own TCP -->
   <xacro:macro name="end_effector" params="position y_sign">
     <joint name="hand_${position}_end_effector_joint" type="fixed">
       <origin xyz="0.0 ${y_sign*0.13} 0.0" rpy="${y_sign * M_PI/2} 0.0 ${y_sign * M_PI/2}"/>
@@ -180,13 +180,12 @@
     </joint>
     <link name="hand_${position}_end_effector_link"/>
   </xacro:macro>
-  <!-- yubi_end_effector brings its own EE frame at the grasp centre -->
-  <xacro:unless value="${hand_left_type == 'yubi'}">
+  <xacro:if value="${not en02_op_left and hand_left_type != 'yubi'}">
     <xacro:end_effector position="left"  y_sign="1.0" />
-  </xacro:unless>
-  <xacro:unless value="${hand_right_type == 'yubi'}">
+  </xacro:if>
+  <xacro:if value="${not en02_op_right and hand_right_type != 'yubi'}">
     <xacro:end_effector position="right" y_sign="-1.0" />
-  </xacro:unless>
+  </xacro:if>
 
   <xacro:if value="${ $(arg enable_head) }">
     <xacro:head  prefix="head"  parent="body_lift_link" /> 

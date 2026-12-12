@@ -2170,15 +2170,15 @@
   </joint>
   <link name="hand_right_camera_optical_frame"/>
   <joint name="hand_left_end_effector_joint" type="fixed">
-    <origin rpy="1.570796326795 0.0 1.570796326795" xyz="0.0 0.13 0.0"/>
-    <parent link="arm_left_wrist_roll_link"/>
+    <parent link="hand_left_cmc_link"/>
     <child link="hand_left_end_effector_link"/>
+    <origin rpy="0.0 0.0 1.5707963267948966" xyz="-0.0113 0.1157 0.0"/>
   </joint>
   <link name="hand_left_end_effector_link"/>
   <joint name="hand_right_end_effector_joint" type="fixed">
-    <origin rpy="-1.570796326795 0.0 -1.570796326795" xyz="0.0 -0.13 0.0"/>
-    <parent link="arm_right_wrist_roll_link"/>
+    <parent link="hand_right_cmc_link"/>
     <child link="hand_right_end_effector_link"/>
+    <origin rpy="0.0 0.0 -1.5707963267948966" xyz="-0.0113 -0.1157 0.0"/>
   </joint>
   <link name="hand_right_end_effector_link"/>
   <joint name="head_base_joint" type="fixed">
