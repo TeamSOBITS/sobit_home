@@ -1049,9 +1049,9 @@
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="0.0 1.570796326795 1.570796326795" xyz="0.00852612 0.02125 0.0"/>
+      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.007 0.0"/>
       <geometry>
-        <box size="0.108 0.0826 0.0325"/>
+        <cylinder length="0.014" radius="0.0175"/>
       </geometry>
     </collision>
     <inertial>
@@ -1337,9 +1337,9 @@
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="0.0 -1.570796326795 -1.570796326795" xyz="0.00852612 -0.02125 0.0"/>
+      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 -0.007 0.0"/>
       <geometry>
-        <box size="0.108 0.0826 0.0325"/>
+        <cylinder length="0.014" radius="0.0175"/>
       </geometry>
     </collision>
     <inertial>
@@ -1758,9 +1758,21 @@
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="0.0 0.0 0.0" xyz="0.003 -0.0133 -0.0221"/>
       <geometry>
-        <box size="0.05 0.05 0.05"/>
+        <box size="0.02 0.0265 0.0582"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0.0 0.0 0.576" xyz="0.0347 -0.0136 -0.0222"/>
+      <geometry>
+        <box size="0.0504 0.0105 0.0229"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0.0 0.0 0.785398163397" xyz="0.0729 0.0209 -0.0221"/>
+      <geometry>
+        <box size="0.0612 0.005 0.048"/>
       </geometry>
     </collision>
   </link>
@@ -1778,9 +1790,9 @@
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0103 0.0"/>
       <geometry>
-        <box size="0.05 0.05 0.05"/>
+        <box size="0.038 0.0339 0.038"/>
       </geometry>
     </collision>
   </link>
@@ -2137,9 +2149,21 @@
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="0.0 0.0 0.0" xyz="0.003 -0.0133 -0.0221"/>
       <geometry>
-        <box size="0.05 0.05 0.05"/>
+        <box size="0.02 0.0265 0.0582"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0.0 0.0 0.576" xyz="0.0347 -0.0136 -0.0222"/>
+      <geometry>
+        <box size="0.0504 0.0105 0.0229"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0.0 0.0 0.785398163397" xyz="0.0729 0.0209 -0.0221"/>
+      <geometry>
+        <box size="0.0612 0.005 0.048"/>
       </geometry>
     </collision>
   </link>
@@ -2157,9 +2181,9 @@
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0103 0.0"/>
       <geometry>
-        <box size="0.05 0.05 0.05"/>
+        <box size="0.038 0.0339 0.038"/>
       </geometry>
     </collision>
   </link>
