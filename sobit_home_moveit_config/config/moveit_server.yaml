@@ -17,3 +17,7 @@
     workspace_max_x:  5.0   # [m]
     workspace_max_y:  5.0   # [m]
     workspace_max_z:  5.0   # [m]
+
+    # Joints may rest slightly past their soft limits (hardware allows it, e.g. after torque off).
+    # Up to this far out, the plan starts at the limit, with a slow lead-in from the real pose.
+    start_state_bounds_tolerance: 0.15   # [rad]

@@ -2,6 +2,9 @@
 #include <atomic>
 #include <rclcpp/parameter_client.hpp>
 #include <moveit/robot_model_loader/robot_model_loader.hpp>
+#include <moveit/robot_state/conversions.hpp>
+#include <algorithm>
+#include <cmath>
 
 namespace sobit_home
 {
@@ -99,6 +102,66 @@ void MoveitServer::release_move_groups()
     groups.swap(active_groups_);
   }
   groups.clear();  // outside the lock: each destructor joins its spin thread
+}
+
+moveit::core::RobotStatePtr MoveitServer::set_start_state_in_bounds(
+  moveit::planning_interface::MoveGroupInterface & move_group)
+{
+  moveit::core::RobotStatePtr state = move_group.getCurrentState(2.0);
+  if (!state) {
+    RCLCPP_WARN(get_logger(), "getCurrentState() returned null; falling back to current state.");
+    move_group.setStartStateToCurrentState();
+    return nullptr;
+  }
+  // The hardware lets some joints rest slightly past their soft limits (torque off), which
+  // CheckStartStateBounds rejects; clamp only those within the tolerance
+  const double tol = start_state_bounds_tolerance_.load();
+  auto clamped = std::make_shared<moveit::core::RobotState>(*state);
+  bool changed = false;
+  const auto * jmg = state->getJointModelGroup(move_group.getName());
+  for (const auto * jm : jmg->getActiveJointModels()) {
+    if (jm->getVariableCount() != 1 || state->satisfiesBounds(jm)) {continue;}
+    const double q = state->getJointPositions(jm)[0];
+    const auto & b = jm->getVariableBounds()[0];
+    const double lim = q < b.min_position_ ? b.min_position_ : b.max_position_;
+    if (std::fabs(q - lim) > tol) {
+      RCLCPP_WARN(get_logger(), "%s at %.3f is %.3f outside its limits (tolerance %.3f): not clamped",
+        jm->getName().c_str(), q, std::fabs(q - lim), tol);
+      continue;
+    }
+    clamped->setJointPositions(jm, &lim);
+    changed = true;
+    RCLCPP_INFO(get_logger(), "%s at %.3f planned from its limit %.3f", jm->getName().c_str(), q, lim);
+  }
+  clamped->update();
+  move_group.setStartState(*clamped);
+  return changed ? state : nullptr;
+}
+
+void MoveitServer::prepend_real_start(
+  moveit::planning_interface::MoveGroupInterface::Plan & plan,
+  const moveit::core::RobotState & real) const
+{
+  auto & traj = plan.trajectory.joint_trajectory;
+  if (traj.points.empty()) {return;}
+  constexpr double kSpeed = 0.2;  // [rad/s] lead-in from the real state to the clamped start
+  trajectory_msgs::msg::JointTrajectoryPoint first;
+  double lead = 0.3;  // [s] minimum
+  for (std::size_t i = 0; i < traj.joint_names.size(); ++i) {
+    const double q = real.getVariablePosition(traj.joint_names[i]);
+    first.positions.push_back(q);
+    lead = std::max(lead, std::fabs(q - traj.points.front().positions[i]) / kSpeed);
+  }
+  first.velocities.assign(first.positions.size(), 0.0);
+  if (!traj.points.front().accelerations.empty()) {
+    first.accelerations.assign(first.positions.size(), 0.0);
+  }
+  const rclcpp::Duration shift = rclcpp::Duration::from_seconds(lead);
+  for (auto & p : traj.points) {
+    p.time_from_start = rclcpp::Duration(p.time_from_start) + shift;
+  }
+  traj.points.insert(traj.points.begin(), first);
+  moveit::core::robotStateToRobotStateMsg(real, plan.start_state);
 }
 
 void MoveitServer::schedule_init_retry()
@@ -260,6 +323,8 @@ void MoveitServer::init_tunable_params()
   declare_double("workspace_max_x", workspace_max_x_.load(), workspace_max_x_);
   declare_double("workspace_max_y", workspace_max_y_.load(), workspace_max_y_);
   declare_double("workspace_max_z", workspace_max_z_.load(), workspace_max_z_);
+  declare_double("start_state_bounds_tolerance", start_state_bounds_tolerance_.load(),
+    start_state_bounds_tolerance_);
 
   RCLCPP_INFO(get_logger(),
     "Planning params: time=%.2fs attempts=%d workspace=[%.2f %.2f %.2f]..[%.2f %.2f %.2f]",
@@ -307,6 +372,7 @@ rcl_interfaces::msg::SetParametersResult MoveitServer::on_set_parameters(
       {"workspace_max_x", &workspace_max_x_},
       {"workspace_max_y", &workspace_max_y_},
       {"workspace_max_z", &workspace_max_z_},
+      {"start_state_bounds_tolerance", &start_state_bounds_tolerance_},
     };
     auto it = double_sinks.find(name);
     if (it == double_sinks.end()) {
@@ -324,6 +390,11 @@ rcl_interfaces::msg::SetParametersResult MoveitServer::on_set_parameters(
     // coherence validation for now. Revisit if a degenerate workspace ever
     // produces planning failures.
     const double v = p.as_double();
+    if (name == "start_state_bounds_tolerance" && v < 0.0) {
+      result.successful = false;
+      result.reason = "start_state_bounds_tolerance must be >= 0";
+      break;
+    }
     if (name == "plan_time_sec" && v <= 0.0) {
       result.successful = false;
       result.reason = "plan_time_sec must be > 0";
@@ -374,16 +445,7 @@ void MoveitServer::handle_plan_request(
   move_group->setWorkspace(
     workspace_min_x_.load(), workspace_min_y_.load(), workspace_min_z_.load(),
     workspace_max_x_.load(), workspace_max_y_.load(), workspace_max_z_.load());
-  {
-    moveit::core::RobotStatePtr start_state = move_group->getCurrentState(2.0);
-    if (start_state) {
-      start_state->enforceBounds();
-      move_group->setStartState(*start_state);
-    } else {
-      RCLCPP_WARN(get_logger(), "getCurrentState() returned null; falling back to current state.");
-      move_group->setStartStateToCurrentState();
-    }
-  }
+  const moveit::core::RobotStatePtr real_start = set_start_state_in_bounds(*move_group);
 
   if (request->target.header.frame_id.empty()) {
     request->target.header.frame_id = move_group->getPlanningFrame();
@@ -434,6 +496,7 @@ void MoveitServer::handle_plan_request(
   RCLCPP_INFO(get_logger(), "Final planning result code: %i", static_cast<int>(plan_result.val));
 
   if (plan_result == moveit::core::MoveItErrorCode::SUCCESS) {
+    if (real_start) {prepend_real_start(my_plan, *real_start);}
     const std::string plan_id = "plan_" + std::to_string(now().nanoseconds());
     {
       std::lock_guard<std::mutex> lock(plan_cache_mutex_);
@@ -502,7 +565,7 @@ void MoveitServer::handle_plan_to_named_pose_request(
   move_group->setPlanningTime(10.0);
   move_group->setNumPlanningAttempts(10);
   move_group->setWorkspace(-5.0, -5.0, 0.0, 5.0, 5.0, 5.0);
-  move_group->setStartStateToCurrentState();
+  const moveit::core::RobotStatePtr real_start = set_start_state_in_bounds(*move_group);
 
   if (request->pose_name.empty()) {
     RCLCPP_WARN(get_logger(), "Pose name is empty");
@@ -534,6 +597,7 @@ void MoveitServer::handle_plan_to_named_pose_request(
   RCLCPP_INFO(get_logger(), "Final planning result code: %i", static_cast<int>(plan_result.val));
 
   if (plan_result == moveit::core::MoveItErrorCode::SUCCESS) {
+    if (real_start) {prepend_real_start(my_plan, *real_start);}
     const std::string plan_id = "plan_" + std::to_string(now().nanoseconds());
     {
       std::lock_guard<std::mutex> lock(plan_cache_mutex_);
