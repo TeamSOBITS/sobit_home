@@ -1049,9 +1049,9 @@
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.007 0.0"/>
+      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.0082 0.0"/>
       <geometry>
-        <cylinder length="0.014" radius="0.0175"/>
+        <cylinder length="0.0116" radius="0.0175"/>
       </geometry>
     </collision>
     <inertial>
@@ -1337,9 +1337,9 @@
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 -0.007 0.0"/>
+      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 -0.0082 0.0"/>
       <geometry>
-        <cylinder length="0.014" radius="0.0175"/>
+        <cylinder length="0.0116" radius="0.0175"/>
       </geometry>
     </collision>
     <inertial>
@@ -1757,24 +1757,6 @@
       </geometry>
       <material name="black"/>
     </visual>
-    <collision>
-      <origin rpy="0.0 0.0 0.0" xyz="0.003 -0.0133 -0.0221"/>
-      <geometry>
-        <box size="0.02 0.0265 0.0582"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin rpy="0.0 0.0 0.576" xyz="0.0347 -0.0136 -0.0222"/>
-      <geometry>
-        <box size="0.0504 0.0105 0.0229"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin rpy="0.0 0.0 0.785398163397" xyz="0.0729 0.0209 -0.0221"/>
-      <geometry>
-        <box size="0.0612 0.005 0.048"/>
-      </geometry>
-    </collision>
   </link>
   <joint name="hand_left_camera_joint" type="fixed">
     <parent link="hand_left_camera_base_link"/>
@@ -1789,13 +1771,25 @@
       </geometry>
       <material name="black"/>
     </visual>
-    <collision>
-      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0103 0.0"/>
+      <collision>
+      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0003 0.0"/>
       <geometry>
-        <box size="0.038 0.0339 0.038"/>
+        <box size="0.038 0.0022 0.038"/>
       </geometry>
     </collision>
-  </link>
+    <collision>
+      <origin rpy="0.0 0.0 0.0" xyz="-0.00025 0.0054 0.0005"/>
+      <geometry>
+        <box size="0.0225 0.008 0.015"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.0183 0.0"/>
+      <geometry>
+        <cylinder length="0.0178" radius="0.0085"/>
+      </geometry>
+    </collision>
+</link>
   <joint name="hand_left_camera_optical_joint" type="fixed">
     <parent link="hand_left_camera_link"/>
     <child link="hand_left_camera_optical_frame"/>
@@ -2148,24 +2142,6 @@
       </geometry>
       <material name="black"/>
     </visual>
-    <collision>
-      <origin rpy="0.0 0.0 0.0" xyz="0.003 -0.0133 -0.0221"/>
-      <geometry>
-        <box size="0.02 0.0265 0.0582"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin rpy="0.0 0.0 0.576" xyz="0.0347 -0.0136 -0.0222"/>
-      <geometry>
-        <box size="0.0504 0.0105 0.0229"/>
-      </geometry>
-    </collision>
-    <collision>
-      <origin rpy="0.0 0.0 0.785398163397" xyz="0.0729 0.0209 -0.0221"/>
-      <geometry>
-        <box size="0.0612 0.005 0.048"/>
-      </geometry>
-    </collision>
   </link>
   <joint name="hand_right_camera_joint" type="fixed">
     <parent link="hand_right_camera_base_link"/>
@@ -2180,13 +2156,25 @@
       </geometry>
       <material name="black"/>
     </visual>
-    <collision>
-      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0103 0.0"/>
+      <collision>
+      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0003 0.0"/>
       <geometry>
-        <box size="0.038 0.0339 0.038"/>
+        <box size="0.038 0.0022 0.038"/>
       </geometry>
     </collision>
-  </link>
+    <collision>
+      <origin rpy="0.0 0.0 0.0" xyz="-0.00025 0.0054 0.0005"/>
+      <geometry>
+        <box size="0.0225 0.008 0.015"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.0183 0.0"/>
+      <geometry>
+        <cylinder length="0.0178" radius="0.0085"/>
+      </geometry>
+    </collision>
+</link>
   <joint name="hand_right_camera_optical_joint" type="fixed">
     <parent link="hand_right_camera_link"/>
     <child link="hand_right_camera_optical_frame"/>
