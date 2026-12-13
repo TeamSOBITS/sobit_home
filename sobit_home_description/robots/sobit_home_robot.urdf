@@ -1049,9 +1049,9 @@
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="0.0 1.570796326795 1.570796326795" xyz="0.00852612 0.03725 0.0"/>
+      <origin rpy="0.0 1.570796326795 1.570796326795" xyz="0.00852612 0.02125 0.0"/>
       <geometry>
-        <box size="0.108 0.0826 0.0645"/>
+        <box size="0.108 0.0826 0.0325"/>
       </geometry>
     </collision>
     <inertial>
@@ -1337,9 +1337,9 @@
       <material name="black"/>
     </visual>
     <collision>
-      <origin rpy="0.0 -1.570796326795 -1.570796326795" xyz="0.00852612 -0.03725 0.0"/>
+      <origin rpy="0.0 -1.570796326795 -1.570796326795" xyz="0.00852612 -0.02125 0.0"/>
       <geometry>
-        <box size="0.108 0.0826 0.0645"/>
+        <box size="0.108 0.0826 0.0325"/>
       </geometry>
     </collision>
     <inertial>
