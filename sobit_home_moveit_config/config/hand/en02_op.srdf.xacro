@@ -201,6 +201,8 @@
         <disable_collisions link1="hand_${side}_cmc_link" link2="hand_${side}_finger_r_pip_link" reason="Never"/>
         <disable_collisions link1="hand_${side}_cmc_link" link2="hand_${side}_finger_r_dip_link" reason="Never"/>
         <disable_collisions link1="arm_${side}_wrist_roll_link" link2="hand_${side}_cmc_link" reason="Adjacent"/>
+        <!-- the palm's wrist flange ring ends 1 mm short of the wrist servo, coaxial with the roll joint -->
+        <disable_collisions link1="arm_${side}_wrist_tilt_link" link2="hand_${side}_cmc_link" reason="Never"/>
     </xacro:macro>
 
     <!-- Hand of <side> vs. links of arm_<arm> -->

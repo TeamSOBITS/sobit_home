@@ -271,18 +271,8 @@
           <material name="black" />
         </visual>
       </xacro:unless>
-      <!-- Mesh and cylinder are the wrist disc, the cylinder starting where the wrist tilt collider ends (the hand
-           brings its own palm collider; the old SOBIT hand-base box overlapped it and held grasped objects on the wrist). A YUBI gripper bolts its own flange on the
-           servo horn instead, so the link is then a bare frame with the horn's inertia. -->
-      <xacro:property name="ee_type" value="${hand_left_type if position == 'left' else hand_right_type}" />
-      <xacro:unless value="${ee_type == 'yubi'}">
-        <collision>
-          <origin xyz="0.0 ${y_sign * 0.0082} 0.0" rpy="${M_PI/2} 0.0 0.0" />
-          <geometry>
-            <cylinder radius="0.0175" length="0.0116" />
-          </geometry>
-        </collision>
-      </xacro:unless>
+      <!-- The wrist disc has no collider: a hand brings its own around it (EN02-OP flange ring, YUBI flange),
+           so the link is a frame with the disc mesh, or a bare frame with the horn's inertia under a YUBI. -->
       <inertial>
         <origin xyz="0.00852612 ${y_sign * 0.07450 / 2} 0.0" rpy="0.0 ${y_sign * M_PI/2} ${y_sign * M_PI/2}" />
         <mass value="0.008" />

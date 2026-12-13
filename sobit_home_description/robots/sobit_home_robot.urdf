@@ -1048,12 +1048,6 @@
       </geometry>
       <material name="black"/>
     </visual>
-    <collision>
-      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.0082 0.0"/>
-      <geometry>
-        <cylinder length="0.0116" radius="0.0175"/>
-      </geometry>
-    </collision>
     <inertial>
       <origin rpy="0.0 1.570796326795 1.570796326795" xyz="0.00852612 0.03725 0.0"/>
       <mass value="0.008"/>
@@ -1336,12 +1330,6 @@
       </geometry>
       <material name="black"/>
     </visual>
-    <collision>
-      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 -0.0082 0.0"/>
-      <geometry>
-        <cylinder length="0.0116" radius="0.0175"/>
-      </geometry>
-    </collision>
     <inertial>
       <origin rpy="0.0 -1.570796326795 -1.570796326795" xyz="0.00852612 -0.03725 0.0"/>
       <mass value="0.008"/>
@@ -1424,6 +1412,18 @@
       </geometry>
       <material name="black"/>
     </visual>
+    <collision>
+      <origin rpy="0.0 0.0 0.0" xyz="-0.0013 0.0182 0.0"/>
+      <geometry>
+        <box size="0.06 0.045 0.09"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 -0.01315 0.0"/>
+      <geometry>
+        <cylinder length="0.0177" radius="0.032"/>
+      </geometry>
+    </collision>
     <inertial>
       <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.00852612 0.008875 0.0"/>
       <!-- <mass value="0.1814929213426" /> -->
@@ -1809,6 +1809,18 @@
       </geometry>
       <material name="black"/>
     </visual>
+    <collision>
+      <origin rpy="0.0 0.0 0.0" xyz="-0.0013 -0.0182 0.0"/>
+      <geometry>
+        <box size="0.06 0.045 0.09"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="1.570796326795 0.0 0.0" xyz="0.0 0.01315 0.0"/>
+      <geometry>
+        <cylinder length="0.0177" radius="0.032"/>
+      </geometry>
+    </collision>
     <inertial>
       <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.00852612 -0.008875 0.0"/>
       <!-- <mass value="0.1814929213426" /> -->
