@@ -187,6 +187,7 @@ The parameters below are re-read while the node runs, so they can be tuned with 
 | `plan_attempts` | `10` | Number of OMPL solve attempts |
 | `workspace_min_x/y/z` | `-5.0`, `-5.0`, `0.0` | Planning workspace lower corner [m] |
 | `workspace_max_x/y/z` | `5.0`, `5.0`, `5.0` | Planning workspace upper corner [m] |
+| `start_state_bounds_tolerance` | `0.15` | A joint resting at most this far outside its limits is planned from the limit; the plan starts with a slow (0.2 rad/s) move from the real pose. This lead-in is not collision-checked [rad] |
 
 ```sh
 # Tighten the arrival tolerance and shorten the planning budget, live

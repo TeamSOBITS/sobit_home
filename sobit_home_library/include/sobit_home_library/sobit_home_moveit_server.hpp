@@ -71,6 +71,16 @@ private:
   // Drops the MoveGroupInterfaces; their destructors stop and join their spin threads.
   void release_move_groups();
 
+  // Plans from the current state, clamping joints at most start_state_bounds_tolerance outside
+  // their limits; returns the real state when it clamped (nullptr otherwise)
+  moveit::core::RobotStatePtr set_start_state_in_bounds(
+    moveit::planning_interface::MoveGroupInterface & move_group);
+
+  // Makes the plan start at the real (clamped-away) state, so execution starts where the arm is
+  void prepend_real_start(
+    moveit::planning_interface::MoveGroupInterface::Plan & plan,
+    const moveit::core::RobotState & real) const;
+
   // Declares the tunable planning parameters and wires up the dynamic-update
   // callback so they can be changed at runtime with `ros2 param set`.
   void init_tunable_params();
@@ -123,6 +133,7 @@ private:
   std::atomic<double> workspace_max_x_{5.0};
   std::atomic<double> workspace_max_y_{5.0};
   std::atomic<double> workspace_max_z_{5.0};
+  std::atomic<double> start_state_bounds_tolerance_{0.15};  // [rad or m]
 
   // Keeps the dynamic-parameter callback registration alive.
   rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr param_cb_handle_;
