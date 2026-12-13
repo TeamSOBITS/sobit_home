@@ -1757,6 +1757,11 @@
       </geometry>
       <material name="black"/>
     </visual>
+    <inertial>
+      <origin rpy="0.0 0.0 0.0" xyz="0.04584 0.0023 -0.02212"/>
+      <mass value="0.0205"/>
+      <inertia ixx="1.444e-05" ixy="-1.45e-05" ixz="0.0" iyy="2.638e-05" iyz="0.0" izz="3.299e-05"/>
+    </inertial>
   </link>
   <joint name="hand_left_camera_joint" type="fixed">
     <parent link="hand_left_camera_base_link"/>
@@ -1771,7 +1776,7 @@
       </geometry>
       <material name="black"/>
     </visual>
-      <collision>
+    <collision>
       <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0003 0.0"/>
       <geometry>
         <box size="0.038 0.0022 0.038"/>
@@ -1789,7 +1794,12 @@
         <cylinder length="0.0178" radius="0.0085"/>
       </geometry>
     </collision>
-</link>
+    <inertial>
+      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.01037 0.0001"/>
+      <mass value="0.0197"/>
+      <inertia ixx="2.654e-06" ixy="0.0" ixz="0.0" iyy="2.092e-06" iyz="0.0" izz="2.73e-06"/>
+    </inertial>
+  </link>
   <joint name="hand_left_camera_optical_joint" type="fixed">
     <parent link="hand_left_camera_link"/>
     <child link="hand_left_camera_optical_frame"/>
@@ -2154,6 +2164,11 @@
       </geometry>
       <material name="black"/>
     </visual>
+    <inertial>
+      <origin rpy="0.0 0.0 0.0" xyz="0.04584 0.0023 -0.02212"/>
+      <mass value="0.0205"/>
+      <inertia ixx="1.444e-05" ixy="-1.45e-05" ixz="0.0" iyy="2.638e-05" iyz="0.0" izz="3.299e-05"/>
+    </inertial>
   </link>
   <joint name="hand_right_camera_joint" type="fixed">
     <parent link="hand_right_camera_base_link"/>
@@ -2168,7 +2183,7 @@
       </geometry>
       <material name="black"/>
     </visual>
-      <collision>
+    <collision>
       <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0003 0.0"/>
       <geometry>
         <box size="0.038 0.0022 0.038"/>
@@ -2186,7 +2201,12 @@
         <cylinder length="0.0178" radius="0.0085"/>
       </geometry>
     </collision>
-</link>
+    <inertial>
+      <origin rpy="0.0 0.0 0.0" xyz="0.0 0.01037 0.0001"/>
+      <mass value="0.0197"/>
+      <inertia ixx="2.654e-06" ixy="0.0" ixz="0.0" iyy="2.092e-06" iyz="0.0" izz="2.73e-06"/>
+    </inertial>
+  </link>
   <joint name="hand_right_camera_optical_joint" type="fixed">
     <parent link="hand_right_camera_link"/>
     <child link="hand_right_camera_optical_frame"/>
