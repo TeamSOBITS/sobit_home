@@ -68,6 +68,9 @@ private:
 
   void schedule_init_retry();
 
+  // Drops the MoveGroupInterfaces; their destructors stop and join their spin threads.
+  void release_move_groups();
+
   // Declares the tunable planning parameters and wires up the dynamic-update
   // callback so they can be changed at runtime with `ros2 param set`.
   void init_tunable_params();
@@ -86,6 +89,7 @@ private:
   std::unordered_map<std::string,
     std::shared_ptr<moveit::planning_interface::MoveGroupInterface>> active_groups_;
   mutable std::mutex active_groups_mutex_;
+  rclcpp::OnShutdownCallbackHandle shutdown_cb_;
 
   std::unordered_map<std::string, std::string> active_executions_; // plan_id -> planning_group
 

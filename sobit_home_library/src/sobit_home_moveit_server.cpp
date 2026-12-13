@@ -77,9 +77,29 @@ MoveitServer::MoveitServer(const rclcpp::NodeOptions & options)
         schedule_init_retry();
       }
     });
+
+  // Each MoveGroupInterface holds this node, so the node is never destroyed and their spin
+  // threads outlive main (segfault at exit); drop them when ROS shuts down
+  shutdown_cb_ = get_node_base_interface()->get_context()->add_on_shutdown_callback(
+    [this]() {release_move_groups();});
 }
 
-MoveitServer::~MoveitServer() {}
+MoveitServer::~MoveitServer()
+{
+  get_node_base_interface()->get_context()->remove_on_shutdown_callback(shutdown_cb_);
+  release_move_groups();
+}
+
+void MoveitServer::release_move_groups()
+{
+  std::unordered_map<std::string,
+    std::shared_ptr<moveit::planning_interface::MoveGroupInterface>> groups;
+  {
+    std::lock_guard<std::mutex> lock(active_groups_mutex_);
+    groups.swap(active_groups_);
+  }
+  groups.clear();  // outside the lock: each destructor joins its spin thread
+}
 
 void MoveitServer::schedule_init_retry()
 {
