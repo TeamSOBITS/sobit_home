@@ -455,7 +455,7 @@ $ ros2 launch sobit_home_bringup robot.launch.py simulator:=mujoco mujoco_robot:
 | `world_model` | `rcjo2026_arena` | World to load: a name from the Gazebo table above (resolved to `<asset_root>/mjcf/<name>/<name>.xml`), or an absolute path to an MJCF file. |
 | `asset_root` | (empty) | Asset directory. Empty uses `SOBITS_SIM_ASSET_ROOT`, else the `export/` directory of sobits_sim_worlds. |
 
-The URDF switches to a single `MujocoSystem` `ros2_control` block with `MujocoRemoteSystem` (`simulator:=mujoco`), which exchanges joint states and position / velocity commands with the spawned robot in the server; its joints drive the MJCF actuators of the same name. Before the spawn, the camera and lidar topics and frames of [mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml) are set on the server; a disabled camera is only rendered on request (`policy: polled`). The server publishes the lidars whatever `enable_lidar` says and renders every camera at the world's `camera_rate` (`sim_world.launch.py`).
+The URDF switches to a single `MujocoSystem` `ros2_control` block with `SimEntitySystem` (`simulator:=mujoco`), which exchanges joint states and position / velocity commands with the spawned robot in the server; its joints drive the MJCF actuators of the same name. Before the spawn, the camera and lidar topics and frames of [mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml) are set on the server; a disabled camera is only rendered on request (`policy: polled`). The server publishes the lidars whatever `enable_lidar` says and renders every camera at the world's `camera_rate` (`sim_world.launch.py`).
 
 **Known differences from the real robot**: the Gazebo list above applies (topic names match), plus:
 
