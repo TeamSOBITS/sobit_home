@@ -1,0 +1,5 @@
+# Simulators only (MuJoCo controller_manager, gz_ros2_control): ros2_control clamps commands to the URDF limits of the
+# joints that keep them on (the hand fingers; controllers.urdf.xacro turns the others off). Isaac: PhysX enforces them.
+/**/controller_manager:
+  ros__parameters:
+    enforce_command_limits: true

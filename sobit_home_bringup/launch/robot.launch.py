@@ -454,6 +454,9 @@ def launch_gz(context, *args, **kwargs):
         namespace=robot_name,
         parameters=[
             controller_config,
+            # MuJoCo: ros2_control keeps the fingers at their URDF limits (gz loads the file in its plugin)
+            *([os.path.join(get_package_share_directory('sobit_home_control'), 'config', 'sim_command_limits.yaml')]
+              if simulator == 'mujoco' else []),
             {"use_sim_time": is_sim},
             cm_rt_params,
         ],
