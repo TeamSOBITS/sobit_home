@@ -522,7 +522,17 @@ Implemented interfaces in `sobit_home_library`:
    - `get_hand_to_tf/right`
    - `get_head_to_coord`
    - `get_head_to_tf`
-   - `get_finger_angle`
+   - `get_finger_angle` — joint names and open / closed angles of one hand (`is_right`): open = the hand pose `open`, closed = the hand pose named `grasp_mode` when the hand has one, else `close`. Only `grasp_form: 0` (two-finger form) is supported; `success=false` for `grasp_form: 1` and for an arm without a hand.
+
+   **Hand actions for every hand type:** the joint action server reads each arm's hand from the robot descriptor (`sobit_home_description/config/sobit_home.robot.yaml`, `end_effectors`) with the launch's `hand_left_type` / `hand_right_type` / `yubi_model`, so `move_*_hand_to_pose`, `get_finger_angle`, `move_joint` and `grasp_state` follow the mounted hand:
+
+   | `hand_<side>_type` | Commanded joints | `open` | `close` | Extra poses |
+   | --- | --- | --- | --- | --- |
+   | `en02_op` (default) | the 7 `hand_<side>_finger_*` joints | 2-finger open (`l_mcp` ∓1.5707) | 2-finger close | `config/en02_op_<side>_hand_pose_list.yaml` |
+   | `yubi` | `<side>_right_finger_joint` (`<side>_left_finger_joint` is its mimic) | upper limit (lab 0.94, official 0.7854; 0 = jaws parallel) | lower limit (lab -0.115, official -0.10) | none |
+   | `none` | — | — | — | hand actions abort, `get_finger_angle` returns `success=false` |
+
+   Every hand has the `open`, `close` and `initial` states of its own descriptor (`en02_op_description` / `yubi_description` `config/<hand>.robot.yaml`) as hand poses; `upper` / `lower` resolve to the URDF limits of the build in use.
 
    **Reachability hints (`move_pose`):** When the target is outside the arm workspace, the service returns `success=false` but still populates `move_pose` with the minimum robot adjustments needed to bring the target into reach:
 
@@ -539,7 +549,7 @@ Implemented interfaces in `sobit_home_library`:
    - Action: `execute_plan` — execute the plan cached by either service
 
 4. Published topics
-   - `hand_left/grasp_state`, `hand_right/grasp_state` (`std_msgs/Bool`) — grasp detection, published once after each hand motion completes. `true` when at least two fingers stopped short of their commanded angle, which means an object is blocking them; `false` when the fingers reached their target (nothing grasped).
+   - `hand_left/grasp_state`, `hand_right/grasp_state` (`std_msgs/Bool`) — grasp detection, published once after each hand motion completes (only for an arm with a hand). `true` when at least two fingers (YUBI: its one driven finger) stopped short of their commanded angle, which means an object is blocking them; `false` when the fingers reached their target (nothing grasped).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -590,7 +600,7 @@ The joint names of SOBIT HOME and their constants are listed below.
 | 37 | wheel_drive_b_l_joint         | - |
 | 38 | wheel_drive_b_r_joint         | - |
 
-The hand joints (16-29) are those of the default EN02-OP hand (`hand_*_type:=en02_op`); `yubi` and `none` change them.
+The hand joints (16-29) are those of the default EN02-OP hand (`hand_*_type:=en02_op`). With `yubi` a side has `<side>_right_finger_joint` (commanded) and `<side>_left_finger_joint` (mimic) instead; with `none` it has no hand joints.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -642,8 +652,10 @@ Add the desired pose name to `poses`, and then set the angles for each joint und
 | Launch argument | Default |
 | --- | --- |
 | `pose_config` | `sobit_home_library/config/pose_list.yaml` |
-| `right_hand_pose_config` | `sobit_home_library/config/right_hand_pose_list.yaml` |
-| `left_hand_pose_config` | `sobit_home_library/config/left_hand_pose_list.yaml` |
+| `right_hand_pose_config` | `''` = `sobit_home_library/config/<hand_right_type>_right_hand_pose_list.yaml` if it exists (`en02_op`), else the descriptor's `open` / `close` / `initial` only |
+| `left_hand_pose_config` | `''` = `sobit_home_library/config/<hand_left_type>_left_hand_pose_list.yaml` if it exists (`en02_op`), else the descriptor's `open` / `close` / `initial` only |
+
+A hand pose list sets every commanded joint of that hand, keyed by the joint name without `_joint` (e.g. `hand_right_finger_l_mcp`, or `right_right_finger` for YUBI), as a number or `upper` / `lower`; a pose that misses a joint of the mounted hand is skipped with an error. A pose with the name of a descriptor state replaces it.
 
 ```sh
 $ ros2 launch sobit_home_library action_server.launch.py \

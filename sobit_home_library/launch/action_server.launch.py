@@ -39,14 +39,15 @@ def generate_launch_description():
         'pose_config',
         default_value=os.path.join(_lib_config, 'pose_list.yaml'),
         description='Path to whole-body pose YAML. Override with rc_doinglaundry path for competition.')
+    # Every hand has the open / close / initial poses of its descriptor; these files add named poses.
     arg_right_hand_pose_config = DeclareLaunchArgument(
-        'right_hand_pose_config',
-        default_value=os.path.join(_lib_config, 'right_hand_pose_list.yaml'),
-        description='Path to right-hand pose YAML.')
+        'right_hand_pose_config', default_value='',
+        description="Path to right-hand pose YAML. '' = config/<hand_right_type>_right_hand_pose_list.yaml "
+                    "if it exists (en02_op), else the descriptor's poses only.")
     arg_left_hand_pose_config  = DeclareLaunchArgument(
-        'left_hand_pose_config',
-        default_value=os.path.join(_lib_config, 'left_hand_pose_list.yaml'),
-        description='Path to left-hand pose YAML.')
+        'left_hand_pose_config', default_value='',
+        description="Path to left-hand pose YAML. '' = config/<hand_left_type>_left_hand_pose_list.yaml "
+                    "if it exists (en02_op), else the descriptor's poses only.")
     arg_moveit_server_config   = DeclareLaunchArgument(
         'moveit_server_config',
         default_value=os.path.join(_moveit_config, 'moveit_server.yaml'),
@@ -125,8 +126,15 @@ def launch_setup(context, *args, **kwargs):
     enable_tf_prefix_bool = enable_tf_prefix.lower() in ('true', '1', 'yes')
 
     pose_config            = LaunchConfiguration('pose_config').perform(context)
-    right_hand_pose_config = LaunchConfiguration('right_hand_pose_config').perform(context)
-    left_hand_pose_config  = LaunchConfiguration('left_hand_pose_config').perform(context)
+    lib_config = os.path.join(get_package_share_directory('sobit_home_library'), 'config')
+    hand_pose_configs = []
+    for side in ('right', 'left'):
+        path = LaunchConfiguration(f'{side}_hand_pose_config').perform(context)
+        if not path:
+            path = os.path.join(lib_config, f"{hand_types[f'hand_{side}_type']}_{side}_hand_pose_list.yaml")
+            path = path if os.path.isfile(path) else ''
+        if path:
+            hand_pose_configs.append(path)
     moveit_server_config   = LaunchConfiguration('moveit_server_config').perform(context)
 
     # The URDF is the source of the joint limits the pose values are clamped to,
@@ -145,6 +153,11 @@ def launch_setup(context, *args, **kwargs):
     urdf_mappings['head_cam_type'] = head_cam_type
     urdf_mappings.update(hand_types)
     robot_description = xacro.process_file(urdf_path, mappings=urdf_mappings).toxml()
+    # The node reads its hands (joints, open / close states) from the descriptor with the URDF's args.
+    descriptor = os.path.join(
+        get_package_share_directory('sobit_home_description'), 'config', 'sobit_home.robot.yaml')
+    descriptor_args = [f'{k}={urdf_mappings[k]}'
+                       for k in ('hand_left_type', 'hand_right_type', 'yubi_model', 'head_cam_type')]
 
     joint_action_server_node = Node(
         package="sobit_home_library",
@@ -153,8 +166,8 @@ def launch_setup(context, *args, **kwargs):
         namespace=robot_name,
         parameters=[
             pose_config,
-            right_hand_pose_config,
-            left_hand_pose_config,
+            *hand_pose_configs,
+            {"descriptor": descriptor, "descriptor_args": descriptor_args},
             {"use_sim_time": use_sim_time_bool},
             {"enable_tf_prefix": enable_tf_prefix_bool},
             # Without this the node's URDF poll never resolves, so the joint

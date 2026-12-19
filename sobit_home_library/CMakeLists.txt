@@ -25,6 +25,7 @@ find_package(urdf REQUIRED)
 find_package(moveit_ros_planning_interface REQUIRED)
 find_package(moveit_core REQUIRED)
 find_package(moveit_msgs REQUIRED)
+find_package(sobits_robot_descriptor REQUIRED)
 
 # Find libraries
 include_directories(include)
@@ -71,6 +72,7 @@ ament_target_dependencies(${PROJECT_NAME}
   "moveit_core"
   "moveit_msgs"
 )
+target_link_libraries(${PROJECT_NAME} sobits_robot_descriptor::sobits_robot_descriptor)
 
 #############
 ## Install ##

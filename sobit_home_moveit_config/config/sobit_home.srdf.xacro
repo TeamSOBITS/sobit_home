@@ -18,7 +18,7 @@
     <xacro:arg name="enable_hand_right"  default="true"/>
     <xacro:arg name="enable_head"        default="true"/>
     <xacro:arg name="enable_body"        default="true"/>
-    <xacro:arg name="head_cam_type"      default="realsense"/>
+    <xacro:arg name="head_cam_type"      default="orbbec"/>
     <!-- End effector per arm (en02_op | yubi | none); must match the URDF args of the same name. -->
     <xacro:arg name="hand_left_type"     default="en02_op"/>
     <xacro:arg name="hand_right_type"    default="en02_op"/>

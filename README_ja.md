@@ -522,7 +522,17 @@ SOBIT HOMEのパンチルト機構と昇降機構とマニピュレータを動�
    - `get_hand_to_tf/right`
    - `get_head_to_coord`
    - `get_head_to_tf`
-   - `get_finger_angle`
+   - `get_finger_angle` — 片手（`is_right`）の関節名と開閉角度を返します．開 = ハンドポーズ`open`，閉 = `grasp_mode`と同名のハンドポーズ（無ければ`close`）．`grasp_form: 0`（二指形態）のみ対応で，`grasp_form: 1`やハンドの無いアームでは`success=false`です．
+
+   **全ハンド種別に対応したハンド動作：** 関節アクションサーバは各アームのハンドを，起動時の`hand_left_type` / `hand_right_type` / `yubi_model`でロボットディスクリプタ（`sobit_home_description/config/sobit_home.robot.yaml`の`end_effectors`）から読み込みます．そのため`move_*_hand_to_pose`，`get_finger_angle`，`move_joint`，`grasp_state`は搭載中のハンドに従います．
+
+   | `hand_<side>_type` | 指令する関節 | `open` | `close` | 追加ポーズ |
+   | --- | --- | --- | --- | --- |
+   | `en02_op`（デフォルト） | `hand_<side>_finger_*`の7関節 | 二指モードの開（`l_mcp` ∓1.5707） | 二指モードの閉 | `config/en02_op_<side>_hand_pose_list.yaml` |
+   | `yubi` | `<side>_right_finger_joint`（`<side>_left_finger_joint`はそのミミック） | 上限（lab 0.94，official 0.7854．0 = 爪が平行） | 下限（lab -0.115，official -0.10） | なし |
+   | `none` | — | — | — | ハンド動作はabort，`get_finger_angle`は`success=false` |
+
+   どのハンドも自身のディスクリプタ（`en02_op_description` / `yubi_description`の`config/<hand>.robot.yaml`）の`open`，`close`，`initial`をハンドポーズとして持ちます．`upper` / `lower`は使用中の型のURDF関節限界になります．
 
    **到達ヒント（`move_pose`）：** 目標がアームのワークスペース外にある場合，サービスは`success=false`を返しますが，`move_pose`に目標を到達可能にするための最小調整量を格納して返します．
 
@@ -539,7 +549,7 @@ SOBIT HOMEのパンチルト機構と昇降機構とマニピュレータを動�
    - Action: `execute_plan` — いずれかのServiceでキャッシュした軌道を実行
 
 4. 配信トピック
-   - `hand_left/grasp_state`，`hand_right/grasp_state`（`std_msgs/Bool`）— 把持判定．ハンド動作の完了ごとに1回配信されます．2本以上の指が指令角度に到達せず停止した場合（物体に阻まれている場合）は`true`，指が目標角度まで到達した場合（何も把持していない場合）は`false`となります．
+   - `hand_left/grasp_state`，`hand_right/grasp_state`（`std_msgs/Bool`）— 把持判定．ハンド動作の完了ごとに1回配信されます（ハンドのあるアームのみ）．2本以上の指（YUBIは駆動する1本）が指令角度に到達せず停止した場合（物体に阻まれている場合）は`true`，指が目標角度まで到達した場合（何も把持していない場合）は`false`となります．
 
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
 
@@ -590,7 +600,7 @@ SOBIT HOMEのジョイント名とその定数名を以下の通りです．
 | 37 | wheel_drive_b_l_joint         | - |
 | 38 | wheel_drive_b_r_joint         | - |
 
-ハンドの関節（16〜29）はデフォルトのEN02-OPハンド（`hand_*_type:=en02_op`）のものです．`yubi`や`none`では変わります．
+ハンドの関節（16〜29）はデフォルトのEN02-OPハンド（`hand_*_type:=en02_op`）のものです．`yubi`ではその側が`<side>_right_finger_joint`（指令）と`<side>_left_finger_joint`（ミミック）になり，`none`ではハンドの関節がありません．
 
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
 
@@ -642,8 +652,10 @@ SOBIT HOMEのジョイント名とその定数名を以下の通りです．
 | 起動引数 | 既定値 |
 | --- | --- |
 | `pose_config` | `sobit_home_library/config/pose_list.yaml` |
-| `right_hand_pose_config` | `sobit_home_library/config/right_hand_pose_list.yaml` |
-| `left_hand_pose_config` | `sobit_home_library/config/left_hand_pose_list.yaml` |
+| `right_hand_pose_config` | `''` = `sobit_home_library/config/<hand_right_type>_right_hand_pose_list.yaml`（存在する場合，`en02_op`），無ければディスクリプタの`open` / `close` / `initial`のみ |
+| `left_hand_pose_config` | `''` = `sobit_home_library/config/<hand_left_type>_left_hand_pose_list.yaml`（存在する場合，`en02_op`），無ければディスクリプタの`open` / `close` / `initial`のみ |
+
+ハンドポーズリストはそのハンドの全指令関節を，`_joint`を除いた関節名（例：`hand_right_finger_l_mcp`，YUBIなら`right_right_finger`）をキーに数値または`upper` / `lower`で指定します．搭載中のハンドの関節が欠けたポーズはエラーを出してスキップされます．ディスクリプタの状態と同名のポーズはそれを置き換えます．
 
 ```sh
 $ ros2 launch sobit_home_library action_server.launch.py \

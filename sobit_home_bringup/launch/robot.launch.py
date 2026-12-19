@@ -94,9 +94,10 @@ def generate_launch_description():
     arg_enable_hand_right_cam_color = DeclareLaunchArgument('enable_hand_right_cam_color', default_value='true')
     arg_hand_left_type              = DeclareLaunchArgument(
         'hand_left_type', default_value='en02_op', choices=['en02_op', 'yubi', 'none'],
-        description='Left end effector: sobit (three-finger hand) | yubi (YUBI gripper) | none')
+        description='Left end effector: en02_op (EN02-OP hand) | yubi (YUBI gripper) | none')
     arg_hand_right_type             = DeclareLaunchArgument(
-        'hand_right_type', default_value='en02_op', choices=['en02_op', 'yubi', 'none'])
+        'hand_right_type', default_value='en02_op', choices=['en02_op', 'yubi', 'none'],
+        description='Right end effector: en02_op (EN02-OP hand) | yubi (YUBI gripper) | none')
     arg_yubi_model                  = DeclareLaunchArgument(
         'yubi_model', default_value='lab', choices=['lab', 'official'],
         description='YUBI build for hand_*_type:=yubi: lab (YUBI4SOBIT_HOME) | official (AIRoA yubi-real2sim)')
@@ -126,22 +127,18 @@ def generate_launch_description():
     try:
         _rc_config = get_package_share_directory('rc_doinglaundry')
         _default_pose_config            = os.path.join(_rc_config, 'config', 'pose_list.yaml')
-        _default_right_hand_pose_config = os.path.join(_lib_config, 'right_hand_pose_list.yaml')
-        _default_left_hand_pose_config  = os.path.join(_lib_config, 'left_hand_pose_list.yaml')
     except PackageNotFoundError:
         _default_pose_config            = os.path.join(_lib_config, 'pose_list.yaml')
-        _default_right_hand_pose_config = os.path.join(_lib_config, 'right_hand_pose_list.yaml')
-        _default_left_hand_pose_config  = os.path.join(_lib_config, 'left_hand_pose_list.yaml')
 
     arg_pose_config            = DeclareLaunchArgument(
         'pose_config', default_value=_default_pose_config,
         description='Path to whole-body pose YAML (overridable).')
     arg_right_hand_pose_config = DeclareLaunchArgument(
-        'right_hand_pose_config', default_value=_default_right_hand_pose_config,
-        description='Path to right-hand pose YAML (overridable).')
+        'right_hand_pose_config', default_value='',
+        description="Path to right-hand pose YAML. '' = the hand type's list in sobit_home_library/config (en02_op)")
     arg_left_hand_pose_config  = DeclareLaunchArgument(
-        'left_hand_pose_config', default_value=_default_left_hand_pose_config,
-        description='Path to left-hand pose YAML (overridable).')
+        'left_hand_pose_config', default_value='',
+        description="Path to left-hand pose YAML. '' = the hand type's list in sobit_home_library/config (en02_op)")
 
     return LaunchDescription([
         arg_robot_name,

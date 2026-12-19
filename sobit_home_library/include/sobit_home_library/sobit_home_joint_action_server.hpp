@@ -34,49 +34,11 @@
 #include "std_msgs/msg/bool.hpp"
 
 #include "sobit_home_library/kinematics.hpp"
+#include <sobits_robot_descriptor/loader.hpp>
 
 namespace sobit_home
 {
-enum JointIds
-{
-  ARM_R_SHOULDER_TILT,
-  ARM_R_UPPER_ROLL,
-  ARM_R_UPPER_FLEX,
-  ARM_R_ELBOW,
-  ARM_R_LOWER_FLEX,
-  ARM_R_WRIST_TILT,
-  ARM_R_WRIST_ROLL,
-
-  HAND_R_FINGER_L_MCP,
-  HAND_R_FINGER_L_PIP,
-  HAND_R_FINGER_L_DIP,
-  HAND_R_FINGER_C_MCP,
-  HAND_R_FINGER_C_IP,
-  HAND_R_FINGER_R_PIP,
-  HAND_R_FINGER_R_DIP,
-
-  ARM_L_SHOULDER_TILT,
-  ARM_L_UPPER_ROLL,
-  ARM_L_UPPER_FLEX,
-  ARM_L_ELBOW,
-  ARM_L_LOWER_FLEX,
-  ARM_L_WRIST_TILT,
-  ARM_L_WRIST_ROLL,
-
-  HAND_L_FINGER_L_MCP,
-  HAND_L_FINGER_L_PIP,
-  HAND_L_FINGER_L_DIP,
-  HAND_L_FINGER_C_MCP,
-  HAND_L_FINGER_C_IP,
-  HAND_L_FINGER_R_PIP,
-  HAND_L_FINGER_R_DIP,
-
-  BODY_LIFT,
-  HEAD_PAN,
-  HEAD_TILT,
-  JOINT_NUM
-};
-
+// Whole-body pose (pose_list.yaml): arms, lift and head; the hands have their own poses.
 struct PoseParams
 {
   std::string pose_name;
@@ -89,14 +51,6 @@ struct PoseParams
   double arm_right_wrist_tilt;
   double arm_right_wrist_roll;
 
-  double hand_right_finger_l_mcp;
-  double hand_right_finger_l_pip;
-  double hand_right_finger_l_dip;
-  double hand_right_finger_c_mcp;
-  double hand_right_finger_c_ip;
-  double hand_right_finger_r_pip;
-  double hand_right_finger_r_dip;
-
   double arm_left_shoulder_tilt;
   double arm_left_upper_roll;
   double arm_left_upper_flex;
@@ -105,17 +59,16 @@ struct PoseParams
   double arm_left_wrist_tilt;
   double arm_left_wrist_roll;
 
-  double hand_left_finger_l_mcp;
-  double hand_left_finger_l_pip;
-  double hand_left_finger_l_dip;
-  double hand_left_finger_c_mcp;
-  double hand_left_finger_c_ip;
-  double hand_left_finger_r_pip;
-  double hand_left_finger_r_dip;
-
   double body_lift;
   double head_pan;
   double head_tilt;
+};
+
+// Named hand pose: one value per commanded hand joint, a number or "upper" / "lower" (the URDF limit).
+struct HandPose
+{
+  std::string pose_name;
+  std::vector<std::string> values;
 };
 
 class JointActionServer : public rclcpp::Node
@@ -158,15 +111,6 @@ private:
     "arm_right_wrist_tilt_joint",
     "arm_right_wrist_roll_joint"};
 
-  const std::vector<std::string> JointNamesHandRight = {
-    "hand_right_finger_l_mcp_joint",
-    "hand_right_finger_l_pip_joint",
-    "hand_right_finger_l_dip_joint",
-    "hand_right_finger_c_mcp_joint",
-    "hand_right_finger_c_ip_joint",
-    "hand_right_finger_r_pip_joint",
-    "hand_right_finger_r_dip_joint"};
-
   const std::vector<std::string> JointNamesArmLeft = {
     "arm_left_shoulder_tilt_joint",
     "arm_left_upper_roll_joint",
@@ -176,15 +120,6 @@ private:
     "arm_left_wrist_tilt_joint",
     "arm_left_wrist_roll_joint"};
 
-  const std::vector<std::string> JointNamesHandLeft = {
-    "hand_left_finger_l_mcp_joint",
-    "hand_left_finger_l_pip_joint",
-    "hand_left_finger_l_dip_joint",
-    "hand_left_finger_c_mcp_joint",
-    "hand_left_finger_c_ip_joint",
-    "hand_left_finger_r_pip_joint",
-    "hand_left_finger_r_dip_joint"};
-
   const std::vector<std::string> JointNamesHead = {
     "head_pan_joint",
     "head_tilt_joint"};
@@ -192,9 +127,24 @@ private:
   const std::vector<std::string> JointNamesBody = {
     "body_lift_joint"};
 
+  // One hand per arm, read from the robot descriptor (hand_<side>_type: en02_op | yubi | none).
+  struct Hand
+  {
+    std::string side;   // left | right
+    std::string group;  // descriptor group: hand_left | hand_right
+    std::string type;   // empty = no hand on this arm
+    std::vector<std::string> joints;  // commanded joints, descriptor order
+    std::string pub_topic;  // the hand controller's command topic
+    std::vector<std::vector<std::string>> fingers;  // joints per finger, for grasp detection
+    std::vector<HandPose> poses;  // descriptor states + the pose list; guarded by poses_mutex_
+    rclcpp::Publisher<trajectory_msgs::msg::JointTrajectory>::SharedPtr pub;
+    rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr pub_grasp_state;
+    std::vector<HandPose> descriptor_poses;  // the descriptor group states (open, close, initial, ...)
+  };
+  Hand hand_left_;
+  Hand hand_right_;
+
   std::vector<PoseParams> poses_;
-  std::vector<PoseParams> right_hand_poses_;
-  std::vector<PoseParams> left_hand_poses_;
   mutable std::mutex poses_mutex_;
 
   std::map<std::string, double> curt_joint_state_;
@@ -230,15 +180,13 @@ private:
   // Look up a pose by name in the given list (locked, copied out). Returns false if absent.
   bool lookup_pose(
     const std::vector<PoseParams> & list, const std::string & name, PoseParams & out) const;
+  bool lookup_hand_pose(const Hand & hand, const std::string & name, HandPose & out) const;
+  // Hand pose values in radians ("upper" / "lower" from the URDF limits); false with `error` set if unresolved.
+  bool resolve_hand_pose(
+    const Hand & hand, const HandPose & pose, std::vector<double> & rads, std::string & error) const;
 
-  // Shared body for the two hand-pose actions; finger_rads is pulled from `pose` by the caller.
-  void exe_move_hand_to_pose(
-    const std::shared_ptr<GoalHandleMoveToPose> goal_handle,
-    const std::vector<PoseParams> & list,
-    const std::vector<std::string> & joint_names,
-    const rclcpp::Publisher<trajectory_msgs::msg::JointTrajectory>::SharedPtr & pub,
-    const std::string & group,
-    const std::function<std::vector<double>(const PoseParams &)> & extract);
+  void load_hands();
+  void exe_move_hand_to_pose(const std::shared_ptr<GoalHandleMoveToPose> goal_handle, Hand & hand);
 
   // Spin until time_allowance elapses, honoring cancel. Returns true if completed, false if canceled.
   bool wait_until_done(
@@ -266,12 +214,8 @@ private:
 
   rclcpp::Publisher<trajectory_msgs::msg::JointTrajectory>::SharedPtr pub_left_arm_joint_control_;
   rclcpp::Publisher<trajectory_msgs::msg::JointTrajectory>::SharedPtr pub_right_arm_joint_control_;
-  rclcpp::Publisher<trajectory_msgs::msg::JointTrajectory>::SharedPtr pub_left_hand_joint_control_;
-  rclcpp::Publisher<trajectory_msgs::msg::JointTrajectory>::SharedPtr pub_right_hand_joint_control_;
   rclcpp::Publisher<trajectory_msgs::msg::JointTrajectory>::SharedPtr pub_body_joint_control_;
   rclcpp::Publisher<trajectory_msgs::msg::JointTrajectory>::SharedPtr pub_head_joint_control_;
-  rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr pub_left_hand_grasp_state_;
-  rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr pub_right_hand_grasp_state_;
 
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr sub_joint_state_;
 
@@ -288,8 +232,10 @@ private:
     bool has{false};
   };
   std::unordered_map<std::string, Limit> joint_limits_;
+  mutable std::mutex joint_limits_mutex_;
 
   void load_poses_from_params();
+  std::vector<HandPose> load_hand_poses(const Hand & hand);
   void serve_reload_poses(
     const std::shared_ptr<Trigger::Request> req,
     std::shared_ptr<Trigger::Response> res);
@@ -300,9 +246,7 @@ private:
     const std::vector<std::string>& names,
     const std::vector<double>& rads,
     bool is_right);
-  void grasp_monitor_callback();
-  void check_grasp(bool is_right);
-  void publish_grasp_state(bool grasped, bool is_right);
+  void check_grasp(Hand & hand);
   std::string get_tf_frame(const std::string & frame_name);
 };
 
