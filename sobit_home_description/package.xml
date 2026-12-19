@@ -20,6 +20,7 @@
   <exec_depend>yubi_description</exec_depend>
   <!-- ros2_control hardware plugins named in urdf/controllers.urdf.xacro. -->
   <exec_depend>gz_ros2_control</exec_depend>
+  <exec_depend>mujoco_ros2_control</exec_depend>
   <exec_depend>dynamixel_hardware</exec_depend>
   <exec_depend>uirobot_hardware</exec_depend>
   <exec_depend>rm_motors_hw</exec_depend>
