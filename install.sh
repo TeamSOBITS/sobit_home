@@ -23,22 +23,33 @@ ros_packages=(
     "aws_small_house_world"
     "sobits_sim_worlds"
     "sobits_display"
+    "sobits_viz"
+    # Hand description packages (end effectors of the robots and the floating rigs).
+    "en02_op_description|https://github.com/MrKeith99/en02_op_description.git|jazzy-devel"
+    # yubi_description: airoa-org/yubi-sw with our hand-package split until airoa-org merges it.
+    "yubi-sw|${YUBI_SW_URL:-https://github.com/MrKeith99/yubi-sw.git}|${YUBI_SW_BRANCH:-feat/hand-description-split}"
     "usb_cam"
 )
 
-#Clone all packages
-for ((i = 0; i < ${#ros_packages[@]}; i++)) {
-    echo "Clonning: ${ros_packages[i]}"
-    git clone --recurse-submodules -b $ROS_DISTRO-devel https://github.com/TeamSOBITS/${ros_packages[i]}.git
+names=()
+for entry in "${ros_packages[@]}"; do
+    IFS='|' read -r name url branch <<< "${entry}"
+    url=${url:-https://github.com/TeamSOBITS/${name}.git}
+    branch=${branch:-$ROS_DISTRO-devel}
+    names+=("${name}")
+    if [ -d "${name}" ]; then
+        echo "Skipping clone: ${name} already exists."
+    else
+        echo "Cloning: ${name} (${branch})"
+        git clone --recurse-submodules -b "${branch}" "${url}" "${name}"
+    fi
 
     # Check if install.sh exists in each package
-    if [ -f ${ros_packages[i]}/install.sh ]; then
-        echo "Running install.sh in ${ros_packages[i]}."
-        cd ${ros_packages[i]}
-        bash install.sh
-        cd ..
+    if [ -f ${name}/install.sh ]; then
+        echo "Running install.sh in ${name}."
+        (cd ${name} && bash install.sh)
     fi
-}
+done
 
 # Go back to previous directory
 cd ${DIR}
@@ -55,7 +66,7 @@ if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then
 fi
 rosdep update
 rosdep install -r -y -i --from-paths ${DIR}
-for pkg in "${ros_packages[@]}"; do
+for pkg in "${names[@]}"; do
     rosdep install -r -y -i --from-paths ${DIR}/../${pkg}
 done
 
