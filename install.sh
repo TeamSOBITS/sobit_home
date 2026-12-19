@@ -26,8 +26,8 @@ ros_packages=(
     "sobits_viz"
     # Hand description packages (end effectors of the robots and the floating rigs).
     "en02_op_description|https://github.com/MrKeith99/en02_op_description.git|jazzy-devel"
-    # yubi_description: airoa-org/yubi-sw with our hand-package split until airoa-org merges it.
-    "yubi-sw|${YUBI_SW_URL:-https://github.com/MrKeith99/yubi-sw.git}|${YUBI_SW_BRANCH:-feat/hand-description-split}"
+    # yubi_description: TeamSOBITS' fork of airoa-org/yubi-sw (hand-package split).
+    "yubi-sw|https://github.com/TeamSOBITS/yubi-sw.git|main"
     "usb_cam"
 )
 
