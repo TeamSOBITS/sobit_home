@@ -115,7 +115,7 @@ First, please set up the following environment before proceeding to the next ins
       enable_arm_right:=false \
       enable_head:=true \
       enable_lidar:=true \
-      use_rviz:=true
+      enable_viz:=rviz
     ```
 
 3. Choose how far DDS traffic reaches before launching. Every new terminal starts in `dds_local_mode`.
@@ -134,7 +134,7 @@ If you did not succeed in connecting to the real robot, check the following poin
 - Ensure the emergency stop button is not pressed.
 - Verify the battery is sufficiently charged.
 - Confirm the USB hub is connected to the computer.
-- Verify that required environment variables are set in your shell (`DXL_X_LOWER_PORT`, `DXL_X_UPPER_PORT`, `DXL_P_UPPER_PORT`, `UM_PORT`, `HOME_CAM_LEFT_PORT`, `HOME_CAM_RIGHT_PORT`, `RM_CAN_PORT`).
+- Verify that required environment variables are set in your shell (`DXL_X_LOWER_PORT`, `DXL_X_UPPER_PORT`, `DXL_P_UPPER_PORT`, `DXL_X_HAND_PORT`, `UM_PORT`, `HOME_CAM_LEFT_PORT`, `HOME_CAM_RIGHT_PORT`, `RM_CAN_PORT`).
 - Verify the CAN interface named by `RM_CAN_PORT` exists (`ip link show $RM_CAN_PORT`) when `enable_mobile_base:=true`. `RM_CAN_PORT` is resolved from the USB serial number of the SH-C31G adapter in `install.sh`; an empty value means that adapter was not detected. Unset falls back to `can0`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -178,6 +178,7 @@ The parameters below are re-read while the node runs, so they can be tuned with 
 | `wheel_rotate_arrival_tol` | `0.02` | Arrival tolerance [rad] |
 | `wheel_max_linear_vel` | `0.2` | Velocity clamp [m/s] |
 | `wheel_max_lateral_vel` | `0.2` | Lateral velocity clamp [m/s] |
+| `wheel_goal_timeout_sec` | `60.0` | A goal still running after this aborts [s] |
 
 `moveit_server` — planning budget and workspace, defaults in [moveit_server.yaml](sobit_home_moveit_config/config/moveit_server.yaml):
 
@@ -275,7 +276,7 @@ $ ros2 launch sobit_home_description display.launch.py
 
 ### One entry point: sim_minimal
 
-[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py) starts any of the three simulators below with one command. `simulator:=gz|isaac|mujoco` (default `gz`) picks the backend `launch/include/<sim>_minimal.launch.py`; the other arguments are the union of theirs, and each launcher only receives the ones it declares (`--show-args` lists them all).
+[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py) starts any of the three simulators below with one command. `simulator:=gz|isaac|mujoco` (default `gz`) picks the simulator. The launch is built by `sobits_sim_worlds.sim_launch` from [launch/include/robot_arguments.py](sobit_home_bringup/launch/include/robot_arguments.py) (SOBIT HOME's own arguments), so the arguments every SOBITS robot shares (world, spawn pose, `enable_viz`, ...) have the same names and defaults; its arguments are the union of the simulators' (`--show-args` lists them all). [real_minimal.launch.py](sobit_home_bringup/launch/real_minimal.launch.py) is built the same way for the real robot.
 
 ```sh
 $ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco world_model:=rcw2026_arena headless:=true
@@ -304,6 +305,8 @@ At present, the following virtual environments are available. They are provided 
 | `rcjo2026_arena` | Spawns the RCJ Open 2026 arena world (default). |
 | `rcw2026_arena` | Spawns the RoboCup 2026 arena world, with hinged doors. |
 
+sobits_sim_worlds has more layouts in its `config/worlds/` (e.g. `rcw2026_hri`, `pnp_challenge`, `doing_laundry`, `restaurant`).
+
 Choose the environment with the `world_model` launch argument. It also accepts an absolute path to a world file.
 
 ```sh
@@ -327,6 +330,9 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 | `world_model` | `rcjo2026_arena` | World to load: a name from the table above, or an absolute path to a world file. |
 | `world_closed` | `false` | Closed environment: 2.5 m walls, a solid ceiling and per-room lights. Only the sobits_sim_worlds arenas implement it. |
 | `headless` | `false` | Run Gazebo without its GUI (server only). Saves GPU memory. |
+| `world_task` | (empty) | Task whose objects are spawned into the world (`config/tasks/<task>.yaml` of sobits_sim_worlds, `<package>/<task>` or a task file). Empty = furniture only. |
+| `paused` | `false` | Pause the simulation once Gazebo is up. |
+| `world_args` | (empty) | More xacro args for the world, space separated `name:=value`. |
 | **Robot** | | |
 | `robot_name` | `sobit_home` | Robot name, used as its namespace. |
 | `robot_id` | `0` | Robot number for multi-robot setups. A value above `0` appends `_<id>` to the name. |
@@ -338,6 +344,8 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 | `enable_body` | `true` | Include the body lift. |
 | `enable_arm_left` / `enable_arm_right` | `true` | Include the left / right arm. |
 | `enable_hand_left` / `enable_hand_right` | `true` | Include the left / right hand. |
+| `hand_left_type` / `hand_right_type` | `en02_op` | End effector of the left / right arm: `en02_op` (EN02-OP three-finger hand), `yubi` (YUBI gripper) or `none`. |
+| `yubi_model` | `lab` | YUBI build for `hand_*_type:=yubi`: `lab` or `official` (AIRoA yubi-real2sim). |
 | `enable_head` | `true` | Include the head (pan/tilt). |
 | **Sensors** | | |
 | `enable_head_cam_color` / `enable_head_cam_depth` | `true` | Head camera color / depth stream. |
@@ -358,6 +366,8 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 > $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 >   enable_head_cam_depth:=false enable_hand_right_cam_color:=false enable_lidar:=false
 > ```
+
+The hands come from their own description packages, cloned by `install.sh`: [en02_op_description](https://github.com/TeamSOBITS/en02_op_description) and `yubi_description` ([TeamSOBITS/yubi-sw](https://github.com/TeamSOBITS/yubi-sw)); `sobit_home_description/urdf/hand/` only adds the wrist mount.
 
 The head RGB-D camera model is selected with `head_cam_type` (`orbbec` = Orbbec Gemini 336L, default; `realsense` = Intel RealSense D415). It switches the URDF, the driver node and its config file (`sobit_home_bringup/config/head_camera_<type>.yaml`) together, on the real robot and in the simulator:
 
@@ -396,7 +406,7 @@ The host setup (Isaac install, assets, the `~/colcon_ws` link) is described in t
 
 1. On the host, start the runner and leave it running:
    ```sh
-   $ ~/docker_containers/jazzy_sobit_home_2_moveit_ws/src/urdf2usd_ros/scripts/isaac_sim.sh
+   $ <src>/urdf2usd_ros/scripts/isaac_sim.sh
    ```
 2. In the container, launch the robot. The launch loads the world, spawns the robot and starts the ROS stack:
    ```sh
@@ -433,7 +443,7 @@ The robot's spawn position and `enable_viz` are the same as in the Gazebo table.
 
 ### Run on MuJoCo
 
-MuJoCo runs inside the container through the SOBITS fork of [mujoco_ros2_control](https://github.com/ros-controls/mujoco_ros2_control) (branch `feat/runtime-spawn`, built from source: the `ros-jazzy-mujoco-ros2-control` release has no `mujoco_sim_server`); the host needs nothing.
+MuJoCo runs inside the container through the SOBITS fork of mujoco_ros2_control ([TeamSOBITS/mujoco_ros2_control](https://github.com/TeamSOBITS/mujoco_ros2_control), branch `main`, cloned by the `install.sh` of sobits_sim_worlds and built from source: the `ros-jazzy-mujoco-ros2-control` release has no `mujoco_sim_server`); the host needs nothing.
 World first, robot later: `mujoco_sim_server` (sobits_sim_worlds `sim_world.launch.py`) loads the world, steps the physics, publishes `/clock` and serves `simulation_interfaces` under `/mujoco_sim_server`; `robot.launch.py simulator:=mujoco` spawns the robot MJCF into it, runs its own `controller_manager` and deletes the robot again when it stops. There is no Simulate window: watch through the robot's cameras or a viewer (`enable_viz`).
 
 ```sh
@@ -455,6 +465,8 @@ $ ros2 launch sobit_home_bringup robot.launch.py simulator:=mujoco mujoco_robot:
 | --- | --- | --- |
 | `world_model` | `rcjo2026_arena` | World to load: a name from the Gazebo table above (resolved to `<asset_root>/mjcf/<name>/<name>.xml`), or an absolute path to an MJCF file. |
 | `asset_root` | (empty) | Asset directory. Empty uses `SOBITS_SIM_ASSET_ROOT`, else the `export/` directory of sobits_sim_worlds. |
+| `robot_mjcf` | (empty) | Robot MJCF (e.g. a tuned variant). Empty uses `<asset_root>/mjcf/robots/sobit_home/sobit_home.xml`. |
+| `mujoco_plugins_config` | (empty) | Camera / lidar settings. Empty uses [mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml). |
 
 The URDF switches to a single `MujocoSystem` `ros2_control` block with `SimEntitySystem` (`simulator:=mujoco`), which exchanges joint states and position / velocity commands with the spawned robot in the server; its joints drive the MJCF actuators of the same name. Before the spawn, the camera and lidar topics and frames of [mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml) are set on the server; a disabled camera is only rendered on request (`policy: polled`). The server publishes the lidars whatever `enable_lidar` says and renders every camera at the world's `camera_rate` (`sim_world.launch.py`).
 
@@ -475,10 +487,10 @@ The URDF switches to a single `MujocoSystem` `ros2_control` block with `SimEntit
 
 | Package | Role | Main Entry Points |
 | --- | --- | --- |
-| `sobit_home_bringup` | Integrated startup for real robot and Gazebo | `launch/real_minimal.launch.py`, `launch/sim_minimal.launch.py`, `launch/robot.launch.py` |
+| `sobit_home_bringup` | Integrated startup for the real robot and the simulators (Gazebo, Isaac Sim, MuJoCo) | `launch/real_minimal.launch.py`, `launch/sim_minimal.launch.py`, `launch/robot.launch.py` |
 | `sobit_home_control` | Swerve base control and MoveIt whole-body bridge | `swerve_controller_node`, `moveit_whole_body_bridge_node` |
 | `sobit_home_library` | High-level action/service servers (joint, wheel, MoveIt) | `launch/action_server.launch.py`, `joint_action_server`, `wheel_action_server`, `moveit_action_server` |
-| `sobit_home_description` | URDF/Xacro model, RViz config, and base world file | `launch/display.launch.py`, `robots/sobit_home_robot.urdf.xacro` |
+| `sobit_home_description` | URDF/Xacro model, RViz config, and robot descriptor | `launch/display.launch.py`, `robots/sobit_home_robot.urdf.xacro`, `config/sobit_home.robot.yaml` |
 | `sobit_home_moveit_config` | MoveIt planning configuration and launch | `launch/move_group.launch.py` |
 | `sobit_home_kinematics_plugin` | MoveIt kinematics plugin for SOBIT HOME | `sobit_home_kinematics_plugin_description.xml` |
 
@@ -577,6 +589,8 @@ The joint names of SOBIT HOME and their constants are listed below.
 | 36 | wheel_drive_f_r_joint         | - |
 | 37 | wheel_drive_b_l_joint         | - |
 | 38 | wheel_drive_b_r_joint         | - |
+
+The hand joints (16-29) are those of the default EN02-OP hand (`hand_*_type:=en02_op`); `yubi` and `none` change them.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -920,7 +934,7 @@ TBD
 - [ ] [Bill of Materials (BOM)](#bill-of-materials-bom) — complete the parts list with model numbers, quantities, costs and purchase links
 - [ ] Robot Assembly — assembly procedure
 
-Both sections currently read `TBD` and have a draft table commented out in the Markdown source; the values in those drafts still need to be measured and verified against the current build before they are published.
+[Features](#features) still reads `TBD` and has a draft table commented out in the Markdown source; its values still need to be measured and verified against the current build before they are published. The BOM still lacks power cables, power hubs, screws and nuts, and 3D-print filament.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

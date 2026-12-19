@@ -87,6 +87,12 @@
     $ source ~/colcon_ws/install/setup.sh
     ```
 
+7. ロボットのNUCで1回だけ，リアルタイム用のホスト設定（IRQアフィニティ，CPU電源プロファイル，DDSのUDPバッファ）を適用します．内容は[REALTIME_SETUP.md](REALTIME_SETUP.md)を参照してください．
+    ```sh
+    $ cd ~/colcon_ws/src/sobit_home/realtime_setup
+    $ sudo bash setup.sh
+    ```
+
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
 
 
@@ -107,7 +113,7 @@
     enable_arm_right:=false \
     enable_head:=true \
     enable_lidar:=true \
-    use_rviz:=true
+    enable_viz:=rviz
   ```
 
 3. 起動前に，DDS通信の範囲を選択してください．新しいターミナルは常に`dds_local_mode`で始まります．
@@ -127,7 +133,7 @@
 - 非常停止ボタンが押されていないか．
 - バッテリー残量が十分か．
 - USBハブがPCに接続されているか．
-- 必要な環境変数が設定されているか（`DXL_X_LOWER_PORT`，`DXL_X_UPPER_PORT`，`DXL_P_UPPER_PORT`，`UM_PORT`，`HOME_CAM_LEFT_PORT`，`HOME_CAM_RIGHT_PORT`，`RM_CAN_PORT`）．
+- 必要な環境変数が設定されているか（`DXL_X_LOWER_PORT`，`DXL_X_UPPER_PORT`，`DXL_P_UPPER_PORT`，`DXL_X_HAND_PORT`，`UM_PORT`，`HOME_CAM_LEFT_PORT`，`HOME_CAM_RIGHT_PORT`，`RM_CAN_PORT`）．
 - `enable_mobile_base:=true`時に`RM_CAN_PORT`が指すCANインタフェースが存在するか（`ip link show $RM_CAN_PORT`）．`RM_CAN_PORT`は`install.sh`でSH-C31GアダプタのUSBシリアル番号から解決され，空の場合はそのアダプタが検出されていない．未設定の場合は`can0`にフォールバックする．
 
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
@@ -152,7 +158,7 @@
 
 サーバが初期化する計画グループは`active_planning_groups`パラメータで決まります．`arm`，`head_arm_body`，`mobile_base_*`などSRDFで定義された他のグループを使う場合は，起動時にこのパラメータを指定してください．
 
-実機・Gazeboシミュレーションの両方で動作します．
+すべてのMoveItインターフェースは，実機・Gazeboシミュレーションの両方で（シミュレータの一時停止中も含めて）正しく動作します．
 
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
 
@@ -171,6 +177,7 @@
 | `wheel_rotate_arrival_tol` | `0.02` | 到達判定の許容誤差 [rad] |
 | `wheel_max_linear_vel` | `0.2` | 速度上限 [m/s] |
 | `wheel_max_lateral_vel` | `0.2` | 横方向の速度上限 [m/s] |
+| `wheel_goal_timeout_sec` | `60.0` | この時間を過ぎても実行中のゴールは中断 [s] |
 
 `moveit_server` — 計画時間とワークスペース（既定値は[moveit_server.yaml](sobit_home_moveit_config/config/moveit_server.yaml)）：
 
@@ -265,9 +272,18 @@ $ ros2 launch sobit_home_description display.launch.py
 
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
 
-### シミュレータの実行方法
+### シミュレータの共通の入口：sim_minimal
 
-[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py)が3つのシミュレータ共通の入口です．`simulator:=gz|isaac|mujoco`（デフォルトは`gz`）でバックエンドの`launch/include/<sim>_minimal.launch.py`を選択し，その他の引数は各バックエンドが宣言するものだけが渡されます（`--show-args`で一覧）．Isaac SimとMuJoCoの詳細は英語版READMEの"Run on Isaac Sim"・"Run on MuJoCo"を参照してください．
+[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py)は以下の3つのシミュレータを1つのコマンドで起動します．`simulator:=gz|isaac|mujoco`（デフォルトは`gz`）でシミュレータを選択します．このlaunchは`sobits_sim_worlds.sim_launch`が[launch/include/robot_arguments.py](sobit_home_bringup/launch/include/robot_arguments.py)（SOBIT HOME固有の引数）から構築するため，全SOBITSロボット共通の引数（ワールド，出現位置，`enable_viz`など）は同じ名前・同じデフォルト値です．引数は各シミュレータの引数の和集合です（`--show-args`で一覧）．[real_minimal.launch.py](sobit_home_bringup/launch/real_minimal.launch.py)も同様に実機用に構築されます．
+
+```sh
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco world_model:=rcw2026_arena headless:=true
+```
+
+<p align="right">(<a href="#readme-top">上に戻る</a>)</p>
+
+
+### Gazebo Simでの実行
 
 SOBIT HOMEにはGazebo Harmonicのシミュレーション環境が用意されておりますので，実機がなくても，動作確認が可能です．
 
@@ -286,6 +302,8 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py
 | `rcjo2025_arena` | RCJ Open 2025向けのアリーナ環境を出現．|
 | `rcjo2026_arena` | RCJ Open 2026向けのアリーナ環境を出現（デフォルト）．|
 | `rcw2026_arena` | RoboCup 2026向けのアリーナ環境を出現（開閉できるドア付き）．|
+
+sobits_sim_worldsの`config/worlds/`には他のレイアウトもあります（例：`rcw2026_hri`，`pnp_challenge`，`doing_laundry`，`restaurant`）．
 
 環境は起動引数`world_model`で選択します．ワールドファイルの絶対パスも指定できます．
 
@@ -311,6 +329,9 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 | `world_model` | `rcjo2026_arena` | 読み込むワールド．上の表の名前，またはワールドファイルの絶対パス． |
 | `world_closed` | `false` | 閉じた環境：2.5 mの壁，天井，部屋ごとの照明．sobits_sim_worldsのアリーナのみ対応． |
 | `headless` | `false` | GazeboをGUIなし（サーバのみ）で実行．GPUメモリを節約． |
+| `world_task` | （空） | ワールドに物体を出現させるタスク（sobits_sim_worldsの`config/tasks/<task>.yaml`，`<package>/<task>`またはタスクファイル）．空の場合は家具のみ． |
+| `paused` | `false` | Gazebo起動後にシミュレーションを一時停止． |
+| `world_args` | （空） | ワールドに渡す追加のxacro引数（空白区切りの`name:=value`）． |
 | **ロボット** | | |
 | `robot_name` | `sobit_home` | ロボット名（名前空間として使用）． |
 | `robot_id` | `0` | 複数台構成でのロボット番号．`0`より大きい値で名前に`_<id>`を付加． |
@@ -322,17 +343,19 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 | `enable_body` | `true` | 昇降機構を含める． |
 | `enable_arm_left` / `enable_arm_right` | `true` | 左 / 右アームを含める． |
 | `enable_hand_left` / `enable_hand_right` | `true` | 左 / 右ハンドを含める． |
+| `hand_left_type` / `hand_right_type` | `en02_op` | 左 / 右アームのエンドエフェクタ：`en02_op`（EN02-OP三指ハンド），`yubi`（YUBIグリッパ）または`none`． |
+| `yubi_model` | `lab` | `hand_*_type:=yubi`のYUBIの型：`lab`または`official`（AIRoA yubi-real2sim）． |
 | `enable_head` | `true` | 頭部（パン・チルト）を含める． |
 | **センサ** | | |
 | `enable_head_cam_color` / `enable_head_cam_depth` | `true` | 頭部カメラのカラー / 深度． |
-| `head_cam_type` | `realsense` | 頭部RGB-Dカメラの機種：`realsense`（D415）または`orbbec`（Gemini 336L）． |
+| `head_cam_type` | `orbbec` | 頭部RGB-Dカメラの機種：`realsense`（D415）または`orbbec`（Gemini 336L）． |
 | `enable_hand_left_cam_color` / `enable_hand_right_cam_color` | `true` | 左 / 右ハンドの手首カメラ． |
 | `enable_lidar` | `true` | 前後のレーザスキャナ． |
 | **ソフトウェア** | | |
 | `enable_moveit` | `true` | MoveIt（`move_group`）を起動． |
 | `enable_moveit_rviz` | `false` | MoveIt専用のプランニングシーンRVizを起動． |
 | `enable_viz` | （空） | [sobits_viz](https://github.com/TeamSOBITS/sobits_viz)のビューア：`rerun`，`rviz`，`foxglove`．空の場合は起動しない． |
-| `enable_teleop` | `false` | 遠隔操作モード． |
+| `enable_teleop` | `false` | 遠隔操作モード（[意味論的記述（SRDF）](#意味論的記述srdf)を参照）． |
 | `enable_display` | `false` | 頭部ディスプレイ（`sobits_display`）を起動． |
 
 > [!TIP]
@@ -343,13 +366,22 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 >   enable_head_cam_depth:=false enable_hand_right_cam_color:=false enable_lidar:=false
 > ```
 
-ヘッドのRGB-Dカメラは `head_cam_type` で切り替えます（`realsense` = Intel RealSense D415（デフォルト），`orbbec` = Orbbec Gemini 336L）．URDF，ドライバノード，設定ファイル（`sobit_home_bringup/config/head_camera_<type>.yaml`）が実機・シミュレータともに一括で切り替わります．
+ハンドはそれぞれの記述パッケージから読み込まれ，`install.sh`でクローンされます：[en02_op_description](https://github.com/TeamSOBITS/en02_op_description)と`yubi_description`（[TeamSOBITS/yubi-sw](https://github.com/TeamSOBITS/yubi-sw)）．`sobit_home_description/urdf/hand/`は手首への取り付けのみを追加します．
+
+ヘッドのRGB-Dカメラは `head_cam_type` で切り替えます（`orbbec` = Orbbec Gemini 336L（デフォルト），`realsense` = Intel RealSense D415）．URDF，ドライバノード，設定ファイル（`sobit_home_bringup/config/head_camera_<type>.yaml`）が実機・シミュレータともに一括で切り替わります．
 
 ```sh
 $ ros2 launch sobit_home_bringup real_minimal.launch.py head_cam_type:=orbbec
 ```
 
 どのヘッドカメラでも，カラー画像の画素グリッドに合わせた深度を `head_camera/aligned_depth_to_color/image_raw`（＋ `camera_info`，`compressedDepth`）として `head_camera/color/image_raw` と同じタイムスタンプで配信します．D415はドライバ自身が位置合わせし，OrbbecとGazeboでは `depth_image_proc` のregisterノードが生成します．Isaac SimとMuJoCoではカラーカメラから深度を描画するため 深度はすでにそのグリッド上にあり，2つ目の `sim_depth_to_mm` がfloatの描画からこの名前で配信し（16UC1，`compressedDepth` 付き），`camera_info` はカラーのものをリレーします．カラー画像の画素で深度を参照する場合（例：`image_to_position` の `depth_image` モード＋ `color/camera_info`）はこちらを使ってください．`depth/image_raw` と `depth/points` は深度センサ自身のグリッドで，1 mで約13 pxずれます．
+
+**実機との違い**（トピック名は同じで，内容が異なります）：
+
+- `head_camera/depth/image_raw` はOrbbecドライバと同じく（ロボット記述子にも記載），どのシミュレータでも `16UC1` のミリメートルです．Gazebo，Isaac Sim，MuJoCoは `head_camera/depth/image_float` に `32FC1` のメートルで描画し，`sim_depth_to_mm`（`sobits_sim_worlds`）が変換します．カメラの深度範囲（記述子の `range_m`）外は，実機カメラが値を返さないのと同様に0になります．
+- `*/image_raw/compressed` はドライバとGazeboのrepublisherではJPEG，Isaac SimのGPUエンコーダではH.264です（同じ `sensor_msgs/CompressedImage` トピックで `format` が異なります）．
+- `head_camera/depth/image_raw/compressedDepth`（`16UC1` では可逆）は `sim_depth_to_mm` 自身のimage_transportパブリッシャが配信し，`robot.launch.py` がどのシミュレータでも起動します．
+- OrbbecのIMU（`head_camera/gyro_accel/sample`）は有効にしていないため，どのシミュレータも配信せず，記述子にもIMUはありません．
 
 また，複数のSOBIT HOMEを同じシミュレーション環境でも出現できます．
 `robot_id`と出現座標を変えて起動してください．
@@ -367,6 +399,88 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
 
 
+### Isaac Simでの実行
+
+Gazeboの代わりにIsaac Sim 6.1を使えます．Isaac Simはホストで手動起動し，コンテナからサービス経由で操作します．
+ホストの準備（Isaacのインストール，アセット，`~/colcon_ws`のリンク）は[sobits_sim_worldsのREADME](https://github.com/TeamSOBITS/sobits_sim_worlds#isaac-sim)を参照してください．
+
+1. ホストでランナーを起動し，起動したままにします．
+   ```sh
+   $ <src>/urdf2usd_ros/scripts/isaac_sim.sh
+   ```
+2. コンテナでロボットを起動します．launchがワールドを読み込み，ロボットを出現させ，ROSスタックを起動します．
+   ```sh
+   $ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=isaac world_model:=rcw2026_arena
+   ```
+
+launchをCtrl-Cで止めてもIsaacは起動したまま（再生中のまま）です．再度起動するとワールドを再読み込みしてロボットを出現させ直します（削除したロボットのセンサライタとcontroller_managerはIsaac内に残るため，ステージを作り直すことが唯一のクリーンな再出現方法です）．`spawn_only:=true`はGUIで手動で開いたワールドに対して再読み込みを省略します．
+
+#### 起動引数
+
+[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py)は`simulator:=isaac`のとき，Gazeboのモジュール・センサフラグに加えて次のIsaac固有の引数を受け取ります．センサフラグを`false`にすると，そのセンサはIsaac内でも無効になります（出現前にグラフが無効化され，描画も配信もされません）．モジュールフラグはROS側のコントローラを外すだけで，関節はUSDに残ります．
+
+| 引数 | デフォルト | 説明 |
+| --- | --- | --- |
+| `world_model` | `rcjo2026_arena` | 読み込むワールド．Gazeboの表の名前（`<asset_root>/usd/<name>.usda`に解決），またはUSDファイルの絶対パス． |
+| `world_closed` | `false` | 閉じた環境（Gazeboと同じ）． |
+| `asset_root` | （空） | アセットのディレクトリ．空の場合は`SOBITS_SIM_ASSET_ROOT`，それもなければsobits_sim_worldsの`export/`． |
+| `robot_usd` | （空） | ロボットのUSD．空の場合は`<asset_root>/usd/robots/sobit_home/sobit_home.usd`． |
+| `spawn_only` | `false` | ワールドを読み込まず，Isaac GUIで開いているワールドを使用． |
+| `wait_timeout` | `120` | ランナーのサービスを待つ秒数． |
+
+出現位置と`enable_viz`はGazeboの表と同じです．
+
+`robot.launch.py`は`simulator`引数（`none`，`gz`，`isaac`，`mujoco`．デフォルトは実機の`none`で，SOBIT PRO・SOBIT LIGHTと同じ）を受け取ります．`isaac`では上記のとおりIsaacが外部で起動済みであることを前提とします．以前の`enable_gz`引数は廃止され，指定すると`simulator`を使うよう案内してlaunchが停止します．
+
+**実機との違い**：Gazeboの一覧に加えて次の点が異なります．
+
+- 圧縮カラー画像はH.264です．[IsaacSim-ros_workspaces](https://github.com/isaac-sim/IsaacSim-ros_workspaces)の`isaac_compressed_image_decoder`でデコードしてください．
+- QuestアプリはH.264をデコードできないため，生画像を使ってください．
+- GPU PhysXではアーティキュレーションに`physxArticulation:sleepThreshold = 0`が必要です．エクスポートされたアセットには設定済みです（v0.3.0以降，sobits_sim_worldsの`scripts/postprocess_usd.py`を参照）．独自のUSDのみ設定が必要です．
+
+<p align="right">(<a href="#readme-top">上に戻る</a>)</p>
+
+
+### MuJoCoでの実行
+
+MuJoCoはコンテナ内で，mujoco_ros2_controlのSOBITSフォーク（[TeamSOBITS/mujoco_ros2_control](https://github.com/TeamSOBITS/mujoco_ros2_control)，`main`ブランチ．sobits_sim_worldsの`install.sh`がクローンし，ソースからビルド．`ros-jazzy-mujoco-ros2-control`のリリースには`mujoco_sim_server`がありません）を通して動作します．ホスト側の準備は不要です．
+ワールドが先，ロボットが後です：`mujoco_sim_server`（sobits_sim_worldsの`sim_world.launch.py`）がワールドを読み込み，物理を進め，`/clock`を配信し，`/mujoco_sim_server`で`simulation_interfaces`を提供します．`robot.launch.py simulator:=mujoco`はロボットのMJCFをそこへ出現させ，自身の`controller_manager`を起動し，終了時にロボットを削除します．Simulateウィンドウはないため，ロボットのカメラかビューア（`enable_viz`）で確認してください．
+
+```sh
+# ワールドとロボットを同時に起動
+$ ros2 launch sobit_home_bringup sim_minimal.launch.py simulator:=mujoco world_model:=rcw2026_arena
+
+# ワールドを先に，ロボットを後で起動（同じワールドでロボットを停止・再起動できる）
+$ ros2 launch sobits_sim_worlds sim_world.launch.py simulator:=mujoco world:=rcw2026_arena
+$ ros2 launch sobit_home_bringup robot.launch.py simulator:=mujoco mujoco_robot:=<asset_root>/mjcf/robots/sobit_home/sobit_home.xml
+```
+
+`sim_minimal`は`sim_world.launch.py`をワールド（`<asset_root>/mjcf/<world>[_closed]/`）で，`robot.launch.py`をロボットのMJCF（`<asset_root>/mjcf/robots/sobit_home/sobit_home.xml`）と出現位置で起動します．
+
+#### 起動引数
+
+[sim_minimal.launch.py](sobit_home_bringup/launch/sim_minimal.launch.py)は`simulator:=mujoco`のとき，Gazeboの引数（ワールド，出現位置，モジュール・センサフラグ，`enable_viz`）に加えて次の引数を受け取ります．
+
+| 引数 | デフォルト | 説明 |
+| --- | --- | --- |
+| `world_model` | `rcjo2026_arena` | 読み込むワールド．Gazeboの表の名前（`<asset_root>/mjcf/<name>/<name>.xml`に解決），またはMJCFファイルの絶対パス． |
+| `asset_root` | （空） | アセットのディレクトリ．空の場合は`SOBITS_SIM_ASSET_ROOT`，それもなければsobits_sim_worldsの`export/`． |
+| `robot_mjcf` | （空） | ロボットのMJCF（調整版など）．空の場合は`<asset_root>/mjcf/robots/sobit_home/sobit_home.xml`． |
+| `mujoco_plugins_config` | （空） | カメラ・LiDARの設定．空の場合は[mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml)． |
+
+URDFは`SimEntitySystem`を使う単一の`MujocoSystem`の`ros2_control`ブロックに切り替わり（`simulator:=mujoco`），サーバ内に出現したロボットと関節状態および位置・速度指令をやり取りします．関節は同名のMJCFアクチュエータを駆動します．出現前に[mujoco_plugins.yaml](sobit_home_bringup/config/mujoco_plugins.yaml)のカメラ・LiDARのトピックとフレームがサーバに設定されます．無効化したカメラは要求時のみ描画されます（`policy: polled`）．サーバは`enable_lidar`に関わらずLiDARを配信し，全カメラをワールドの`camera_rate`（`sim_world.launch.py`）で描画します．
+
+**実機との違い**：Gazeboの一覧（トピック名は同じ）に加えて次の点が異なります．
+
+- `head_camera/depth/image_raw`は`16UC1`のミリメートル（上記のとおりMuJoCoの`depth/image_float`の`32FC1`メートルから変換）で，`head_camera_color_optical_frame`で表されます（1つのMuJoCoカメラがカラーと深度を描画）．`head_camera/depth/camera_info`はカラーのものをリレーします．`depth/points`はGazeboと同じく`depth_image_proc`が生成します．
+- `*/image_raw/compressed`（JPEG）はGazeboと同じ`image_transport republish`ノードが，`compressedDepth`は`sim_depth_to_mm`が配信します．
+- `mujoco/ground_truth`（`nav_msgs/Odometry`，フレーム`world`，子フレームは自由ベースボディ`plate_middle_link`）：物理から直接得た姿勢と速度（子フレーム基準）で，車輪オドメトリと並んで配信されます．
+- LiDARは`mujoco.plugin.lidar`センサ（`ros-jazzy-mujoco-3d-lidar`．独自の`update_rate`で照射，UST-10LXと同じ0.25°，±2.25 rad，0.02-30 m）で，`Mujoco3dLidarPlugin`が配信します．未検出は`-1`です．レイはセンサ筐体の内側から出るため，エクスポートでは2つのHokuyoメッシュをMuJoCoの描画から隠しています（alpha 0）．通常のrangefinderセンサでは物理ステップごとに評価されてしまいます．
+- `mujoco_sim_server`がカメラを描画します（ディスプレイなしのEGL）．描画がレートを決め，ワールドへのエンティティの出現・削除のたびに短く止まります．
+
+<p align="right">(<a href="#readme-top">上に戻る</a>)</p>
+
+
 ## ソフトウェア
 
 ### パッケージ概要
@@ -376,7 +490,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 | `sobit_home_bringup` | 実機/シミュレータ起動を統合したbringup | `launch/real_minimal.launch.py`, `launch/sim_minimal.launch.py`, `launch/robot.launch.py` |
 | `sobit_home_control` | スワーブ移動制御とMoveIt全身追従ブリッジ | `swerve_controller_node`, `moveit_whole_body_bridge_node` |
 | `sobit_home_library` | 関節/移動/MoveItの高レベルAction・Service群 | `launch/action_server.launch.py`, `joint_action_server`, `wheel_action_server`, `moveit_action_server` |
-| `sobit_home_description` | URDF/Xacroモデル，RViz設定，基本ワールド | `launch/display.launch.py`, `robots/sobit_home_robot.urdf.xacro` |
+| `sobit_home_description` | URDF/Xacroモデル，RViz設定，ロボット記述子 | `launch/display.launch.py`, `robots/sobit_home_robot.urdf.xacro`, `config/sobit_home.robot.yaml` |
 | `sobit_home_moveit_config` | MoveItの計画設定と起動 | `launch/move_group.launch.py` |
 | `sobit_home_kinematics_plugin` | SOBIT HOME向けMoveIt運動学プラグイン | `sobit_home_kinematics_plugin_description.xml` |
 
@@ -475,6 +589,8 @@ SOBIT HOMEのジョイント名とその定数名を以下の通りです．
 | 36 | wheel_drive_f_r_joint         | - |
 | 37 | wheel_drive_b_l_joint         | - |
 | 38 | wheel_drive_b_r_joint         | - |
+
+ハンドの関節（16〜29）はデフォルトのEN02-OPハンド（`hand_*_type:=en02_op`）のものです．`yubi`や`none`では変わります．
 
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
 
@@ -651,6 +767,8 @@ TBD
 
 
 ### ロボットの特徴
+
+TBD
 
 <!-- | 項目 | 詳細 |
 | --- | --- |
@@ -877,7 +995,7 @@ TBD
 - [ ] [部品リスト（BOM）](#部品リストbom) — 型番・数量・価格・購入先を含む部品リストの作成
 - [ ] ロボットの組み立て — 組み立て手順
 
-いずれの節も現在は`TBD`であり，Markdownソース中にドラフトの表がコメントアウトされています．公開前に，記載値を現在の機体構成に対して実測・確認する必要があります．
+[ロボットの特徴](#ロボットの特徴)は現在も`TBD`であり，Markdownソース中にドラフトの表がコメントアウトされています．公開前に，記載値を現在の機体構成に対して実測・確認する必要があります．BOMには電源ケーブル，電源ハブ，ネジ・ナット類，3Dプリント用フィラメントがまだ含まれていません．
 
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
 
