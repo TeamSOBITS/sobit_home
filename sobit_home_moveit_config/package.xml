@@ -39,6 +39,9 @@
        sqlite one is released for Jazzy; warehouse_ros_mongo must be built from
        source, so it is not declared here and stays optional. -->
   <exec_depend>warehouse_ros_sqlite</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
 
 
   <export>

@@ -24,6 +24,10 @@
   <exec_depend>dynamixel_hardware</exec_depend>
   <exec_depend>uirobot_hardware</exec_depend>
   <exec_depend>rm_motors_hw</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>urg_node</exec_depend>
 
   <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>python3-yaml</test_depend>
