@@ -374,7 +374,7 @@ $ ros2 launch sobit_home_bringup sim_minimal.launch.py \
 $ ros2 launch sobit_home_bringup real_minimal.launch.py head_cam_type:=orbbec
 ```
 
-どのヘッドカメラでも，カラー画像の画素グリッドに合わせた深度を `head_camera/aligned_depth_to_color/image_raw`（＋ `camera_info`，`compressedDepth`）として `head_camera/color/image_raw` と同じタイムスタンプで配信します．D415はドライバ自身が位置合わせし，OrbbecとGazeboでは `depth_image_proc` のregisterノードが生成します．Isaac SimとMuJoCoではカラーカメラから深度を描画するため 深度はすでにそのグリッド上にあり，2つ目の `sim_depth_to_mm` がfloatの描画からこの名前で配信し（16UC1，`compressedDepth` 付き），`camera_info` はカラーのものをリレーします．カラー画像の画素で深度を参照する場合（例：`image_to_position` の `depth_image` モード＋ `color/camera_info`）はこちらを使ってください．`depth/image_raw` と `depth/points` は深度センサ自身のグリッドで，1 mで約13 pxずれます．
+どのヘッドカメラでも，カラー画像の画素グリッドに合わせた深度を `head_camera/aligned_depth_to_color/image_raw`（＋ `camera_info`，`compressedDepth`）として `head_camera/color/image_raw` と同じタイムスタンプで配信します．D415はドライバ自身が位置合わせし，OrbbecとGazeboでは `depth_image_proc` のregisterノードが生成します．Isaac SimとMuJoCoではカラーカメラから深度を描画するため 深度はすでにそのグリッド上にあり，2つ目の `sim_depth_to_mm` がfloatの描画からこの名前で配信し（16UC1，`compressedDepth` 付き），`camera_info` はカラーのものをリレーします．カラー画像の画素で深度を参照する場合（例：`image_to_position` の `depth_image` モード＋ `color/camera_info`）は `depth/image_raw` ではなくこちらを使ってください．`depth/image_raw` は深度センサ自身のグリッドで，1 mで約13 pxずれます．カラーが有効なとき，`head_camera/depth/points` もすべてのヘッドカメラとシミュレータでカラーのグリッド上にあります．`depth_image_proc` の `point_cloud_xyzrgb` が位置合わせ済み深度とカラー画像から生成するため（カラー画素ごとに1点の順序付き点群，xyz＋rgb，カラーの光学フレーム），`image_to_position` の `point_cloud` モードで画素から参照できます．カラーが無効なときは深度画像からの通常の点群です．
 
 **実機との違い**（トピック名は同じで，内容が異なります）：
 

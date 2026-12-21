@@ -76,6 +76,10 @@ def isaac_graphs_off(context):
     """Sensor graphs of the robot USD for the disabled sensor flags (names follow the descriptor sensors).
     Sensors follow only their own flags, also on a disabled module."""
     graphs = sl.camera_graphs(context, 'head_camera', 'enable_head_cam_color', 'enable_head_cam_depth')
+    # robot.launch.py builds head_camera/depth/points (colour grid); the USD's own cloud is unordered
+    pcl = 'ROS2_Camera_head_camera/HelperPCL'
+    if 'ROS2_Camera_head_camera' not in graphs and pcl not in graphs:
+        graphs.append(pcl)
     for side in ('left', 'right'):
         if not sl.is_true(sl.arg(context, f'enable_hand_{side}_cam_color')):
             graphs.append(f'ROS2_Camera_hand_{side}_camera')

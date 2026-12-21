@@ -1226,7 +1226,8 @@ def launch_gz(context, *args, **kwargs):
             nodes.append(delayed_action_server)
 
         if enable_head_cam_depth:
-            nodes.append(head_camera_depth_to_mm_node)
+            # The bringup switches the USD's cloud off (isaac_graphs_off): depth/points comes from depth_nodes
+            nodes += depth_nodes
             if enable_head_cam_color:
                 nodes += head_camera_aligned_depth_relays
         nodes += yubi_hand_cam_crop_nodes
