@@ -42,10 +42,11 @@
     enable_rgbd: false
     clip_distance: -2.0             # <0 = no clipping
 
-    # Published as depth/color/points, remapped to depth/points by robot.launch.py
+    # Published as depth/color/points, remapped to depth/points by robot.launch.py. Used only with colour off:
+    # robot.launch.py overrides enable and otherwise builds depth/points on the colour grid from the aligned depth.
     pointcloud:
       enable: true
-      ordered_pc: true              # image_to_position point_cloud mode indexes it by pixel; aligned depth is better
+      ordered_pc: true
       stream_filter: 2              # texture from the color stream
       stream_index_filter: 0
       allow_no_texture_points: true # no effect while ordered_pc is true: untextured points stay, colored black

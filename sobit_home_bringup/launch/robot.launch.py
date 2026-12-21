@@ -750,8 +750,8 @@ def launch_gz(context, *args, **kwargs):
         output='log',
     )
 
-    # Orbbec: coloured cloud on the colour pixel grid as head_camera/depth/points, like the D415's (ordered_pc), for
-    # image_to_position point_cloud mode. The driver's own needs hardware D2C, which also aligns depth/image_raw.
+    # Orbbec and simulators: coloured cloud on the colour pixel grid as head_camera/depth/points, like the D415's (ordered_pc),
+    # for image_to_position point_cloud mode. The Orbbec driver's own needs hardware D2C, which also aligns depth/image_raw.
     head_camera_point_cloud_node = Node(
         package='depth_image_proc',
         executable='point_cloud_xyzrgb_node',
@@ -759,7 +759,7 @@ def launch_gz(context, *args, **kwargs):
         namespace=robot_name,
         parameters=[{
             'use_sim_time': is_sim,
-            'exact_sync': True,  # aligned depth carries the colour image's stamp
+            'exact_sync': False,  # approximate pairs exact stamps too (aligned depth carries the colour one)
             f'qos_overrides.{hc}color/image_raw.subscription.reliability': 'best_effort',
             f'qos_overrides.{hc}color/camera_info.subscription.reliability': 'best_effort',
             f'qos_overrides.{hc}aligned_depth_to_color/image_raw.subscription.reliability': 'best_effort',
@@ -862,7 +862,9 @@ def launch_gz(context, *args, **kwargs):
                         'tf_prefix': robot_name + '/' if enable_tf_prefix else '',
                         'enable_color': enable_head_cam_color,
                         'enable_depth': enable_head_cam_depth,
-                        'pointcloud.enable': enable_head_cam_depth,
+                        # With colour on, depth/points comes from head_camera_point_cloud on the colour grid
+                        # (the driver's cloud is made before alignment, on the depth grid)
+                        'pointcloud.enable': enable_head_cam_depth and not enable_head_cam_color,
                     },
                 ],
                 remappings=[
@@ -879,9 +881,10 @@ def launch_gz(context, *args, **kwargs):
             )
         nodes.append(head_cam_launch)
         # The D415 driver aligns depth itself (align_depth.enable)
+        if enable_head_cam_color and enable_head_cam_depth:
+            nodes.append(head_camera_point_cloud_node)
         if head_cam_type == 'orbbec' and enable_head_cam_color and enable_head_cam_depth:
             nodes.append(head_camera_aligned_depth_node)
-            nodes.append(head_camera_point_cloud_node)
         if head_cam_type != 'orbbec' and enable_head_cam_color and enable_head_cam_depth:
             # D415: depth started together with color sometimes comes up with ~6% fewer valid pixels
             # for the whole session; restarting depth alone once the node is up clears it.
@@ -1075,8 +1078,10 @@ def launch_gz(context, *args, **kwargs):
         if hand_type == 'yubi' and enabled
     ]
 
-    # gz and MuJoCo publish float depth only: 16UC1 depth, points and compressedDepth come from the ROS side
-    depth_nodes = [head_camera_point_cloud_xyz_node, head_camera_depth_to_mm_node]
+    # gz and MuJoCo publish float depth only: 16UC1 depth, points and compressedDepth come from the ROS side.
+    # With colour on, depth/points is the coloured cloud from the aligned depth (head_camera_point_cloud_node).
+    depth_nodes = [head_camera_depth_to_mm_node] + (
+        [head_camera_point_cloud_node] if enable_head_cam_color else [head_camera_point_cloud_xyz_node])
 
     # MuJoCo's CameraPlugin has one camera_info (color); depth_image_proc needs depth/camera_info
     mujoco_depth_info_relay = Node(
