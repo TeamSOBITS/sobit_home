@@ -790,36 +790,34 @@ def launch_gz(context, *args, **kwargs):
     # (color/image_raw, depth/image_raw, depth/points) with URDF frame ids, so consumers do not care.
     if simulator == 'none' and (enable_head_cam_color or enable_head_cam_depth):
         if head_cam_type == 'orbbec':
-            # Orbbec Gemini 336L (vendor launch + flat config YAML)
-            head_cam_launch = IncludeLaunchDescription(
-                PythonLaunchDescriptionSource([
-                    PathJoinSubstitution([
-                        FindPackageShare('orbbec_camera'),
-                        'launch',
-                        'gemini_330_series.launch.py'
-                    ])
-                ]),
-                launch_arguments={
-                    'namespace': robot_name,
-                    'camera_name': 'head_camera',
-                    'config_file_path': head_cam_config_file,
-                    # 'head_camera_depth_frame_id':    robot_name + '/head_camera_depth_frame',
-                    # 'depth_optical_frame_id':        robot_name + '/head_camera_depth_optical_frame',
-                    # 'head_camera_color_frame_id':    robot_name + '/head_camera_color_frame',
-                    # 'color_optical_frame_id':        robot_name + '/head_camera_color_optical_frame',
-                    # 'head_camera_left_ir_frame_id':  robot_name + '/head_camera_infra_1_frame',
-                    # 'left_ir_optical_frame_id':      robot_name + '/head_camera_infra_1_optical_frame',
-                    # 'head_camera_right_ir_frame_id': robot_name + '/head_camera_infra2_frame',
-                    # 'right_ir_optical_frame_id':     robot_name + '/head_camera_infra2_optical_frame',
-                    # 'head_camera_depth_frame_id':    'head_camera_depth_frame',
-                    'depth_optical_frame_id':        'head_camera_depth_optical_frame',
-                    # 'head_camera_color_frame_id':    'head_camera_color_frame',
-                    'color_optical_frame_id':        'head_camera_color_optical_frame',
-                    # 'head_camera_left_ir_frame_id':  'head_camera_infra_1_frame',
-                    'left_ir_optical_frame_id':      'head_camera_left_ir_optical_frame',
-                    # 'head_camera_right_ir_frame_id': 'head_camera_infra2_frame',
-                    'right_ir_optical_frame_id':     'head_camera_right_ir_optical_frame',
-                }.items(),
+            # Orbbec Gemini 336L. A plain Node instead of gemini_330_series.launch.py, as for the D415: the
+            # vendor launch passes only the arguments it declares, and it declares no frame ids (tf prefix).
+            cam_tf_prefix = robot_name + '/' if enable_tf_prefix else ''
+            head_cam_launch = Node(
+                package='orbbec_camera',
+                executable='orbbec_camera_node',
+                name='head_camera',
+                namespace=robot_name + '/head_camera',
+                parameters=[
+                    head_cam_config_file,
+                    {
+                        # Frame ids <tf_prefix>head_camera_<stream>[_optical]_frame, as the URDF
+                        # (camera_head_orbbec.urdf.xacro) defines them; publish_tf is off.
+                        'camera_name': 'head_camera',
+                        **{f'{s}_optical_frame_id': f'{cam_tf_prefix}head_camera_{s}_optical_frame'
+                           for s in ('color', 'depth', 'left_ir', 'right_ir')},
+                        **{f'head_camera_{s}_frame_id': f'{cam_tf_prefix}head_camera_{s}_frame'
+                           for s in ('color', 'depth', 'left_ir', 'right_ir')},
+                        'enable_color': enable_head_cam_color,
+                        'enable_depth': enable_head_cam_depth,
+                        'enable_point_cloud': enable_head_cam_depth,
+                    },
+                ],
+                ros_arguments=['--log-level', 'warn'],
+                # The driver needs ~6-8 s after SIGINT to close the device; launch's default 5 s SIGTERM cuts that short
+                sigterm_timeout='15',
+                emulate_tty=True,
+                output='screen',
             )
         else:
             # Intel RealSense D415. A plain Node instead of rs_launch.py so the process can be

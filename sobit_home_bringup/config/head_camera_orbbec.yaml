@@ -1,38 +1,58 @@
-serial_number: ""
-usb_port: ""
-device_num: 1
+# Head camera: Orbbec Gemini 336L (head_cam_type:=orbbec); RealSense counterpart is head_camera_realsense.yaml.
+# robot.launch.py overrides camera_name, the frame ids, enable_color, enable_depth and enable_point_cloud.
+/**:
+  ros__parameters:
+    serial_number: ""
+    usb_port: ""
+    device_num: 1
 
-depth_registration: false
-ordered_pc: true
-enable_point_cloud: true
-enable_colored_point_cloud: false
-enable_publish_extrinsic: false
-enable_frame_sync: true
-publish_tf: false
-log_level: none
+    depth_registration: false
+    ordered_pc: true
+    enable_point_cloud: true
+    enable_colored_point_cloud: false
+    enable_publish_extrinsic: false
+    enable_frame_sync: true
+    publish_tf: false
+    log_level: none
 
-enable_color: true
-color_width: 640
-color_height: 480
-color_fps: 30
-color_format: MJPG
+    enable_color: true
+    color_width: 640
+    color_height: 480
+    color_fps: 30
+    color_format: MJPG
 
-enable_depth: true
-depth_width: 640
-depth_height: 480
-depth_fps: 30
-depth_format: Y16
+    enable_depth: true
+    depth_width: 640
+    depth_height: 480
+    depth_fps: 30
+    depth_format: Y16
 
-enable_left_ir: false
-enable_right_ir: false
+    enable_left_ir: false
+    enable_right_ir: false
 
-point_cloud_qos: SENSOR_DATA  # SENSOR_DATA or DEFAULT
-color_qos: SENSOR_DATA    # SENSOR_DATA or DEFAULT
-depth_qos: SENSOR_DATA    # SENSOR_DATA or DEFAULT
+    point_cloud_qos: SENSOR_DATA  # SENSOR_DATA or DEFAULT
+    color_qos: SENSOR_DATA    # SENSOR_DATA or DEFAULT
+    depth_qos: SENSOR_DATA    # SENSOR_DATA or DEFAULT
 
-align_mode: HW # HW/SW
-connection_delay: 100
-time_domain: "device"  # stamp source: device clock, kept on host time by enable_sync_host_time ("global" = SDK-fitted offset)
-enable_sync_host_time: true  # hard-sync device clock to host at connect + every 30s
-enable_soft_filter: true
-enable_noise_removal_filter: true
+    align_mode: HW # HW/SW
+    connection_delay: 100
+    time_domain: "device"  # stamp source: device clock, kept on host time by enable_sync_host_time ("global" = SDK-fitted offset)
+    enable_sync_host_time: true  # hard-sync device clock to host at connect + every time_sync_period
+    time_sync_period: 6.0  # [s]
+    enable_noise_removal_filter: true
+
+    # v2 applies a device setting only when it is passed; these are gemini_330_series.launch.py's defaults,
+    # which the vendor launch passes, so the camera is set up as with that launch.
+    device_preset: Default
+    enable_ldp: false
+    disparity_to_depth_mode: HW
+    sync_mode: standalone
+    exposure_range_mode: default
+    noise_removal_filter_min_diff: 256
+    noise_removal_filter_max_size: 80
+    diagnostic_period: 1.0
+
+    # image_transport: colour without compressedDepth/zstd; depth compressed losslessly (png)
+    color.image_raw.enable_pub_plugins: ["image_transport/compressed", "image_transport/raw", "image_transport/theora"]
+    .depth.image_raw.format: png  # leading dot: the compressed plugin's parameter name on Jazzy
+    .depth.image_raw.compressed.format: png
