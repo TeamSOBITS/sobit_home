@@ -3,6 +3,10 @@
        xmlns:xacro="http://ros.org/wiki/xacro">
   <!-- <xacro:include filename="$(find orbbec_description)/urdf/gemini_336.urdf.xacro" /> -->
   <xacro:include filename="$(find orbbec_description)/urdf/gemini_335_L_336_L_macro.urdf.xacro" />
+  <!-- Horizontal FOV [rad] at 640x480 for every simulator: the driver's camera_info, colour fx 367.67, depth fx 372.90
+       (measured 2026-12-22, OrbbecSDK v2; HFOV = 2 atan(320 / fx)). urdf2usd_ros config/sobit_home_head_camera_orbbec.yaml. -->
+  <xacro:property name="head_cam_color_hfov" value="1.43239" />
+  <xacro:property name="head_cam_depth_hfov" value="1.41839" />
   <xacro:macro name="camera_head" params="prefix parent">
 
     <joint name="${prefix}_camera_base_joint" type="fixed">
