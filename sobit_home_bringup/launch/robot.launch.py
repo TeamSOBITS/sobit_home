@@ -520,6 +520,9 @@ def launch_gz(context, *args, **kwargs):
     if enable_mobile_base:
         # ros2_control plugin that claims the steer and drive interfaces itself
         # (parameters: sobit_home_control/config/controllers.yaml).
+        # Isaac's controller manager has a generated file without this controller; it reads the path on the host.
+        swerve_params = ['--param-file', os.path.join(
+            get_package_share_directory('sobit_home_control'), 'config', 'controllers.yaml')] if simulator == 'isaac' else []
         swerve_controller = Node(
             package='controller_manager',
             executable='spawner',
@@ -527,7 +530,8 @@ def launch_gz(context, *args, **kwargs):
             namespace=robot_name,
             arguments=[
                 'swerve_steering_controller',
-                '-c', 'controller_manager', '--activate', *spawner_timeout
+                '-c', 'controller_manager', '--activate', *spawner_timeout,
+                *swerve_params,
                 ],
         )
         # Command-velocity multiplexer: navigation / tracker / joystick / action / moveit
