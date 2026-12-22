@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- One head camera without the robot (descriptor sobit_home_head_camera), exported once per head_cam_type and
+     attached at head_tilt_link by the simulators; world stands in for head_tilt_link. -->
+<robot name="sobit_home_head_camera"
+       xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:arg name="head_cam_type" default="orbbec" />
+  <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_head_$(arg head_cam_type).urdf.xacro" />
+
+  <link name="world" />
+  <xacro:camera_head prefix="head" parent="world" />
+</robot>
