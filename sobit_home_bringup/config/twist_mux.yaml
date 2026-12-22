@@ -1,13 +1,13 @@
 # Command-velocity multiplexer for the SOBIT HOME mobile base.
 #
-# Three input command sources are muxed by priority (higher wins) into a single
+# Several input command sources are muxed by priority (higher wins) into a single
 # output topic, which the swerve controller subscribes to as `cmd_vel`. Each input
 # has its own timeout: if the highest-priority active source stops publishing for
 # longer than its timeout, twist_mux falls through to the next priority. Once every
 # source is stale twist_mux stops publishing (it sends no zero); the swerve controller's
 # cmd_vel_timeout is what stops the base.
 #
-# Priority: software e-stop > joystick (manual override) > action > moveit > tracker > navigation.
+# Priority: software e-stop > joystick (manual override) > action > moveit > wbc > tracker > navigation.
 #
 # NOTE: use_stamped is false so the output is a plain geometry_msgs/Twist, matching
 # the swerve controller's cmd_vel subscription (both the Python node and the
@@ -30,6 +30,11 @@
         topic   : cmd_vel_tracker
         timeout : 0.5
         priority: 20
+      # Whole-body controller (sobits_wbc, mode whole_body); silent while it does not drive.
+      wbc:
+        topic   : cmd_vel_wbc
+        timeout : 0.5
+        priority: 50
       # Whole-body base moves from MoveIt (moveit_whole_body_bridge). Beats autonomous
       # navigation/tracker so planned base motion is not overridden by them.
       moveit:
