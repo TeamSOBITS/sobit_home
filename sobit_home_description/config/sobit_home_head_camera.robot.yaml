@@ -1,0 +1,38 @@
+# SOBIT HOME head camera alone (urdf/sensor/camera_head_standalone.urdf.xacro, head_cam_type orbbec | realsense):
+# exported once per type and attached at head_tilt_link by the simulators. Streams as sobit_home.robot.yaml's head_camera.
+schema_version: 2
+robot_id: sobit_home_head_camera
+version: "0.1.0"
+namespace: sobit_home
+description_package: sobit_home_description
+
+urdf:
+  xacro: urdf/sensor/camera_head_standalone.urdf.xacro
+  args:
+    head_cam_type: orbbec   # realsense | orbbec
+
+base_frame: world
+joint_states_topic: joint_states
+
+sensors:
+  cameras:
+    - name: head_camera
+      frame: head_camera_link
+      color:
+        frame: head_camera_color_optical_frame
+        raw_topic: head_camera/color/image_raw
+        compressed_topic: head_camera/color/image_raw/compressed
+        info_topic: head_camera/color/camera_info
+        width: 640
+        height: 480
+        fps: 30
+      depth:
+        frame: head_camera_depth_optical_frame
+        raw_topic: head_camera/depth/image_raw
+        compressed_topic: head_camera/depth/image_raw/compressedDepth
+        info_topic: head_camera/depth/camera_info
+        points_topic: head_camera/depth/points
+        encoding: 16UC1
+        range_m: [0.1, 10.0]
+
+excluded_joints: []

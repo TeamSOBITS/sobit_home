@@ -31,8 +31,8 @@
   </xacro:if>
   <xacro:include filename="$(find sobit_home_description)/urdf/head/head.urdf.xacro" />
 
-  <!-- Head camera model: orbbec (Gemini 336L) | realsense (D415). Declared before the sensor
-       includes because it selects camera_head_<type>.urdf.xacro; robot.launch.py sets it. -->
+  <!-- Head camera model: orbbec (Gemini 336L) | realsense (D415) | none (the simulators' camera-less export).
+       Declared before the sensor includes because it selects camera_head_<type>.urdf.xacro. -->
   <xacro:arg name="head_cam_type" default="orbbec" />
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/camera_head_$(arg head_cam_type).urdf.xacro" />
   <xacro:include filename="$(find sobit_home_description)/urdf/sensor/mic.urdf.xacro" />

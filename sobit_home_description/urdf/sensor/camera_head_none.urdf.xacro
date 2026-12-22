@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- No head camera (head_cam_type:=none): the robot the simulators compose a head camera module onto at launch
+     (urdf2usd_ros export_end_effectors.py, sobits_sim_worlds end_effectors.py). -->
+<robot name="sobit_home"
+       xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:macro name="camera_head" params="prefix parent">
+  </xacro:macro>
+</robot>

@@ -9,7 +9,7 @@ urdf:
   urdf: robots/sobit_home_robot.urdf
   args:
     simulator: gz           # the simulators' URDF (the xacro default none is the real robot's)
-    head_cam_type: orbbec   # realsense | orbbec
+    head_cam_type: orbbec   # realsense | orbbec (none: the simulators' export, head camera composed at launch)
     hand_left_type: en02_op   # en02_op | yubi | none (end effector per arm)
     hand_right_type: en02_op
     yubi_model: lab         # lab | official (YUBI build when a hand is yubi)

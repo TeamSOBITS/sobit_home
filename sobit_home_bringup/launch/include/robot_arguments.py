@@ -65,11 +65,12 @@ def module_arguments(sim):
 # ---------------------------------------------------------------- simulators (sobits_sim_worlds.sim_launch)
 
 def end_effectors(context):
-    """Hands composed onto the hand-less export at launch (Isaac and MuJoCo); the official YUBI build is its own
-    end-effector type (yubi_official)."""
+    """Hands and head camera composed onto the export without them at launch (Isaac and MuJoCo); the official YUBI
+    build is its own end-effector type (yubi_official)."""
     official = sl.arg(context, 'yubi_model') == 'official'
     types = {f'hand_{side}': sl.arg(context, f'hand_{side}_type') for side in ('left', 'right')}
-    return {m: ('yubi_official' if t == 'yubi' and official else t) for m, t in types.items()}
+    types = {m: ('yubi_official' if t == 'yubi' and official else t) for m, t in types.items()}
+    return dict(types, head_camera=sl.arg(context, 'head_cam_type').lower())
 
 
 def isaac_graphs_off(context):
