@@ -750,6 +750,31 @@ def launch_gz(context, *args, **kwargs):
         output='log',
     )
 
+    # Orbbec and simulators: coloured cloud on the colour pixel grid as head_camera/depth/points, like the D415's (ordered_pc),
+    # for image_to_position point_cloud mode. The Orbbec driver's own needs hardware D2C, which also aligns depth/image_raw.
+    head_camera_point_cloud_node = Node(
+        package='depth_image_proc',
+        executable='point_cloud_xyzrgb_node',
+        name='head_camera_point_cloud',
+        namespace=robot_name,
+        parameters=[{
+            'use_sim_time': is_sim,
+            'exact_sync': False,  # approximate pairs exact stamps too (aligned depth carries the colour one)
+            f'qos_overrides.{hc}color/image_raw.subscription.reliability': 'best_effort',
+            f'qos_overrides.{hc}color/camera_info.subscription.reliability': 'best_effort',
+            f'qos_overrides.{hc}aligned_depth_to_color/image_raw.subscription.reliability': 'best_effort',
+            f'qos_overrides.{hc}depth/points.publisher.reliability': 'best_effort',
+            f'qos_overrides.{hc}depth/points.publisher.depth': 1,
+        }],
+        remappings=[
+            ('rgb/image_rect_color',        hc + 'color/image_raw'),
+            ('rgb/camera_info',             hc + 'color/camera_info'),
+            ('depth_registered/image_rect', hc + 'aligned_depth_to_color/image_raw'),
+            ('points',                      hc + 'depth/points'),
+        ],
+        output='log',
+    )
+
     # Isaac Sim and MuJoCo render depth from the colour camera, so their depth is already on the colour pixel grid
     # (and carries the colour frame): a second sim_depth_to_mm on the float render publishes it as the aligned topic
     # (16UC1 mm, 0 outside the range, with its own compressedDepth like the register node's), and a relay gives it
@@ -790,36 +815,35 @@ def launch_gz(context, *args, **kwargs):
     # (color/image_raw, depth/image_raw, depth/points) with URDF frame ids, so consumers do not care.
     if simulator == 'none' and (enable_head_cam_color or enable_head_cam_depth):
         if head_cam_type == 'orbbec':
-            # Orbbec Gemini 336L (vendor launch + flat config YAML)
-            head_cam_launch = IncludeLaunchDescription(
-                PythonLaunchDescriptionSource([
-                    PathJoinSubstitution([
-                        FindPackageShare('orbbec_camera'),
-                        'launch',
-                        'gemini_330_series.launch.py'
-                    ])
-                ]),
-                launch_arguments={
-                    'namespace': robot_name,
-                    'camera_name': 'head_camera',
-                    'config_file_path': head_cam_config_file,
-                    # 'head_camera_depth_frame_id':    robot_name + '/head_camera_depth_frame',
-                    # 'depth_optical_frame_id':        robot_name + '/head_camera_depth_optical_frame',
-                    # 'head_camera_color_frame_id':    robot_name + '/head_camera_color_frame',
-                    # 'color_optical_frame_id':        robot_name + '/head_camera_color_optical_frame',
-                    # 'head_camera_left_ir_frame_id':  robot_name + '/head_camera_infra_1_frame',
-                    # 'left_ir_optical_frame_id':      robot_name + '/head_camera_infra_1_optical_frame',
-                    # 'head_camera_right_ir_frame_id': robot_name + '/head_camera_infra2_frame',
-                    # 'right_ir_optical_frame_id':     robot_name + '/head_camera_infra2_optical_frame',
-                    # 'head_camera_depth_frame_id':    'head_camera_depth_frame',
-                    'depth_optical_frame_id':        'head_camera_depth_optical_frame',
-                    # 'head_camera_color_frame_id':    'head_camera_color_frame',
-                    'color_optical_frame_id':        'head_camera_color_optical_frame',
-                    # 'head_camera_left_ir_frame_id':  'head_camera_infra_1_frame',
-                    'left_ir_optical_frame_id':      'head_camera_left_ir_optical_frame',
-                    # 'head_camera_right_ir_frame_id': 'head_camera_infra2_frame',
-                    'right_ir_optical_frame_id':     'head_camera_right_ir_optical_frame',
-                }.items(),
+            # Orbbec Gemini 336L. A plain Node instead of gemini_330_series.launch.py, as for the D415: the
+            # vendor launch passes only the arguments it declares, and it declares no frame ids (tf prefix).
+            cam_tf_prefix = robot_name + '/' if enable_tf_prefix else ''
+            head_cam_launch = Node(
+                package='orbbec_camera',
+                executable='orbbec_camera_node',
+                name='head_camera',
+                namespace=robot_name + '/head_camera',
+                parameters=[
+                    head_cam_config_file,
+                    {
+                        # Frame ids <tf_prefix>head_camera_<stream>[_optical]_frame, as the URDF
+                        # (camera_head_orbbec.urdf.xacro) defines them; publish_tf is off.
+                        'camera_name': 'head_camera',
+                        **{f'{s}_optical_frame_id': f'{cam_tf_prefix}head_camera_{s}_optical_frame'
+                           for s in ('color', 'depth', 'left_ir', 'right_ir')},
+                        **{f'head_camera_{s}_frame_id': f'{cam_tf_prefix}head_camera_{s}_frame'
+                           for s in ('color', 'depth', 'left_ir', 'right_ir')},
+                        'enable_color': enable_head_cam_color,
+                        'enable_depth': enable_head_cam_depth,
+                        # With colour on, depth/points comes from head_camera_point_cloud on the colour grid
+                        'enable_point_cloud': enable_head_cam_depth and not enable_head_cam_color,
+                    },
+                ],
+                ros_arguments=['--log-level', 'warn'],
+                # The driver needs ~6-8 s after SIGINT to close the device; launch's default 5 s SIGTERM cuts that short
+                sigterm_timeout='15',
+                emulate_tty=True,
+                output='screen',
             )
         else:
             # Intel RealSense D415. A plain Node instead of rs_launch.py so the process can be
@@ -838,7 +862,9 @@ def launch_gz(context, *args, **kwargs):
                         'tf_prefix': robot_name + '/' if enable_tf_prefix else '',
                         'enable_color': enable_head_cam_color,
                         'enable_depth': enable_head_cam_depth,
-                        'pointcloud.enable': enable_head_cam_depth,
+                        # With colour on, depth/points comes from head_camera_point_cloud on the colour grid
+                        # (the driver's cloud is made before alignment, on the depth grid)
+                        'pointcloud.enable': enable_head_cam_depth and not enable_head_cam_color,
                     },
                 ],
                 remappings=[
@@ -855,6 +881,8 @@ def launch_gz(context, *args, **kwargs):
             )
         nodes.append(head_cam_launch)
         # The D415 driver aligns depth itself (align_depth.enable)
+        if enable_head_cam_color and enable_head_cam_depth:
+            nodes.append(head_camera_point_cloud_node)
         if head_cam_type == 'orbbec' and enable_head_cam_color and enable_head_cam_depth:
             nodes.append(head_camera_aligned_depth_node)
         if head_cam_type != 'orbbec' and enable_head_cam_color and enable_head_cam_depth:
@@ -1050,8 +1078,10 @@ def launch_gz(context, *args, **kwargs):
         if hand_type == 'yubi' and enabled
     ]
 
-    # gz and MuJoCo publish float depth only: 16UC1 depth, points and compressedDepth come from the ROS side
-    depth_nodes = [head_camera_point_cloud_xyz_node, head_camera_depth_to_mm_node]
+    # gz and MuJoCo publish float depth only: 16UC1 depth, points and compressedDepth come from the ROS side.
+    # With colour on, depth/points is the coloured cloud from the aligned depth (head_camera_point_cloud_node).
+    depth_nodes = [head_camera_depth_to_mm_node] + (
+        [head_camera_point_cloud_node] if enable_head_cam_color else [head_camera_point_cloud_xyz_node])
 
     # MuJoCo's CameraPlugin has one camera_info (color); depth_image_proc needs depth/camera_info
     mujoco_depth_info_relay = Node(
@@ -1196,7 +1226,8 @@ def launch_gz(context, *args, **kwargs):
             nodes.append(delayed_action_server)
 
         if enable_head_cam_depth:
-            nodes.append(head_camera_depth_to_mm_node)
+            # The bringup switches the USD's cloud off (isaac_graphs_off): depth/points comes from depth_nodes
+            nodes += depth_nodes
             if enable_head_cam_color:
                 nodes += head_camera_aligned_depth_relays
         nodes += yubi_hand_cam_crop_nodes
