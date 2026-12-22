@@ -518,11 +518,8 @@ def launch_gz(context, *args, **kwargs):
         controllers.append(merge_lidar_node)
 
     if enable_mobile_base:
-        # Swerve drive: the swerve_steering_controller_cpp plugin is a ros2_control
-        # controller that directly claims the per-module steer/position + drive/velocity
-        # command interfaces (it replaces the old JointGroup position/velocity forwarders
-        # and the standalone Python swerve node). Its type + params come from
-        # sobit_home_control/config/controllers.yaml.
+        # ros2_control plugin that claims the steer and drive interfaces itself
+        # (parameters: sobit_home_control/config/controllers.yaml).
         swerve_controller = Node(
             package='controller_manager',
             executable='spawner',
@@ -549,7 +546,9 @@ def launch_gz(context, *args, **kwargs):
             ],
             output='screen',
         )
-        controllers.append(swerve_controller)
+        # Without the drive motors there are no wheel velocity interfaces to claim
+        if enable_rm_motors:
+            controllers.append(swerve_controller)
 
     if enable_arm_left:
         arm_left_position_controller = Node(
@@ -677,10 +676,6 @@ def launch_gz(context, *args, **kwargs):
     )
 
     if enable_mobile_base:
-        # The swerve controller is a normal ros2_control controller now, so it is spawned
-        # as part of the `controllers` list by the joint_state_broadcaster -> controllers
-        # event chain; no separate delayed launch is needed. twist_mux has no controller
-        # dependency and starts directly.
         nodes.append(twist_mux_node)
 
     action_server_launch = IncludeLaunchDescription(
@@ -1179,11 +1174,11 @@ def launch_gz(context, *args, **kwargs):
 
     # action_server_launch is delayed until the drive stack is ready
     if enable_action_server:
-        if enable_mobile_base:
+        if enable_mobile_base and enable_rm_motors:
             delayed_action_server = RegisterEventHandler(
-                event_handler=OnProcessStart(
+                event_handler=OnProcessExit(
                     target_action=swerve_controller,
-                    on_start=[action_server_launch],
+                    on_exit=[action_server_launch],
                 )
             )
         elif controllers:
