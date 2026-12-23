@@ -490,7 +490,7 @@ The URDF switches to a single `MujocoSystem` `ros2_control` block with `SimEntit
 | Package | Role | Main Entry Points |
 | --- | --- | --- |
 | `sobit_home_bringup` | Integrated startup for the real robot and the simulators (Gazebo, Isaac Sim, MuJoCo) | `launch/real_minimal.launch.py`, `launch/sim_minimal.launch.py`, `launch/robot.launch.py` |
-| `sobit_home_control` | Controller configuration and MoveIt whole-body bridge (the base controller is `swerve_steering_controller_cpp`) | `moveit_whole_body_bridge_node` |
+| `sobit_home_control` | Swerve base control and MoveIt whole-body bridge | `swerve_controller_node`, `moveit_whole_body_bridge_node` |
 | `sobit_home_library` | High-level action/service servers (joint, wheel, MoveIt) | `launch/action_server.launch.py`, `joint_action_server`, `wheel_action_server`, `moveit_action_server` |
 | `sobit_home_description` | URDF/Xacro model, RViz config, and robot descriptor | `launch/display.launch.py`, `robots/sobit_home_robot.urdf.xacro`, `config/sobit_home.robot.yaml` |
 | `sobit_home_moveit_config` | MoveIt planning configuration and launch | `launch/move_group.launch.py` |

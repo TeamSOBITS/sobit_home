@@ -1,0 +1,46 @@
+/**/swerve_controller:
+  ros__parameters:
+
+    robot_base_frame: base_footprint
+
+    twist_topic: cmd_vel
+
+    # [s] force STOP if cmd_vel is older than this; <=0 disables. Publishers must
+    # send at >= 4 Hz (teleop: 100 Hz, wheel action server: 10 Hz -- both well clear).
+    cmd_vel_timeout: 0.5
+
+    position_controller_name: wheel_steer_position_controller
+    velocity_controller_name: wheel_drive_velocity_controller
+
+    # 25 Hz: short integration intervals keep the "steer angle constant over the
+    # interval" assumption of the odometry solve valid. Stay at or below the
+    # 50 Hz joint_states rate.
+    cycle_fequency: 25
+
+    steering_joints:
+      - wheel_steer_f_l_joint
+      - wheel_steer_f_r_joint
+      - wheel_steer_b_l_joint
+      - wheel_steer_b_r_joint
+
+    drive_joints:
+      - wheel_drive_f_l_joint
+      - wheel_drive_f_r_joint
+      - wheel_drive_b_l_joint
+      - wheel_drive_b_r_joint
+
+    mobile_base:
+      wheel_radius: 0.075  # [m]
+      wheel_width: 0.035  # [m]
+      wheel_x_distance: 0.35355339  # [m]
+      wheel_y_distance: 0.35355339  # [m]
+      steer_max_vel: 10.0  # [rad/s] used in steering_state threshold
+      # Moderate on purpose: teleop moves the steering goals continuously, and a
+      # tight gate cuts drive power on every joystick nudge (jerky base).
+      driving_status_threshold: 0.15  # [rad] steer error above which drives are cut
+      steer_settle_vel: 0.5  # [rad/s] wheels steering faster than this are excluded from odometry integration
+      steer_min_acc: 0.5  # [rad/s^2] not used
+      steer_max_acc: 1.0  # [rad/s^2] not used
+      drive_max_vel: 10.0  # [rad/s]
+      drive_min_acc: 0.5  # [rad/s^2] not used
+      drive_max_acc: 1.0  # [rad/s^2] not used
