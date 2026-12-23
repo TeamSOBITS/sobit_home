@@ -345,9 +345,9 @@ def launch_gz(context, *args, **kwargs):
         os.path.join(get_package_share_directory(bringup_package), "config", "back_urg_node_param.yaml"),
     ]
     merge_scan_config = os.path.join(get_package_share_directory(bringup_package), "config", "laser_scan_merger.yaml")
-    swerve_config = os.path.join(get_package_share_directory(bringup_package), "config", "swerve_config.yaml")
     mujoco_plugins_config = (LaunchConfiguration('mujoco_plugins_config').perform(context)
                              or os.path.join(get_package_share_directory(bringup_package), "config", "mujoco_plugins.yaml"))
+    twist_mux_config = os.path.join(get_package_share_directory(bringup_package), "config", "twist_mux.yaml")
     hand_left_cam_config  = os.path.join(get_package_share_directory(bringup_package), "config", "hand_left_cam.yaml")
     hand_right_cam_config = os.path.join(get_package_share_directory(bringup_package), "config", "hand_right_cam.yaml")
 
@@ -518,40 +518,41 @@ def launch_gz(context, *args, **kwargs):
         controllers.append(merge_lidar_node)
 
     if enable_mobile_base:
-        wheel_steer_position_controller = Node(
+        # ros2_control plugin that claims the steer and drive interfaces itself
+        # (parameters: sobit_home_control/config/controllers.yaml).
+        # Isaac's controller manager has a generated file without this controller; it reads the path on the host.
+        swerve_params = ['--param-file', os.path.join(
+            get_package_share_directory('sobit_home_control'), 'config', 'controllers.yaml')] if simulator == 'isaac' else []
+        swerve_controller = Node(
             package='controller_manager',
             executable='spawner',
-            name='wheel_steer_position_controller',
+            name='swerve_steering_controller_spawner',
             namespace=robot_name,
             arguments=[
-                'wheel_steer_position_controller',
-                '-c', 'controller_manager', '--activate', *spawner_timeout
+                'swerve_steering_controller',
+                '-c', 'controller_manager', '--activate', *spawner_timeout,
+                *swerve_params,
                 ],
         )
-        swerve_controller = Node(
-            package='sobit_home_control',
-            executable='swerve_controller_node',
-            name='swerve_controller',
+        # Command-velocity multiplexer: navigation / tracker / joystick / action / moveit
+        # -> cmd_vel, which the swerve controller subscribes to.
+        twist_mux_node = Node(
+            package='twist_mux',
+            executable='twist_mux',
+            name='twist_mux',
             namespace=robot_name,
             parameters=[
                 {'use_sim_time': is_sim},
-                swerve_config,
+                twist_mux_config,
+            ],
+            remappings=[
+                ('cmd_vel_out', 'cmd_vel'),
             ],
             output='screen',
         )
-        controllers.append(wheel_steer_position_controller)
+        # Without the drive motors there are no wheel velocity interfaces to claim
         if enable_rm_motors:
-            wheel_drive_velocity_controller = Node(
-                package='controller_manager',
-                executable='spawner',
-                name='wheel_drive_velocity_controller',
-                namespace=robot_name,
-                arguments=[
-                    'wheel_drive_velocity_controller',
-                    '-c', 'controller_manager', '--activate', *spawner_timeout
-                    ],
-            )
-            controllers.append(wheel_drive_velocity_controller)
+            controllers.append(swerve_controller)
 
     if enable_arm_left:
         arm_left_position_controller = Node(
@@ -679,13 +680,7 @@ def launch_gz(context, *args, **kwargs):
     )
 
     if enable_mobile_base:
-        delayed_swerve_controller = RegisterEventHandler(
-            event_handler=OnProcessExit(
-                target_action=controllers[-1],
-                on_exit=[swerve_controller],
-            )
-        )
-        nodes.append(delayed_swerve_controller)
+        nodes.append(twist_mux_node)
 
     action_server_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
@@ -1183,11 +1178,11 @@ def launch_gz(context, *args, **kwargs):
 
     # action_server_launch is delayed until the drive stack is ready
     if enable_action_server:
-        if enable_mobile_base:
+        if enable_mobile_base and enable_rm_motors:
             delayed_action_server = RegisterEventHandler(
-                event_handler=OnProcessStart(
+                event_handler=OnProcessExit(
                     target_action=swerve_controller,
-                    on_start=[action_server_launch],
+                    on_exit=[action_server_launch],
                 )
             )
         elif controllers:
