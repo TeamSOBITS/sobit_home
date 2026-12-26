@@ -23,12 +23,16 @@
     # body_position_controller: #PTPモード
     #   type: position_controllers/JointGroupPositionController
 
+    swerve_steering_controller:
+      type: swerve_steering_controller_cpp/SwerveSteeringController
+
+    # Not spawned: direct wheel access for policies that drive the wheels themselves
+    # (sobits_isaaclab). Deactivate swerve_steering_controller first.
     wheel_steer_position_controller:
       type: position_controllers/JointGroupPositionController
 
     wheel_drive_velocity_controller:
       type: velocity_controllers/JointGroupVelocityController
-
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -124,6 +128,34 @@
       - position
       - velocity
     allow_partial_joints_goal: true
+
+/**/swerve_steering_controller:
+  ros__parameters:
+    type: swerve_steering_controller_cpp/SwerveSteeringController  # for a spawner that brings this file (Isaac)
+    robot_base_frame: base_footprint
+    cmd_vel_topic: cmd_vel
+    cmd_vel_timeout: 0.5  # [s] zero twist once cmd_vel is older than this; twist_mux sends no zero
+    enable_tf_prefix: false
+    steer_stop_angle: 0.3  # [rad] drives slow down with the steering error, 0 from here on; larger = more wheel slip
+    steer_hold_speed: 0.005  # [m/s] slower modules keep their steering angle
+    steer_position_limit: 3.14159  # [rad] range of the steer command interfaces (controllers.urdf.xacro)
+    steering_joints:
+      - wheel_steer_f_l_joint
+      - wheel_steer_f_r_joint
+      - wheel_steer_b_l_joint
+      - wheel_steer_b_r_joint
+    drive_joints:
+      - wheel_drive_f_l_joint
+      - wheel_drive_f_r_joint
+      - wheel_drive_b_l_joint
+      - wheel_drive_b_r_joint
+    mobile_base:
+      wheel_radius: 0.075  # [m]
+      wheel_x_distance: 0.35355339  # [m]
+      wheel_y_distance: 0.35355339  # [m]
+      drive_max_vel: 3.7  # [m/s] at the wheel contact (URDF: 50.5 rad/s)
+      drive_max_acc: 12.0  # [rad/s^2] speeding up (0.9 m/s^2)
+      drive_max_dec: 20.0  # [rad/s^2] slowing down (1.5 m/s^2)
 
 /**/wheel_steer_position_controller:
   ros__parameters:

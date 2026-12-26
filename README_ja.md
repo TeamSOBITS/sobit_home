@@ -490,7 +490,7 @@ URDFは`SimEntitySystem`を使う単一の`MujocoSystem`の`ros2_control`ブロ�
 | パッケージ | 役割 | 主なエントリポイント |
 | --- | --- | --- |
 | `sobit_home_bringup` | 実機/シミュレータ起動を統合したbringup | `launch/real_minimal.launch.py`, `launch/sim_minimal.launch.py`, `launch/robot.launch.py` |
-| `sobit_home_control` | スワーブ移動制御とMoveIt全身追従ブリッジ | `swerve_controller_node`, `moveit_whole_body_bridge_node` |
+| `sobit_home_control` | コントローラ設定とMoveIt全身追従ブリッジ（台車制御は`swerve_steering_controller_cpp`） | `moveit_whole_body_bridge_node` |
 | `sobit_home_library` | 関節/移動/MoveItの高レベルAction・Service群 | `launch/action_server.launch.py`, `joint_action_server`, `wheel_action_server`, `moveit_action_server` |
 | `sobit_home_description` | URDF/Xacroモデル，RViz設定，ロボット記述子 | `launch/display.launch.py`, `robots/sobit_home_robot.urdf.xacro`, `config/sobit_home.robot.yaml` |
 | `sobit_home_moveit_config` | MoveItの計画設定と起動 | `launch/move_group.launch.py` |
