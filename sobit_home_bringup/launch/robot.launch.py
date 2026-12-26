@@ -1205,7 +1205,8 @@ def launch_gz(context, *args, **kwargs):
         nodes += gz_fisheye_nodes
         nodes.append(gz_spawn_entity_node)
         nodes.append(delayed_joint_state_broadcaster)
-        nodes.append(delayed_controllers)
+        if controllers:
+            nodes.append(delayed_controllers)
         if enable_action_server:
             nodes.append(delayed_action_server)
 
@@ -1221,7 +1222,8 @@ def launch_gz(context, *args, **kwargs):
         # The robot USD's OmniGraphs publish cameras (H.264 included), lidars, /clock and host
         # controller_manager; spawners start directly and wait for it to appear after play.
         nodes.append(joint_state_broadcaster)
-        nodes.append(delayed_controllers)
+        if controllers:
+            nodes.append(delayed_controllers)
         if enable_action_server:
             nodes.append(delayed_action_server)
 
@@ -1264,7 +1266,9 @@ def launch_gz(context, *args, **kwargs):
         )
         nodes.append(delayed_control_node)
         nodes.append(delayed_joint_state_broadcaster_real)
-        nodes.append(delayed_controllers_real)
+        # OnProcessExit with an empty action list raises in launch once the spawner exits
+        if controllers:
+            nodes.append(delayed_controllers_real)
         if enable_action_server:
             nodes.append(delayed_action_server)
         if simulator == 'mujoco':
