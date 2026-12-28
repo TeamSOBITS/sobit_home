@@ -106,13 +106,13 @@
           <xacro:yubi_ros2_control_joints side="left"/>
         </xacro:if>
         <xacro:if value="${en02_op_left}">
-          <xacro:en02_op_ros2_control_joints prefix="hand_left"  side="left"  sim="${sim_on}" dxl_id_base="50"/>
+          <xacro:en02_op_ros2_control_joints prefix="hand_left"  side="left"  sim="${sim_on}" limiter="${not gz_on}" dxl_id_base="50"/>
         </xacro:if>
         <xacro:if value="${sim_on and hand_right_type == 'yubi'}">
           <xacro:yubi_ros2_control_joints side="right"/>
         </xacro:if>
         <xacro:if value="${en02_op_right}">
-          <xacro:en02_op_ros2_control_joints prefix="hand_right" side="right" sim="${sim_on}" dxl_id_base="60"/>
+          <xacro:en02_op_ros2_control_joints prefix="hand_right" side="right" sim="${sim_on}" limiter="${not gz_on}" dxl_id_base="60"/>
         </xacro:if>
 
       </ros2_control>
