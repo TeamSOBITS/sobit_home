@@ -21,3 +21,29 @@
       - position
       - velocity
     allow_partial_joints_goal: true
+
+# Only active during a software stop (software_estop): same joints, on a topic nobody else uses.
+# interpolate_from_desired_state: commands start at the last command, or the loaded arm creeps down.
+/**/hand_left_position_controller_stop:
+  ros__parameters:
+    joints:
+      - left_right_finger_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: true
+    interpolate_from_desired_state: true
+
+/**/hand_right_position_controller_stop:
+  ros__parameters:
+    joints:
+      - right_right_finger_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: true
+    interpolate_from_desired_state: true

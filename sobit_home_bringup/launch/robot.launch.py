@@ -612,6 +612,30 @@ def launch_gz(context, *args, **kwargs):
         )
         controllers.append(hand_right_position_controller)
 
+    # Stop controllers of software_estop: loaded inactive, they take over during a software stop.
+    # Not for Isaac: its controller file is generated from the descriptor.
+    if simulator != 'isaac':
+        stop_groups = {
+            'head': enable_head, 'body': enable_body, 'arm_left': enable_arm_left, 'arm_right': enable_arm_right,
+            'hand_left': enable_hand_left and hand_left_type == 'en02_op',
+            'hand_right': enable_hand_right and hand_right_type == 'en02_op',
+        }
+        yubi_groups = {
+            'hand_left': enable_hand_left and hand_left_type == 'yubi',
+            'hand_right': enable_hand_right and hand_right_type == 'yubi',
+        }
+        for name, groups, params in (('stop_controllers', stop_groups, []),
+                                     ('stop_controllers_yubi', yubi_groups, yubi_controller_params)):
+            stop_controllers = [f'{group}_position_controller_stop' for group, on in groups.items() if on]
+            if stop_controllers:
+                controllers.append(Node(
+                    package='controller_manager',
+                    executable='spawner',
+                    name=name,
+                    namespace=robot_name,
+                    arguments=[*stop_controllers, '-c', 'controller_manager', '--inactive', *spawner_timeout, *params],
+                ))
+
     if enable_head:
         head_position_controller = Node(
             package='controller_manager',
