@@ -150,6 +150,8 @@
 
 4輪独立ステアリングコントローラが`cmd_vel`のx・y・θ成分から各輪のステア角とドライブ速度を計算します．各輪は常に最短経路でステアリングし，180°反転＋ドライブ逆転の方が速い場合は自動で切り替えます．
 
+実機では駆動モータが台車に固定されているため，操舵だけでも車輪が1:1で回転します．`sobit_home_bringup/config/swerve_config_real.yaml`（`mobile_base.steer_drive_coupling`）で駆動指令とオドメトリを補正します．シミュレーションでは読み込みません．
+
 ### MoveIt連携
 
 `plan_to_pose`は指定した計画グループ（`arm_left`，`arm_right`，`arm_left_body`，`arm_right_body`）に対して軌道を生成してキャッシュします．`execute_plan`でキャッシュした軌道を再生します．全身グループ（`arm_left_body`，`arm_right_body`）では，アームと同時にベースもオドメトリフィードバックで追従します．
@@ -490,7 +492,7 @@ URDFは`SimEntitySystem`を使う単一の`MujocoSystem`の`ros2_control`ブロ�
 | パッケージ | 役割 | 主なエントリポイント |
 | --- | --- | --- |
 | `sobit_home_bringup` | 実機/シミュレータ起動を統合したbringup | `launch/real_minimal.launch.py`, `launch/sim_minimal.launch.py`, `launch/robot.launch.py` |
-| `sobit_home_control` | スワーブ移動制御とMoveIt全身追従ブリッジ | `swerve_controller_node`, `moveit_whole_body_bridge_node` |
+| `sobit_home_control` | コントローラ設定とMoveIt全身追従ブリッジ（台車制御は`swerve_steering_controller_cpp`） | `moveit_whole_body_bridge_node` |
 | `sobit_home_library` | 関節/移動/MoveItの高レベルAction・Service群 | `launch/action_server.launch.py`, `joint_action_server`, `wheel_action_server`, `moveit_action_server` |
 | `sobit_home_description` | URDF/Xacroモデル，RViz設定，ロボット記述子 | `launch/display.launch.py`, `robots/sobit_home_robot.urdf.xacro`, `config/sobit_home.robot.yaml` |
 | `sobit_home_moveit_config` | MoveItの計画設定と起動 | `launch/move_group.launch.py` |

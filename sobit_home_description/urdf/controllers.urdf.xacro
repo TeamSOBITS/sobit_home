@@ -226,7 +226,7 @@
   </xacro:macro>
 
   <!-- Drive-loop tuning, shared by all four rm_wheel_drive_controllers joints -->
-  <xacro:property name="rm_drive_velocity_kp" value="0.5"/>
+  <xacro:property name="rm_drive_velocity_kp" value="0.7"/>
   <xacro:property name="rm_drive_velocity_ki" value="3.0"/>
   <xacro:property name="rm_drive_velocity_kd" value="0.0"/>
   <xacro:property name="rm_drive_velocity_i_decay_tau" value="0.15"/>
