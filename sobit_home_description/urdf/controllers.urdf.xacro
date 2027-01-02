@@ -217,8 +217,8 @@
           <ros>
             <namespace>$(arg robot_name)</namespace>
           </ros>
+          <!-- sim_command_limits.yaml stays out: enforce_command_limits is false in Gazebo, whose physics keeps the limits -->
           <parameters>$(find sobit_home_control)/config/controllers.yaml</parameters>
-          <parameters>$(find sobit_home_control)/config/sim_command_limits.yaml</parameters>
         </plugin>
       </gazebo>
     </xacro:if>
