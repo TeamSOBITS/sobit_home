@@ -37,6 +37,7 @@
             <plugin>dynamixel_hardware/DynamixelHardware</plugin>
             <param name="port_name">${dxl_x_lower_body_port}</param>
             <param name="baud_rate">2000000</param>
+            <param name="diagnostics">true</param>
           </xacro:unless>
         </hardware>
 
@@ -64,6 +65,7 @@
             <plugin>dynamixel_hardware/DynamixelHardware</plugin>
             <param name="port_name">${dxl_x_upper_body_port}</param>
             <param name="baud_rate">2000000</param>
+            <param name="diagnostics">true</param>
           </xacro:unless>
         </hardware>
 
@@ -99,6 +101,7 @@
             <plugin>dynamixel_hardware/DynamixelHardware</plugin>
             <param name="port_name">${dxl_x_hand_port}</param>
             <param name="baud_rate">2000000</param>
+            <param name="diagnostics">true</param>
           </xacro:unless>
         </hardware>
 
@@ -137,6 +140,7 @@
             <plugin>dynamixel_hardware/DynamixelHardware</plugin>
             <param name="port_name">${dxl_p_upper_body_port}</param>
             <param name="baud_rate">2000000</param>
+            <param name="diagnostics">true</param>
           </xacro:unless>
         </hardware>
 
@@ -213,8 +217,8 @@
           <ros>
             <namespace>$(arg robot_name)</namespace>
           </ros>
+          <!-- sim_command_limits.yaml stays out: enforce_command_limits is false in Gazebo, whose physics keeps the limits -->
           <parameters>$(find sobit_home_control)/config/controllers.yaml</parameters>
-          <parameters>$(find sobit_home_control)/config/sim_command_limits.yaml</parameters>
         </plugin>
       </gazebo>
     </xacro:if>
@@ -539,6 +543,7 @@
     <joint name="${prefix}_upper_roll_joint">
       <xacro:unless value="${sim_on}">
         <param name="id">32</param>
+        <param name="follower_id">33</param>
         <param name="control_mode">0</param>
         <param name="interface">rs</param>
         <param name="Return_Delay_Time">0</param>
@@ -558,6 +563,7 @@
     <joint name="${prefix}_upper_flex_joint">
       <xacro:unless value="${sim_on}">
         <param name="id">34</param>
+        <param name="follower_id">35</param>
         <param name="control_mode">0</param>
         <param name="interface">rs</param>
         <param name="Return_Delay_Time">0</param>
@@ -577,6 +583,7 @@
     <joint name="${prefix}_elbow_joint">
       <xacro:unless value="${sim_on}">
         <param name="id">36</param>
+        <param name="follower_id">37</param>
         <param name="control_mode">0</param>
         <param name="interface">rs</param>
         <param name="Return_Delay_Time">0</param>
@@ -655,6 +662,7 @@
     <joint name="${prefix}_upper_roll_joint">
       <xacro:unless value="${sim_on}">
         <param name="id">42</param>
+        <param name="follower_id">43</param>
         <param name="control_mode">0</param>
         <param name="interface">rs</param>
         <param name="Return_Delay_Time">0</param>
@@ -673,6 +681,7 @@
     <joint name="${prefix}_upper_flex_joint">
       <xacro:unless value="${sim_on}">
         <param name="id">44</param>
+        <param name="follower_id">45</param>
         <param name="control_mode">0</param>
         <param name="interface">rs</param>
         <param name="Return_Delay_Time">0</param>
@@ -691,6 +700,7 @@
     <joint name="${prefix}_elbow_joint">
       <xacro:unless value="${sim_on}">
         <param name="id">46</param>
+        <param name="follower_id">47</param>
         <param name="control_mode">0</param>
         <param name="interface">rs</param>
         <param name="Return_Delay_Time">0</param>

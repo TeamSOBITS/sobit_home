@@ -1,5 +1,6 @@
-# Simulators only (MuJoCo controller_manager, gz_ros2_control plugin; Isaac: urdf2usd_ros writes it into the robot's
-# ros2_control yaml): ros2_control clamps every joint command to the URDF range and velocity
+# MuJoCo controller_manager and Isaac (urdf2usd_ros writes it into the robot's ros2_control yaml): ros2_control clamps
+# every joint command to the URDF range and velocity. Not for Gazebo, where a contact that pushes a joint past its limit
+# makes the limiter shut the controller down.
 /**/controller_manager:
   ros__parameters:
     enforce_command_limits: true
