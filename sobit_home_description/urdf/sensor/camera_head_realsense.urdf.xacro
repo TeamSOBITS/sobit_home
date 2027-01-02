@@ -4,10 +4,10 @@
 <robot name="sobit_home"
        xmlns:xacro="http://ros.org/wiki/xacro">
   <xacro:include filename="$(find realsense2_description)/urdf/_d415.urdf.xacro" />
-  <!-- Horizontal FOV [rad] for every simulator: D415 datasheet 69 deg colour, 65 deg depth (not yet measured at 640x480).
-       urdf2usd_ros config/sobit_home_head_camera_realsense.yaml. -->
-  <xacro:property name="head_cam_color_hfov" value="1.2113" />
-  <xacro:property name="head_cam_depth_hfov" value="1.1345" />
+  <!-- Horizontal FOV [rad] at 640x480 for every simulator: factory calib colour fx 611.17, depth 595.86 (2026-12-23; 4:3
+       crops the 69 deg 16:9 view). urdf2usd_ros config/sobit_home_head_camera_realsense.yaml. -->
+  <xacro:property name="head_cam_color_hfov" value="0.96467" />
+  <xacro:property name="head_cam_depth_hfov" value="0.98568" />
   <xacro:macro name="camera_head" params="prefix parent">
 
     <joint name="${prefix}_camera_base_joint" type="fixed">

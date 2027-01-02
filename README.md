@@ -151,6 +151,8 @@ If you did not succeed in connecting to the real robot, check the following poin
 
 The four-wheel independent steering controller computes per-wheel steer angle and drive velocity from any combination of `cmd_vel` components (x, y, θ). It automatically picks the shortest steering path for each wheel, reversing the drive direction when that is faster than a full rotation.
 
+On the real robot the drive motors are fixed to the base, so steering also turns the wheels 1:1. `sobit_home_bringup/config/swerve_config_real.yaml` (`mobile_base.steer_drive_coupling`) corrects the drive command and the odometry for it. It is not loaded in simulation.
+
 ### MoveIt Integration
 
 `plan_to_pose` plans a trajectory for the given planning group (`arm_left`, `arm_right`, `arm_left_body`, `arm_right_body`) and caches it. `execute_plan` replays the cached trajectory. For whole-body groups (`arm_left_body`, `arm_right_body`), the base is moved in parallel with the arm via the `MoveItWholeBodyBridge`, which tracks the planned base waypoints using odometry feedback.

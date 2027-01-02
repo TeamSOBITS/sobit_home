@@ -150,6 +150,8 @@
 
 4輪独立ステアリングコントローラが`cmd_vel`のx・y・θ成分から各輪のステア角とドライブ速度を計算します．各輪は常に最短経路でステアリングし，180°反転＋ドライブ逆転の方が速い場合は自動で切り替えます．
 
+実機では駆動モータが台車に固定されているため，操舵だけでも車輪が1:1で回転します．`sobit_home_bringup/config/swerve_config_real.yaml`（`mobile_base.steer_drive_coupling`）で駆動指令とオドメトリを補正します．シミュレーションでは読み込みません．
+
 ### MoveIt連携
 
 `plan_to_pose`は指定した計画グループ（`arm_left`，`arm_right`，`arm_left_body`，`arm_right_body`）に対して軌道を生成してキャッシュします．`execute_plan`でキャッシュした軌道を再生します．全身グループ（`arm_left_body`，`arm_right_body`）では，アームと同時にベースもオドメトリフィードバックで追従します．

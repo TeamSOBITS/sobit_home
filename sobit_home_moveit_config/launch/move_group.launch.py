@@ -40,12 +40,8 @@ _CONTROLLER_OWNER = {
     'hand_left_position_controller': 'enable_hand_left',
     'hand_right_position_controller': 'enable_hand_right',
     'body_position_controller': 'enable_body',
+    'mobile_base_controller': 'enable_mobile_base',  # served by moveit_whole_body_bridge
 }
-
-# Declared in moveit_controllers.yaml but no longer spawned by
-# sobit_home_control/config/controllers.yaml, so never advertise them.
-_CONTROLLERS_REMOVED = ('mobile_base_controller',)
-
 
 HAND_TYPES = ('en02_op', 'yubi', 'none')
 
@@ -78,8 +74,6 @@ def _prune_disabled_controllers(trajectory_execution, module_mappings):
         return
 
     def _enabled(name):
-        if name in _CONTROLLERS_REMOVED:
-            return False
         owner = _CONTROLLER_OWNER.get(name)
         if owner is None:
             return True
