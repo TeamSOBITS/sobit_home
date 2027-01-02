@@ -1,6 +1,8 @@
 #include "sobit_home_control/swerve_controller_main.hpp"
 
+#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <thread>
 
 namespace sobit_home
@@ -31,11 +33,20 @@ SwerveController::SwerveController(const rclcpp::NodeOptions & options)
   // so the robot silently ran with the 0.26 rad default.
   declare_parameter("mobile_base.driving_status_threshold", 0.05);
   declare_parameter("mobile_base.steer_settle_vel",         0.5);
+  // Drive joint turns per steer joint turn that keep the wheel still; 0: independent steering and drive
+  declare_parameter("mobile_base.steer_drive_coupling", std::vector<double>(4, 0.0));
 
   steering_joints_names = get_parameter("steering_joints").as_string_array();
   drive_joints_names    = get_parameter("drive_joints").as_string_array();
 
   if ((steering_joints_names.size() != 4) || (drive_joints_names.size() != 4)) return;
+
+  steer_drive_coupling = get_parameter("mobile_base.steer_drive_coupling").as_double_array();
+  if (steer_drive_coupling.size() != 4 ||
+      !std::all_of(steer_drive_coupling.begin(), steer_drive_coupling.end(), [](double c) { return std::isfinite(c); })) {
+    RCLCPP_ERROR(get_logger(), "'mobile_base.steer_drive_coupling' needs 4 finite values (f_l, f_r, b_l, b_r); aborting init.");
+    return;
+  }
 
   CYCLE_FEQUENCY           = get_parameter("cycle_fequency").as_int();
   STEER_MAX_VEL            = get_parameter("mobile_base.steer_max_vel").as_double();
@@ -217,8 +228,12 @@ void SwerveController::control_callback()
   // Always publish drive command — never leave the velocity controller without
   // an authoritative setpoint.  Drives run only when steer is settled (state 1).
   wheel_joint_vel.data.clear();
-  for (size_t i=0; i < drive_joints_names.size(); i++)
-    wheel_joint_vel.data.push_back((steering_state == 1) ? sobit_home_control_->goal_drive_vel[i] : 0.0);
+  for (size_t i=0; i < drive_joints_names.size(); i++) {
+    // Coupled modules: the drive motor follows the steering, also while the gate holds the wheel still
+    double steer_rate = wrap_pi(sobit_home_odometry_->current_steer_pos[i] - sobit_home_odometry_->prev_steer_pos[i]) / dt;
+    wheel_joint_vel.data.push_back(
+      ((steering_state == 1) ? sobit_home_control_->goal_drive_vel[i] : 0.0) + steer_drive_coupling[i] * steer_rate);
+  }
   pub_wheel_joint_->publish(wheel_joint_vel);
 
   // Drive command above is silently zeroed whenever the gate blocks; warn (throttled)

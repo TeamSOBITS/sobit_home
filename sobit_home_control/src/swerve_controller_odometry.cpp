@@ -12,7 +12,8 @@ void SobitHomeOdometry::update_odom(double dt)
   // get the movement of each wheel[m]
   std::vector<double> distance_m(4);
   for (int i=0; i<4; i++)
-    distance_m[i] = distance_calculation(current_drive_pos[i] - prev_drive_pos[i]);
+    distance_m[i] = distance_calculation(current_drive_pos[i] - prev_drive_pos[i]
+      - STEER_DRIVE_COUPLING[i] * wrap_pi(current_steer_pos[i] - prev_steer_pos[i]));
 
   // The pairwise solve below assumes each steer angle was constant over the
   // integration interval. A wheel whose steer moved during the interval breaks

@@ -345,7 +345,9 @@ def launch_gz(context, *args, **kwargs):
         os.path.join(get_package_share_directory(bringup_package), "config", "back_urg_node_param.yaml"),
     ]
     merge_scan_config = os.path.join(get_package_share_directory(bringup_package), "config", "laser_scan_merger.yaml")
-    swerve_config = os.path.join(get_package_share_directory(bringup_package), "config", "swerve_config.yaml")
+    swerve_configs = [os.path.join(get_package_share_directory(bringup_package), "config", "swerve_config.yaml")]
+    if not is_sim:  # steering turns the drive only on the real wheel modules
+        swerve_configs.append(os.path.join(get_package_share_directory(bringup_package), "config", "swerve_config_real.yaml"))
     mujoco_plugins_config = (LaunchConfiguration('mujoco_plugins_config').perform(context)
                              or os.path.join(get_package_share_directory(bringup_package), "config", "mujoco_plugins.yaml"))
     hand_left_cam_config  = os.path.join(get_package_share_directory(bringup_package), "config", "hand_left_cam.yaml")
@@ -535,7 +537,7 @@ def launch_gz(context, *args, **kwargs):
             namespace=robot_name,
             parameters=[
                 {'use_sim_time': is_sim},
-                swerve_config,
+                *swerve_configs,
             ],
             output='screen',
         )

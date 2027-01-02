@@ -54,6 +54,7 @@ private:
   int CYCLE_FEQUENCY;
   double STEER_MAX_VEL;
   double DRIVING_STATUS_THRESHOLD; // Steer position error below which drives may engage [rad]
+  std::vector<double> steer_drive_coupling; // Drive joint turns per steer joint turn that keep the wheel still
   double CMD_VEL_TIMEOUT; // Force STOP if cmd_vel is older than this [s]; <=0 disables
 
   rclcpp::Time prev_cycle_time_;

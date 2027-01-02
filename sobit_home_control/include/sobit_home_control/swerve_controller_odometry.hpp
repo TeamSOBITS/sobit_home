@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <memory>
+#include <vector>
 
 #include <tf2_ros/transform_broadcaster.h>
 #include <tf2/LinearMath/Quaternion.h>
@@ -34,6 +35,8 @@ public:
   double WHEEL_RADIUS;     // Wheel Radius [m]
   double STEER_SETTLE_VEL; // Steer speed above which a wheel is excluded from odometry [rad/s]
 
+  std::vector<double> STEER_DRIVE_COUPLING; // Drive joint turns per steer joint turn that keep the wheel still
+
   double current_steer_pos[4] = {0, };
   double prev_steer_pos[4] = {0, };
   double current_drive_pos[4] = {0, };
@@ -48,6 +51,7 @@ public:
     WHEEL_Y_DISTANCE = node_->get_parameter("mobile_base.wheel_y_distance").as_double();
     WHEEL_RADIUS = node_->get_parameter("mobile_base.wheel_radius").as_double();
     STEER_SETTLE_VEL = node_->get_parameter("mobile_base.steer_settle_vel").as_double();
+    STEER_DRIVE_COUPLING = node_->get_parameter("mobile_base.steer_drive_coupling").as_double_array();
     RCLCPP_INFO(node_->get_logger(), "SOBIT HOME Odometry initialized.");
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(node_);
   }

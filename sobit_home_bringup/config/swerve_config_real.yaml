@@ -1,0 +1,7 @@
+# Real robot only, loaded after swerve_config.yaml. The simulated wheel joints have no such coupling.
+/**/swerve_controller:
+  ros__parameters:
+    mobile_base:
+      # [f_l, f_r, b_l, b_r] The M3508 is fixed to the base and drives the wheel through the steering axis
+      # (bevel gears and belt 1:1), so the motor has to follow the steering. Right wheels: drive joint inverted.
+      steer_drive_coupling: [1.0, -1.0, 1.0, -1.0]
